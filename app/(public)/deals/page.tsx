@@ -78,22 +78,22 @@ export default async function DealsPage() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <div className="bg-[var(--accent)] py-14">
+      <div className="bg-[var(--navy-900)] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
+          <span className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)]/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[var(--accent)] border border-[var(--accent)]/30">
             <Tag size={12} aria-hidden /> Limited Time
           </span>
           <h1 className="mt-4 font-display text-4xl font-black text-white sm:text-5xl">
             Deals &amp; Specials
           </h1>
-          <p className="mt-3 text-white/85 text-lg max-w-xl mx-auto">
+          <p className="mt-3 text-white/70 text-lg max-w-xl mx-auto">
             Prices drop throughout the week. Come in early — inventory moves fast and deals don&apos;t last.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Button variant="outline" size="md" className="border-white text-white hover:bg-white/10" asChild>
+            <Button variant="primary" size="md" asChild>
               <Link href="/shop">Browse All Products</Link>
             </Button>
-            <Button variant="outline" size="md" className="border-white text-white hover:bg-white/10" asChild>
+            <Button variant="outline" size="md" className="border-white/30 text-white hover:bg-white/10" asChild>
               <Link href="/contact">Get Deal Alerts</Link>
             </Button>
           </div>
