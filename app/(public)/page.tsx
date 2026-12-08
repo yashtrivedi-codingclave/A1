@@ -326,24 +326,17 @@ export default async function HomePage() {
       )}
 
       {/* ── How it works ─────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-[var(--navy-950)] py-16 md:py-24" aria-label="How it works">
-        {/* Faint dot grid */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
-          aria-hidden
-          style={{ backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)", backgroundSize: "28px 28px" }}
-        />
-
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
+      <section className="bg-[var(--silver-100)] py-16 md:py-24" aria-label="How it works">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
           {/* Header */}
           <div className="text-center mb-14">
-            <span className="inline-block rounded-full bg-[var(--red-600)]/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-[var(--red-400)] mb-4">
+            <span className="inline-block rounded-full bg-[var(--red-600)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white mb-4">
               It&apos;s Simple
             </span>
-            <h2 className="font-display text-3xl font-black text-white sm:text-4xl md:text-5xl">
+            <h2 className="font-display text-3xl font-black text-[var(--navy-900)] sm:text-4xl md:text-5xl">
               How It Works
             </h2>
-            <p className="mt-3 text-white/50 text-base max-w-md mx-auto">
+            <p className="mt-3 text-[var(--muted-foreground)] text-base max-w-md mx-auto">
               No membership required. Just show up and save.
             </p>
           </div>
@@ -356,61 +349,68 @@ export default async function HomePage() {
                 step: "01",
                 title: "Fresh Inventory Daily",
                 body: "New merchandise arrives regularly from Amazon, Target, Walmart and other major retailers — something new every day.",
-                accent: "var(--red-600)",
+                iconBg: "bg-red-50",
+                iconColor: "text-[var(--red-600)]",
+                stepColor: "text-[var(--red-600)]",
+                borderAccent: "border-t-[var(--red-600)]",
               },
               {
                 Icon: BadgePercent,
                 step: "02",
                 title: "Deep Discounts",
                 body: "Everything is priced 40–70% below retail. Open-box electronics, household goods, clothing and more.",
-                accent: "var(--yellow-400)",
+                iconBg: "bg-amber-50",
+                iconColor: "text-amber-600",
+                stepColor: "text-amber-600",
+                borderAccent: "border-t-amber-400",
               },
               {
                 Icon: ShoppingBag,
                 step: "03",
                 title: "Shop & Save",
                 body: "Visit us in Montgomery, AL. No fees, no membership, no fuss — just walk in and start saving.",
-                accent: "#34d399",
+                iconBg: "bg-emerald-50",
+                iconColor: "text-emerald-600",
+                stepColor: "text-emerald-600",
+                borderAccent: "border-t-emerald-400",
               },
-            ].map(({ Icon, step, title, body, accent }, i) => (
+            ].map(({ Icon, step, title, body, iconBg, iconColor, stepColor, borderAccent }, i) => (
               <div
                 key={step}
-                className="relative flex flex-col rounded-2xl border border-white/10 bg-white/5 p-7 overflow-hidden"
+                className={cn(
+                  "relative flex flex-col rounded-2xl border border-[var(--silver-200)] bg-white p-7 overflow-hidden shadow-sm",
+                  "border-t-4",
+                  borderAccent
+                )}
               >
-                {/* Large faded step number background */}
+                {/* Large ghost step number */}
                 <span
-                  className="pointer-events-none absolute -bottom-3 -right-2 font-display font-black leading-none select-none"
+                  className="pointer-events-none absolute -bottom-4 -right-1 font-display font-black leading-none select-none text-[var(--silver-200)]"
                   aria-hidden
-                  style={{ fontSize: "7rem", color: accent, opacity: 0.07 }}
+                  style={{ fontSize: "7rem" }}
                 >
                   {step}
                 </span>
 
-                {/* Icon circle */}
-                <div
-                  className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl"
-                  style={{ background: `${accent}22` }}
-                >
-                  <Icon size={22} style={{ color: accent }} aria-hidden />
+                {/* Icon */}
+                <div className={cn("mb-5 flex h-12 w-12 items-center justify-center rounded-xl", iconBg)}>
+                  <Icon size={22} className={iconColor} aria-hidden />
                 </div>
 
                 {/* Step label */}
-                <span
-                  className="mb-2 text-xs font-black uppercase tracking-widest"
-                  style={{ color: accent }}
-                >
+                <span className={cn("mb-2 text-xs font-black uppercase tracking-widest", stepColor)}>
                   Step {i + 1}
                 </span>
 
-                <h3 className="font-bold text-lg text-white leading-snug">{title}</h3>
-                <p className="mt-2 text-sm text-white/50 leading-relaxed">{body}</p>
+                <h3 className="font-bold text-lg text-[var(--navy-900)] leading-snug">{title}</h3>
+                <p className="mt-2 text-sm text-[var(--muted-foreground)] leading-relaxed">{body}</p>
               </div>
             ))}
           </div>
 
           {/* Bottom CTA */}
           <div className="mt-12 flex flex-col items-center gap-3 text-center">
-            <p className="text-white/40 text-sm">Ready to start saving?</p>
+            <p className="text-[var(--muted-foreground)] text-sm">Ready to start saving?</p>
             <Button variant="primary" size="lg" asChild>
               <Link href="/shop">Browse Products <ArrowRight size={16} aria-hidden /></Link>
             </Button>
