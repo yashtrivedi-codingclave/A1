@@ -28,7 +28,9 @@ export function Navbar({ phone }: NavbarProps) {
     <header className="sticky top-0 z-40 bg-[var(--navy-900)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Logo */}
-        <Logo variant="light" size="sm" href="/" />
+        <div className="bg-white rounded-md px-2 py-1">
+          <Logo size="sm" href="/" />
+        </div>
 
         {/* Desktop nav */}
         <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">

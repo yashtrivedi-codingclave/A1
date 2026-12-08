@@ -14,7 +14,9 @@ export default function AdminLoginPage() {
     <div className="min-h-svh flex flex-col items-center justify-center bg-[var(--navy-950)] p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center gap-3">
-          <Logo variant="light" size="md" href="/" />
+          <div className="inline-block bg-white rounded-md px-3 py-1.5">
+            <Logo size="md" href="/" />
+          </div>
           <h1 className="text-white/70 text-sm">Admin Panel</h1>
         </div>
 
