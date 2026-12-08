@@ -312,11 +312,9 @@ async function main() {
       })),
     });
 
-    // Promote top-qty items as Products for the shop catalog
+    // Promote all items as Products for the shop catalog
     if (storageCat) {
-      const topItems = rows
-        .filter((r) => r.qty >= 2 && r.a1Price > 0)
-        .slice(0, 20);
+      const topItems = rows.filter((r) => r.a1Price > 0);
 
       for (const item of topItems) {
         const slug = `${item.itemNumber.toLowerCase()}-${item.description
