@@ -56,83 +56,159 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-[var(--navy-900)] py-20 sm:py-28 md:py-36">
-        {/* Background pattern */}
+      <section className="relative overflow-hidden bg-[var(--navy-950)]" aria-label="Hero">
+        {/* Diagonal red slash accent */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-5"
+          className="pointer-events-none absolute inset-y-0 right-0 w-1/2 origin-top-right"
           aria-hidden
           style={{
-            backgroundImage:
-              "repeating-linear-gradient(45deg, white 0, white 1px, transparent 0, transparent 50%)",
-            backgroundSize: "20px 20px",
+            background: "linear-gradient(135deg, transparent 40%, rgba(193,18,31,0.18) 40%)",
           }}
         />
+        {/* Subtle dot-grid texture */}
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          aria-hidden
+          style={{
+            backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+        />
+        {/* Bottom fade into page */}
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[var(--navy-950)] to-transparent" aria-hidden />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="max-w-3xl">
-            {/* Eyebrow */}
-            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
-              Now Open in Montgomery, AL
-            </span>
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 md:py-32">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-8 items-center">
 
-            {/* Headline */}
-            <h1 className="mt-6 font-display text-4xl font-black leading-[1.1] text-white sm:text-5xl md:text-6xl lg:text-7xl">
-              Shop More.
-              <br />
-              <span className="text-[var(--red-400)]">Spend Less.</span>
-              <br />
-              Save Plenty.
-            </h1>
-
-            <p className="mt-5 max-w-xl text-lg text-white/70 leading-relaxed">
-              Big savings on household goods, electronics, clothing and more.
-              Fresh inventory daily from major retailers.
-            </p>
-
-            {/* Store status pill */}
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-sm text-white/80">
-              <span
-                className={cn(
-                  "inline-block h-2.5 w-2.5 rounded-full",
-                  storeStatus.open ? "bg-green-400" : "bg-red-400"
-                )}
-                aria-hidden
-              />
-              {storeStatus.open ? (
-                <span>
-                  <strong className="text-white">Open now</strong>
-                  {` · Closes ${storeStatus.closesAt}`}
+            {/* ── Left: copy ── */}
+            <div className="flex flex-col">
+              {/* Eyebrow */}
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
+                  Now Open · Montgomery, AL
                 </span>
-              ) : (
-                <span>
-                  <strong className="text-white">Currently closed</strong>
-                  {storeStatus.nextOpen && ` · Opens ${storeStatus.nextOpen}`}
+                {/* Store status */}
+                <span
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold",
+                    storeStatus.open
+                      ? "border-green-400/40 bg-green-400/10 text-green-300"
+                      : "border-white/20 bg-white/5 text-white/60"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "inline-block h-1.5 w-1.5 rounded-full",
+                      storeStatus.open ? "bg-green-400" : "bg-white/40"
+                    )}
+                    aria-hidden
+                  />
+                  {storeStatus.open ? `Open · Closes ${storeStatus.closesAt}` : "Closed"}
                 </span>
-              )}
+              </div>
+
+              {/* Headline */}
+              <h1 className="mt-6 font-display font-black leading-[1.05] text-white" style={{ fontSize: "clamp(2.75rem, 6vw, 5rem)" }}>
+                Say{" "}
+                <span
+                  className="relative inline-block"
+                  style={{
+                    WebkitTextStroke: "2px var(--red-600)",
+                    color: "transparent",
+                  }}
+                >
+                  NO
+                </span>
+                {" "}to
+                <br />
+                Retail Prices.
+              </h1>
+
+              <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg">
+                Shop liquidation deals from Amazon, Target & Walmart — 40–70% off retail every day. New inventory arrives daily.
+              </p>
+
+              {/* CTAs */}
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Button variant="primary" size="lg" asChild>
+                  <Link href="/shop">
+                    Shop Now <ArrowRight size={18} aria-hidden />
+                  </Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="border-white/30 text-white hover:bg-white/10 hover:text-white hover:border-white/50"
+                  asChild
+                >
+                  <Link href="/deals">Today&apos;s Deals</Link>
+                </Button>
+              </div>
+
+              {/* Trust row */}
+              <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
+                {[
+                  { icon: Package, label: "Fresh stock daily" },
+                  { icon: Star,    label: "No membership needed" },
+                  { icon: Truck,   label: "Pallet sales available" },
+                ].map(({ icon: Icon, label }) => (
+                  <span key={label} className="flex items-center gap-2 text-sm text-white/50">
+                    <Icon size={14} className="text-[var(--red-400)] shrink-0" aria-hidden />
+                    {label}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            {/* CTAs */}
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Button variant="primary" size="lg" asChild>
-                <Link href="/shop">
-                  Shop Now <ArrowRight size={18} aria-hidden />
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-white/40 text-white hover:bg-white/10 hover:text-white"
-                asChild
-              >
-                <Link href="/pallets">View Pallets</Link>
-              </Button>
+            {/* ── Right: savings showcase ── */}
+            <div className="relative flex flex-col gap-4 lg:pl-8" aria-hidden>
+              {/* Big savings number */}
+              <div className="relative rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 overflow-hidden">
+                <div
+                  className="absolute inset-0 opacity-10"
+                  style={{ background: "linear-gradient(135deg, var(--red-600), transparent 60%)" }}
+                />
+                <p className="relative text-xs font-bold uppercase tracking-widest text-white/50 mb-1">Average savings</p>
+                <p className="relative font-display font-black text-white leading-none" style={{ fontSize: "clamp(3.5rem, 7vw, 5.5rem)" }}>
+                  40–70<span className="text-[var(--red-400)]">%</span>
+                </p>
+                <p className="relative mt-1 text-sm text-white/50">off original retail price</p>
+              </div>
+
+              {/* Three stat cards */}
+              <div className="grid grid-cols-3 gap-3">
+                {[
+                  { value: "137+", label: "Products in\nstock now" },
+                  { value: "6",    label: "Pallets\navailable" },
+                  { value: "$1",   label: "Bin sales\nstart from" },
+                ].map(({ value, label }) => (
+                  <div
+                    key={value}
+                    className="rounded-xl border border-white/10 bg-white/5 p-4 text-center"
+                  >
+                    <p className="font-display text-2xl font-black text-white leading-none">{value}</p>
+                    <p className="mt-1.5 text-[11px] text-white/45 leading-snug whitespace-pre-line">{label}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Source retailer logos strip */}
+              <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-4">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-white/35 mb-3">Sourced from major retailers</p>
+                <div className="flex items-center gap-4 flex-wrap">
+                  {["Amazon", "Target", "Walmart", "Costco"].map((r) => (
+                    <span key={r} className="text-xs font-bold text-white/40 tracking-wide">{r}</span>
+                  ))}
+                </div>
+              </div>
             </div>
+
           </div>
         </div>
       </section>
 
       {/* ── Info strip ───────────────────────────────────────────────────── */}
-      <section className="bg-[var(--accent)]" aria-label="Store highlights">
+      <section className="bg-[var(--red-600)]" aria-label="Store highlights">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <ul className="grid grid-cols-2 divide-x divide-white/20 sm:grid-cols-4">
             {[
@@ -141,9 +217,9 @@ export default async function HomePage() {
               { icon: Truck,   text: "Pallet Sales Available" },
               { icon: MapPin,  text: "Montgomery, AL" },
             ].map(({ icon: Icon, text }) => (
-              <li key={text} className="flex items-center justify-center gap-2 py-3 px-2 text-white">
-                <Icon size={16} className="shrink-0" aria-hidden />
-                <span className="text-xs font-semibold sm:text-sm">{text}</span>
+              <li key={text} className="flex items-center justify-center gap-2 py-3.5 px-2 text-white">
+                <Icon size={15} className="shrink-0 opacity-80" aria-hidden />
+                <span className="text-xs font-bold sm:text-sm tracking-wide">{text}</span>
               </li>
             ))}
           </ul>
