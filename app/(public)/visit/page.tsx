@@ -141,21 +141,18 @@ export default async function VisitPage() {
             </div>
           </div>
 
-          {/* Map placeholder */}
-          <div className="relative min-h-[400px] overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)] bg-[var(--muted)] flex items-center justify-center lg:min-h-0">
-            <a
-              href="https://maps.google.com/?q=2807+Lower+Wetumpka+Rd,+Montgomery,+AL+36110"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-col items-center gap-3 text-center p-8 hover:opacity-80 transition-opacity"
-            >
-              <MapPin size={48} className="text-[var(--accent)]" aria-hidden />
-              <span className="font-bold text-lg">2807 Lower Wetumpka Rd</span>
-              <span className="text-[var(--muted-foreground)]">Montgomery, AL 36110</span>
-              <span className="inline-flex items-center gap-1.5 text-sm text-[var(--accent)] font-medium">
-                Open in Maps <ExternalLink size={13} aria-hidden />
-              </span>
-            </a>
+          {/* Map */}
+          <div className="relative min-h-[400px] overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border)] lg:min-h-0">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3356.3!2d-86.2954!3d32.3792!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2s2807+Lower+Wetumpka+Rd%2C+Montgomery%2C+AL+36110!5e0!3m2!1sen!2sus!4v1"
+              width="100%"
+              height="100%"
+              style={{ border: 0, minHeight: "400px" }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="A1 Liquidation & Bargain Outlet location"
+            />
           </div>
         </div>
       </div>
