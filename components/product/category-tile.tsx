@@ -31,15 +31,13 @@ export function CategoryTile({ category, className }: CategoryTileProps) {
       )}
     >
       {/* Background image */}
-      {category.image && (
-        <Image
-          src={category.image}
-          alt={category.name}
-          fill
-          sizes="(max-width:640px) 45vw, (max-width:1024px) 25vw, 20vw"
-          className="object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-300"
-        />
-      )}
+      <Image
+        src={category.image ?? `https://picsum.photos/seed/${category.slug}/400/400`}
+        alt={category.name}
+        fill
+        sizes="(max-width:640px) 45vw, (max-width:1024px) 25vw, 20vw"
+        className="object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-300"
+      />
 
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center gap-2 p-4 text-center">

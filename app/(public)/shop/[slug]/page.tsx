@@ -41,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
 
   if (!product || product.status !== "ACTIVE") notFound();
 
-  const images = product.images.length > 0 ? product.images : [{ url: "/placeholder-product.svg", alt: product.title }];
+  const images = product.images.length > 0 ? product.images : [{ url: `https://picsum.photos/seed/${product.slug}/600/600`, alt: product.title }];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">

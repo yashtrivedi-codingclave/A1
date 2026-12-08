@@ -25,7 +25,7 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product, className }: ProductCardProps) {
-  const imgSrc = product.images?.[0]?.url ?? "/placeholder-product.svg";
+  const imgSrc = product.images?.[0]?.url ?? `https://picsum.photos/seed/${product.slug}/400/400`;
   const imgAlt = product.images?.[0]?.alt ?? product.title;
 
   return (
