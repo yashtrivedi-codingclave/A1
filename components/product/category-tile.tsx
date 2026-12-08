@@ -1,5 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
+import {
+  Home, Zap, UtensilsCrossed, Shirt, Gamepad2, Sparkles,
+  Wrench, Sofa, Sun, Package, Tag, Archive, ShoppingCart,
+  type LucideIcon,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export interface CategoryTileData {
@@ -38,9 +43,7 @@ export function CategoryTile({ category, className }: CategoryTileProps) {
 
       {/* Content */}
       <div className="relative z-10 flex flex-col items-center gap-2 p-4 text-center">
-        <span className="text-3xl" aria-hidden>
-          {iconFor(category.icon ?? category.slug)}
-        </span>
+        {(() => { const Icon = iconFor(category.icon ?? category.slug); return <Icon size={32} className="text-white" aria-hidden />; })()}
         <span className="font-bold text-white text-sm leading-tight">
           {category.name}
         </span>
@@ -54,20 +57,20 @@ export function CategoryTile({ category, className }: CategoryTileProps) {
   );
 }
 
-function iconFor(slug: string): string {
-  const map: Record<string, string> = {
-    "home-kitchen":    "🏠",
-    "electronics":     "🔌",
-    "appliances":      "🍳",
-    "clothing":        "👕",
-    "toys-kids":       "🧸",
-    "beauty":          "✨",
-    "tools":           "🔧",
-    "furniture":       "🛋️",
-    "seasonal":        "☀️",
-    "bin-sales":       "📦",
-    "clearance":       "🏷️",
-    "storage":         "🗂️",
+function iconFor(slug: string): LucideIcon {
+  const map: Record<string, LucideIcon> = {
+    "home-kitchen": Home,
+    "electronics":  Zap,
+    "appliances":   UtensilsCrossed,
+    "clothing":     Shirt,
+    "toys-kids":    Gamepad2,
+    "beauty":       Sparkles,
+    "tools":        Wrench,
+    "furniture":    Sofa,
+    "seasonal":     Sun,
+    "bin-sales":    Package,
+    "clearance":    Tag,
+    "storage":      Archive,
   };
-  return map[slug] ?? "🛒";
+  return map[slug] ?? ShoppingCart;
 }

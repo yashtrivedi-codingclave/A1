@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SavingsBadge } from "@/components/brand/savings-badge";
 import Link from "next/link";
-import { Package, ArrowRight } from "lucide-react";
+import { Package, ArrowRight, ClipboardList, BadgeDollarSign, Users, type LucideIcon } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
 export const instant = false;
@@ -47,13 +47,13 @@ export default async function PalletsPage() {
       <div className="bg-[var(--muted)] border-b border-[var(--border)]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm">
-            {[
-              { emoji: "📋", title: "Full Manifest", text: "Every pallet comes with a detailed itemized list of all products." },
-              { emoji: "💰", title: "Deep Discounts", text: "Save 40–70% off retail. The more you buy, the more you save." },
-              { emoji: "🏠", title: "No License Required", text: "Open to everyone — individuals, resellers, and businesses." },
-            ].map(({ emoji, title, text }) => (
+            {([
+              { icon: ClipboardList, title: "Full Manifest", text: "Every pallet comes with a detailed itemized list of all products." },
+              { icon: BadgeDollarSign, title: "Deep Discounts", text: "Save 40–70% off retail. The more you buy, the more you save." },
+              { icon: Users, title: "No License Required", text: "Open to everyone — individuals, resellers, and businesses." },
+            ] as { icon: LucideIcon; title: string; text: string }[]).map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex items-start gap-3">
-                <span className="text-2xl" aria-hidden>{emoji}</span>
+                <Icon size={22} className="mt-0.5 shrink-0 text-[var(--accent)]" aria-hidden />
                 <div>
                   <p className="font-bold text-[var(--foreground)]">{title}</p>
                   <p className="text-[var(--muted-foreground)]">{text}</p>

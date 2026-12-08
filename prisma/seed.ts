@@ -56,7 +56,7 @@ const SETTINGS: Record<string, unknown> = {
   parkingNote:     "Free parking available on-site.",
   disclaimer:      "Inventory changes daily. Prices and availability may vary. Items sold as-is unless stated.",
   grandOpeningDate: "",
-  announcementBar:  { text: "🎉 Grand Opening Specials — Say No To Retail Prices!", link: "/deals", active: true },
+  announcementBar:  { text: "Grand Opening Specials — Say No To Retail Prices!", link: "/deals", active: true },
   socialFacebook:  "",
   socialInstagram: "",
   socialTikTok:    "",
