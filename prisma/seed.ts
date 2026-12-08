@@ -143,6 +143,90 @@ const SAMPLE_REVIEWS = [
   },
 ];
 
+// ─── Sample Products ──────────────────────────────────────────────────────────
+
+const SAMPLE_PRODUCTS = [
+  // Home & Kitchen
+  { slug: "instant-pot-duo-7in1-6qt",        title: "Instant Pot Duo 7-in-1 Electric Pressure Cooker 6Qt",  brand: "Instant Pot",  category: "home-kitchen",  condition: "OPEN_BOX",  a1Price: 39.99,  retailPrice: 99.99,  isNewArrival: true,  isClearance: false },
+  { slug: "ninja-foodi-air-fryer-5qt",        title: "Ninja Foodi 5-Qt Air Fryer with Broil Rack",           brand: "Ninja",        category: "home-kitchen",  condition: "OPEN_BOX",  a1Price: 49.99,  retailPrice: 129.99, isNewArrival: false, isClearance: false },
+  { slug: "cuisinart-14pc-knife-set",         title: "Cuisinart 14-Piece Knife Block Set with Stainless",    brand: "Cuisinart",    category: "home-kitchen",  condition: "NEW",       a1Price: 24.99,  retailPrice: 79.99,  isNewArrival: true,  isClearance: false },
+  { slug: "rubbermaid-42pc-container-set",    title: "Rubbermaid Brilliance 42-Piece Food Storage Set",      brand: "Rubbermaid",   category: "home-kitchen",  condition: "NEW",       a1Price: 19.99,  retailPrice: 54.99,  isNewArrival: false, isClearance: false },
+  { slug: "lodge-cast-iron-skillet-12in",     title: "Lodge 12-Inch Pre-Seasoned Cast Iron Skillet",         brand: "Lodge",        category: "home-kitchen",  condition: "NEW",       a1Price: 18.99,  retailPrice: 49.99,  isNewArrival: false, isClearance: false },
+  { slug: "cuisinart-coffee-maker-12cup",     title: "Cuisinart 12-Cup Programmable Coffee Maker",           brand: "Cuisinart",    category: "home-kitchen",  condition: "LIKE_NEW",  a1Price: 29.99,  retailPrice: 79.99,  isNewArrival: false, isClearance: true  },
+
+  // Electronics
+  { slug: "anker-20000mah-power-bank",        title: "Anker 20000mAh Portable Charger PowerCore",            brand: "Anker",        category: "electronics",   condition: "OPEN_BOX",  a1Price: 22.99,  retailPrice: 59.99,  isNewArrival: true,  isClearance: false },
+  { slug: "jbl-flip-6-bluetooth-speaker",     title: "JBL Flip 6 Portable Waterproof Bluetooth Speaker",    brand: "JBL",          category: "electronics",   condition: "OPEN_BOX",  a1Price: 59.99,  retailPrice: 129.99, isNewArrival: true,  isClearance: false },
+  { slug: "logitech-mx-master-3-mouse",       title: "Logitech MX Master 3 Advanced Wireless Mouse",         brand: "Logitech",     category: "electronics",   condition: "OPEN_BOX",  a1Price: 44.99,  retailPrice: 99.99,  isNewArrival: false, isClearance: false },
+  { slug: "roku-streaming-stick-4k",          title: "Roku Streaming Stick 4K with Voice Remote",            brand: "Roku",         category: "electronics",   condition: "NEW",       a1Price: 19.99,  retailPrice: 49.99,  isNewArrival: false, isClearance: false },
+  { slug: "samsung-65w-usbc-charger",         title: "Samsung 65W USB-C Super Fast Charging Adapter",        brand: "Samsung",      category: "electronics",   condition: "NEW",       a1Price: 12.99,  retailPrice: 39.99,  isNewArrival: false, isClearance: true  },
+  { slug: "amazon-echo-dot-5th-gen",          title: "Amazon Echo Dot 5th Gen Smart Speaker with Alexa",     brand: "Amazon",       category: "electronics",   condition: "OPEN_BOX",  a1Price: 24.99,  retailPrice: 49.99,  isNewArrival: true,  isClearance: false },
+
+  // Small Appliances
+  { slug: "keurig-k-elite-coffee-maker",      title: "Keurig K-Elite Single Serve K-Cup Coffee Maker",       brand: "Keurig",       category: "appliances",    condition: "OPEN_BOX",  a1Price: 59.99,  retailPrice: 169.99, isNewArrival: true,  isClearance: false },
+  { slug: "hamilton-beach-toaster-oven",      title: "Hamilton Beach 6-Slice Countertop Toaster Oven",       brand: "Hamilton Beach", category: "appliances",  condition: "OPEN_BOX",  a1Price: 29.99,  retailPrice: 79.99,  isNewArrival: false, isClearance: false },
+  { slug: "black-decker-hand-mixer",          title: "BLACK+DECKER 5-Speed Hand Mixer with Storage Case",    brand: "BLACK+DECKER", category: "appliances",    condition: "NEW",       a1Price: 14.99,  retailPrice: 34.99,  isNewArrival: false, isClearance: false },
+  { slug: "oster-blender-6cup",               title: "Oster 6-Cup Glass Jar 2-Speed Toggle Blender",         brand: "Oster",        category: "appliances",    condition: "LIKE_NEW",  a1Price: 17.99,  retailPrice: 44.99,  isNewArrival: false, isClearance: true  },
+  { slug: "george-foreman-5serving-grill",    title: "George Foreman 5-Serving Classic Plate Electric Grill", brand: "George Foreman", category: "appliances", condition: "OPEN_BOX",  a1Price: 19.99,  retailPrice: 49.99,  isNewArrival: false, isClearance: false },
+
+  // Clothing
+  { slug: "levis-mens-511-slim-jeans-32x32",  title: "Levi's Men's 511 Slim Fit Jeans 32x32 Dark Wash",      brand: "Levi's",       category: "clothing",      condition: "NEW",       a1Price: 19.99,  retailPrice: 59.99,  isNewArrival: true,  isClearance: false },
+  { slug: "champion-hoodie-mens-xl",          title: "Champion Powerblend Fleece Hoodie Men's XL Grey",       brand: "Champion",     category: "clothing",      condition: "NEW",       a1Price: 14.99,  retailPrice: 39.99,  isNewArrival: true,  isClearance: false },
+  { slug: "nike-dri-fit-tshirt-pack-3",       title: "Nike Dri-FIT Men's Training T-Shirt 3-Pack Large",     brand: "Nike",         category: "clothing",      condition: "NEW",       a1Price: 24.99,  retailPrice: 59.99,  isNewArrival: false, isClearance: false },
+  { slug: "columbia-womens-fleece-jacket-m",  title: "Columbia Women's Benton Springs Fleece Jacket Medium",  brand: "Columbia",     category: "clothing",      condition: "NEW",       a1Price: 29.99,  retailPrice: 79.99,  isNewArrival: false, isClearance: false },
+  { slug: "hanes-6pack-mens-undershirt-xl",   title: "Hanes Men's 6-Pack ComfortSoft Crewneck Undershirts XL", brand: "Hanes",      category: "clothing",      condition: "NEW",       a1Price: 9.99,   retailPrice: 24.99,  isNewArrival: false, isClearance: true  },
+
+  // Toys & Kids
+  { slug: "lego-creator-3in1-set-500pcs",     title: "LEGO Creator 3-in-1 Deep Sea Creatures 500pcs",        brand: "LEGO",         category: "toys-kids",     condition: "NEW",       a1Price: 19.99,  retailPrice: 49.99,  isNewArrival: true,  isClearance: false },
+  { slug: "nerf-elite-20-blaster",            title: "Nerf Elite 2.0 Commander RD-6 Blaster with 12 Darts",  brand: "Nerf",         category: "toys-kids",     condition: "NEW",       a1Price: 9.99,   retailPrice: 24.99,  isNewArrival: false, isClearance: false },
+  { slug: "play-doh-10pack-compound",         title: "Play-Doh 10-Pack of Colors Non-Toxic Modeling Compound", brand: "Play-Doh",   category: "toys-kids",     condition: "NEW",       a1Price: 7.99,   retailPrice: 17.99,  isNewArrival: false, isClearance: false },
+  { slug: "melissa-doug-wooden-blocks-set",   title: "Melissa & Doug Deluxe Wooden Building Blocks Set 100pc", brand: "Melissa & Doug", category: "toys-kids", condition: "OPEN_BOX",  a1Price: 14.99,  retailPrice: 39.99,  isNewArrival: false, isClearance: true  },
+  { slug: "hot-wheels-20car-gift-pack",       title: "Hot Wheels 20-Car Gift Pack Assorted Die-Cast Vehicles", brand: "Hot Wheels", category: "toys-kids",     condition: "NEW",       a1Price: 12.99,  retailPrice: 29.99,  isNewArrival: true,  isClearance: false },
+
+  // Beauty & Personal Care
+  { slug: "revlon-one-step-hair-dryer-brush", title: "Revlon One-Step Volumizer Plus 2.0 Hair Dryer Brush",  brand: "Revlon",       category: "beauty",        condition: "OPEN_BOX",  a1Price: 29.99,  retailPrice: 79.99,  isNewArrival: true,  isClearance: false },
+  { slug: "oral-b-io-series-3-toothbrush",    title: "Oral-B iO Series 3 Rechargeable Electric Toothbrush",  brand: "Oral-B",       category: "beauty",        condition: "OPEN_BOX",  a1Price: 34.99,  retailPrice: 99.99,  isNewArrival: false, isClearance: false },
+  { slug: "neutrogena-skincare-gift-set",     title: "Neutrogena Daily Skincare Gift Set 5-Piece",            brand: "Neutrogena",   category: "beauty",        condition: "NEW",       a1Price: 12.99,  retailPrice: 34.99,  isNewArrival: false, isClearance: false },
+  { slug: "conair-hair-straightener-1in",     title: "Conair Double Ceramic 1-Inch Hair Straightening Iron",  brand: "Conair",       category: "beauty",        condition: "OPEN_BOX",  a1Price: 14.99,  retailPrice: 39.99,  isNewArrival: false, isClearance: true  },
+  { slug: "dove-bodywash-5pack-shea-butter",  title: "Dove Body Wash 5-Pack Shea Butter 22oz Each",           brand: "Dove",         category: "beauty",        condition: "NEW",       a1Price: 19.99,  retailPrice: 44.99,  isNewArrival: true,  isClearance: false },
+
+  // Tools & Hardware
+  { slug: "dewalt-20v-drill-driver-kit",      title: "DEWALT 20V MAX Cordless Drill/Driver Kit with Battery", brand: "DEWALT",       category: "tools",         condition: "OPEN_BOX",  a1Price: 69.99,  retailPrice: 159.99, isNewArrival: true,  isClearance: false },
+  { slug: "stanley-50pc-mechanics-set",       title: "Stanley 50-Piece Mechanics Tool Set with Case",         brand: "Stanley",      category: "tools",         condition: "NEW",       a1Price: 29.99,  retailPrice: 79.99,  isNewArrival: false, isClearance: false },
+  { slug: "ryobi-18v-circular-saw",           title: "Ryobi 18V ONE+ 6-1/2 in. Cordless Circular Saw",       brand: "Ryobi",        category: "tools",         condition: "OPEN_BOX",  a1Price: 39.99,  retailPrice: 89.99,  isNewArrival: false, isClearance: false },
+  { slug: "irwin-10pc-screwdriver-set",       title: "Irwin 10-Piece ProTouch Screwdriver Set",               brand: "Irwin",        category: "tools",         condition: "NEW",       a1Price: 12.99,  retailPrice: 29.99,  isNewArrival: false, isClearance: false },
+  { slug: "werner-6ft-fiberglass-ladder",     title: "Werner 6 ft. Fiberglass Step Ladder 225 lb. Capacity", brand: "Werner",       category: "tools",         condition: "LIKE_NEW",  a1Price: 39.99,  retailPrice: 89.99,  isNewArrival: false, isClearance: true  },
+
+  // Furniture & Home Decor
+  { slug: "mainstays-3shelf-bookcase-white",  title: "Mainstays 3-Shelf Bookcase in White Finish",            brand: "Mainstays",    category: "furniture",     condition: "NEW",       a1Price: 24.99,  retailPrice: 59.99,  isNewArrival: true,  isClearance: false },
+  { slug: "better-homes-throw-pillow-set2",   title: "Better Homes & Gardens Throw Pillow Set of 2 18x18in", brand: "Better Homes", category: "furniture",     condition: "NEW",       a1Price: 9.99,   retailPrice: 24.99,  isNewArrival: false, isClearance: false },
+  { slug: "flash-furniture-folding-table-6ft",title: "Flash Furniture 6-Foot Fold-In-Half Folding Table",    brand: "Flash Furniture", category: "furniture",  condition: "OPEN_BOX",  a1Price: 44.99,  retailPrice: 99.99,  isNewArrival: false, isClearance: false },
+  { slug: "threshold-area-rug-5x7-grey",      title: "Threshold Area Rug 5x7 ft Distressed Grey",            brand: "Threshold",    category: "furniture",     condition: "NEW",       a1Price: 29.99,  retailPrice: 79.99,  isNewArrival: false, isClearance: true  },
+
+  // Seasonal
+  { slug: "coleman-6person-instant-tent",     title: "Coleman 6-Person Instant Cabin Tent with Carry Bag",   brand: "Coleman",      category: "seasonal",      condition: "OPEN_BOX",  a1Price: 69.99,  retailPrice: 179.99, isNewArrival: true,  isClearance: false },
+  { slug: "igloo-54qt-cooler-blue",           title: "Igloo 54 Qt. Wheeled Cooler Blue",                     brand: "Igloo",        category: "seasonal",      condition: "OPEN_BOX",  a1Price: 29.99,  retailPrice: 69.99,  isNewArrival: false, isClearance: false },
+  { slug: "solar-led-string-lights-100ct",    title: "Solar Powered LED String Lights 100-Count Warm White",  brand: "Generic",      category: "seasonal",      condition: "NEW",       a1Price: 9.99,   retailPrice: 24.99,  isNewArrival: true,  isClearance: false },
+  { slug: "outdoor-folding-chair-2pack",      title: "Outdoor Portable Folding Camping Chair 2-Pack",         brand: "Generic",      category: "seasonal",      condition: "NEW",       a1Price: 19.99,  retailPrice: 49.99,  isNewArrival: false, isClearance: false },
+
+  // Bin Sales
+  { slug: "bin-sale-mixed-household-lot-a",   title: "Mixed Household Essentials Bin Lot A",                  brand: null,           category: "bin-sales",     condition: "GOOD",      a1Price: 5.00,   retailPrice: 25.00,  isNewArrival: true,  isClearance: false },
+  { slug: "bin-sale-kids-toys-lot-b",         title: "Kids Toys & Games Bin Lot B",                           brand: null,           category: "bin-sales",     condition: "GOOD",      a1Price: 3.00,   retailPrice: 20.00,  isNewArrival: false, isClearance: false },
+  { slug: "bin-sale-clothing-accessories-c",  title: "Clothing & Accessories Bin Lot C",                      brand: null,           category: "bin-sales",     condition: "GOOD",      a1Price: 3.00,   retailPrice: 15.00,  isNewArrival: false, isClearance: false },
+  { slug: "bin-sale-electronics-accessories", title: "Electronics Accessories Bin Lot D",                     brand: null,           category: "bin-sales",     condition: "FAIR",      a1Price: 1.00,   retailPrice: 10.00,  isNewArrival: false, isClearance: true  },
+
+  // Clearance
+  { slug: "clearance-oster-waffle-maker",     title: "Oster Belgian Waffle Maker Non-Stick Plates",           brand: "Oster",        category: "clearance",     condition: "OPEN_BOX",  a1Price: 9.99,   retailPrice: 29.99,  isNewArrival: false, isClearance: true  },
+  { slug: "clearance-sunbeam-heating-pad",    title: "Sunbeam Standard XpressHeat Heating Pad 12x15 in",     brand: "Sunbeam",      category: "clearance",     condition: "OPEN_BOX",  a1Price: 7.99,   retailPrice: 24.99,  isNewArrival: false, isClearance: true  },
+  { slug: "clearance-braun-mens-shaver",      title: "Braun Series 3 Foil Electric Shaver Men's",             brand: "Braun",        category: "clearance",     condition: "LIKE_NEW",  a1Price: 19.99,  retailPrice: 59.99,  isNewArrival: false, isClearance: true  },
+
+  // Storage & Organization
+  { slug: "sterilite-66qt-storage-bin-clear", title: "Sterilite 66 Qt Clear Storage Bin with Gray Lid",      brand: "Sterilite",    category: "storage",       condition: "NEW",       a1Price: 7.99,   retailPrice: 17.99,  isNewArrival: true,  isClearance: false },
+  { slug: "iris-usa-weathertight-box-32qt",   title: "IRIS USA 32 Qt WeatherTight Storage Box 4-Pack",        brand: "IRIS USA",     category: "storage",       condition: "NEW",       a1Price: 19.99,  retailPrice: 44.99,  isNewArrival: false, isClearance: false },
+  { slug: "closetmaid-5tier-shelf-organizer",  title: "ClosetMaid 5-Tier Wire Shelving Rack White 36in Wide",  brand: "ClosetMaid",   category: "storage",       condition: "OPEN_BOX",  a1Price: 29.99,  retailPrice: 69.99,  isNewArrival: false, isClearance: false },
+  { slug: "whitmor-6drawer-rolling-cart",     title: "Whitmor 6-Drawer Rolling Storage Cart White",           brand: "Whitmor",      category: "storage",       condition: "NEW",       a1Price: 24.99,  retailPrice: 59.99,  isNewArrival: true,  isClearance: false },
+];
+
 // ─── Main seed function ───────────────────────────────────────────────────────
 
 async function main() {
@@ -179,7 +263,36 @@ async function main() {
   }
   console.log(`  ✓ ${CATEGORIES.length} categories`);
 
-  // 3. Business hours
+  // 3. Sample products
+  const categoryMap = new Map(
+    (await db.category.findMany({ select: { id: true, slug: true } })).map((c) => [c.slug, c.id])
+  );
+  let productCount = 0;
+  for (const p of SAMPLE_PRODUCTS) {
+    const categoryId = categoryMap.get(p.category);
+    if (!categoryId) continue;
+    await db.product.upsert({
+      where: { slug: p.slug },
+      update: {},
+      create: {
+        slug: p.slug,
+        title: p.title,
+        brand: p.brand ?? null,
+        condition: p.condition,
+        a1Price: p.a1Price,
+        retailPrice: p.retailPrice,
+        categoryId,
+        status: "ACTIVE",
+        isNewArrival: p.isNewArrival,
+        isClearance: p.isClearance,
+        qty: 1,
+      },
+    });
+    productCount++;
+  }
+  console.log(`  ✓ ${productCount} sample products`);
+
+  // 5. Business hours
   for (const h of DEFAULT_HOURS) {
     await db.businessHours.upsert({
       where: { dayOfWeek: h.dayOfWeek },
