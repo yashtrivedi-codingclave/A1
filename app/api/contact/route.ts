@@ -1,0 +1,57 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { prisma } from "@/lib/prisma";
+import { getResend, FROM_EMAIL, NOTIFY_EMAIL, contactEmailHtml } from "@/lib/email";
+
+const schema = z.object({
+  name:    z.string().min(2).max(100),
+  email:   z.string().email().max(200),
+  phone:   z.string().max(30).optional(),
+  subject: z.string().min(2).max(200),
+  message: z.string().min(10).max(2000),
+});
+
+export async function POST(req: Request) {
+  if (!req.headers.get("content-type")?.includes("application/json")) {
+    return NextResponse.json({ error: "Invalid content type" }, { status: 400 });
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Validation failed", issues: parsed.error.issues }, { status: 422 });
+  }
+
+  const { name, email, phone, subject, message } = parsed.data;
+
+  await prisma.lead.create({
+    data: {
+      type: "CONTACT",
+      name,
+      email,
+      phone: phone ?? null,
+      message: `[${subject}] ${message}`,
+    },
+  });
+
+  // Fire-and-forget email notification — never fail the request if email fails
+  if (NOTIFY_EMAIL && process.env.RESEND_API_KEY) {
+    getResend().emails
+      .send({
+        from: FROM_EMAIL,
+        to: NOTIFY_EMAIL,
+        replyTo: email,
+        subject: `New contact from ${name}: ${subject}`,
+        html: contactEmailHtml({ name, email, phone, subject, message }),
+      })
+      .catch((err) => console.error("[Resend] Failed to send contact notification:", err));
+  }
+
+  return NextResponse.json({ ok: true });
+}

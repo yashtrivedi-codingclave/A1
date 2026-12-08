@@ -1,26 +1,245 @@
 @import "tailwindcss";
 
+/* ─── A1 Liquidation Brand Tokens ──────────────────────────────────────────── */
+/* Colors sampled from logo: navy serif + red arc + silver swoosh on white      */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Navy scale (primary brand) */
+  --navy-50:  #eef1f7;
+  --navy-100: #d5dced;
+  --navy-200: #aab8db;
+  --navy-300: #7f94c9;
+  --navy-400: #5470b7;
+  --navy-500: #3453a4;
+  --navy-600: #233f85;
+  --navy-700: #1a2f66;
+  --navy-800: #122047;
+  --navy-900: #0b1b3f;   /* primary — logo wordmark */
+  --navy-950: #060e22;
+
+  /* Red scale (CTA, promo, arc) */
+  --red-50:  #fdf1f1;
+  --red-100: #fbd9d9;
+  --red-200: #f6b0b0;
+  --red-300: #ef8080;
+  --red-400: #e55050;
+  --red-500: #d93030;
+  --red-600: #c1121f;    /* primary — logo red */
+  --red-700: #9e0c18;
+  --red-800: #7a0812;
+  --red-900: #56050c;
+  --red-950: #340305;
+
+  /* Silver/Gray scale (swoosh, dividers, secondary text) */
+  --silver-50:  #f8f9fa;
+  --silver-100: #f1f3f5;
+  --silver-200: #e9ecef;
+  --silver-300: #dee2e6;
+  --silver-400: #ced4da;
+  --silver-500: #adb5bd;
+  --silver-600: #9aa0a6;  /* logo swoosh */
+  --silver-700: #6c757d;
+  --silver-800: #495057;
+  --silver-900: #343a40;
+  --silver-950: #212529;
+
+  /* Yellow — clearance / deals ONLY, never large surfaces */
+  --yellow-300: #ffe066;
+  --yellow-400: #ffc83d;
+  --yellow-500: #f59e0b;
+
+  /* Semantic tokens */
+  --background:         #ffffff;
+  --foreground:         var(--navy-900);
+  --muted:              var(--silver-100);
+  --muted-foreground:   var(--silver-700);
+  --border:             var(--silver-300);
+  --ring:               var(--red-600);
+
+  --card:               #ffffff;
+  --card-foreground:    var(--navy-900);
+
+  --primary:            var(--navy-900);
+  --primary-foreground: #ffffff;
+
+  --secondary:          var(--silver-100);
+  --secondary-foreground: var(--navy-800);
+
+  --accent:             var(--red-600);
+  --accent-foreground:  #ffffff;
+
+  --destructive:        #dc2626;
+  --destructive-foreground: #ffffff;
+
+  /* Spacing & radius */
+  --radius-sm:  8px;
+  --radius:     12px;
+  --radius-lg:  16px;
+  --radius-xl:  24px;
+
+  /* Shadows */
+  --shadow-sm:  0 1px 3px rgba(11,27,63,0.08), 0 1px 2px rgba(11,27,63,0.04);
+  --shadow:     0 4px 12px rgba(11,27,63,0.10), 0 2px 4px rgba(11,27,63,0.06);
+  --shadow-lg:  0 10px 30px rgba(11,27,63,0.14), 0 4px 10px rgba(11,27,63,0.08);
+
+  /* Price display */
+  --price-a1:         var(--red-600);
+  --price-retail:     var(--silver-600);
+  --price-badge-bg:   var(--yellow-400);
+  --price-badge-text: var(--navy-900);
 }
 
+/* ─── Tailwind v4 theme wiring ──────────────────────────────────────────────── */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Colors */
+  --color-background:         var(--background);
+  --color-foreground:         var(--foreground);
+  --color-muted:              var(--muted);
+  --color-muted-foreground:   var(--muted-foreground);
+  --color-border:             var(--border);
+  --color-ring:               var(--ring);
+  --color-card:               var(--card);
+  --color-card-foreground:    var(--card-foreground);
+  --color-primary:            var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary:          var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent:             var(--accent);
+  --color-accent-foreground:  var(--accent-foreground);
+  --color-destructive:        var(--destructive);
+
+  /* Navy palette exposed to Tailwind */
+  --color-navy-50:  var(--navy-50);
+  --color-navy-100: var(--navy-100);
+  --color-navy-200: var(--navy-200);
+  --color-navy-300: var(--navy-300);
+  --color-navy-400: var(--navy-400);
+  --color-navy-500: var(--navy-500);
+  --color-navy-600: var(--navy-600);
+  --color-navy-700: var(--navy-700);
+  --color-navy-800: var(--navy-800);
+  --color-navy-900: var(--navy-900);
+  --color-navy-950: var(--navy-950);
+
+  /* Red palette */
+  --color-red-50:  var(--red-50);
+  --color-red-100: var(--red-100);
+  --color-red-200: var(--red-200);
+  --color-red-300: var(--red-300);
+  --color-red-400: var(--red-400);
+  --color-red-500: var(--red-500);
+  --color-red-600: var(--red-600);
+  --color-red-700: var(--red-700);
+  --color-red-800: var(--red-800);
+  --color-red-900: var(--red-900);
+
+  /* Silver palette */
+  --color-silver-50:  var(--silver-50);
+  --color-silver-100: var(--silver-100);
+  --color-silver-200: var(--silver-200);
+  --color-silver-300: var(--silver-300);
+  --color-silver-400: var(--silver-400);
+  --color-silver-500: var(--silver-500);
+  --color-silver-600: var(--silver-600);
+  --color-silver-700: var(--silver-700);
+  --color-silver-800: var(--silver-800);
+  --color-silver-900: var(--silver-900);
+
+  /* Yellow (clearance only) */
+  --color-yellow-300: var(--yellow-300);
+  --color-yellow-400: var(--yellow-400);
+  --color-yellow-500: var(--yellow-500);
+
+  /* Fonts */
+  --font-display: var(--font-playfair);
+  --font-body:    var(--font-inter);
+  --font-mono:    ui-monospace, monospace;
+
+  /* Border radius */
+  --radius-sm: var(--radius-sm);
+  --radius:    var(--radius);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── Base styles ───────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.6;
+  font-size: 16px;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display), Georgia, serif;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+h4, h5, h6 {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+}
+
+/* Tabular numerals for prices */
+.price, [data-price] {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Skip link for accessibility */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.skip-link:focus {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  width: auto;
+  height: auto;
+  padding: 0.75rem 1.5rem;
+  background: var(--navy-900);
+  color: #fff;
+  border-radius: var(--radius);
+  z-index: 9999;
+  font-weight: 600;
+}
+
+/* Focus rings — always visible */
+:focus-visible {
+  outline: 2px solid var(--red-600);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Utility: brand arc SVG background ────────────────────────────────────── */
+.brand-arc-bg {
+  position: relative;
+  overflow: hidden;
 }

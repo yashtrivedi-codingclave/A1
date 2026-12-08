@@ -1,0 +1,50 @@
+﻿import { prisma } from "@/lib/prisma";
+import { Badge } from "@/components/ui/badge";
+
+export const instant = false;
+
+export default async function AdminDealsPage() {
+  const deals = await prisma.deal
+    .findMany({ orderBy: { createdAt: "desc" } })
+    .catch(() => []);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="font-display font-black text-2xl">Deals</h1>
+      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Title</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Type</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Ends At</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--border)]">
+            {deals.length === 0 ? (
+              <tr><td colSpan={5} className="px-4 py-10 text-center text-[var(--muted-foreground)]">No deals</td></tr>
+            ) : (
+              deals.map((d) => (
+                <tr key={d.id} className="hover:bg-[var(--muted)]/50">
+                  <td className="px-4 py-3 font-medium">{d.title}</td>
+                  <td className="px-4 py-3 text-[var(--muted-foreground)]">{d.type}</td>
+                  <td className="px-4 py-3">
+                    <Badge variant={d.isActive ? "success" : "default"} size="sm">
+                      {d.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </td>
+                  <td className="px-4 py-3 text-[var(--muted-foreground)]">
+                    {d.endsAt
+                      ? new Date(d.endsAt).toLocaleDateString()
+                      : "No expiry"}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

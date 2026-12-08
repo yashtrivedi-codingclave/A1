@@ -1,0 +1,340 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Enums ────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  ADMIN
+  STAFF
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  SOLD_OUT
+  ARCHIVED
+}
+
+enum PalletStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
+enum DealType {
+  DEAL_OF_DAY
+  WEEKLY
+  WEEKEND
+  BUNDLE
+  LIMITED
+  CLEARANCE
+}
+
+enum LeadType {
+  CONTACT
+  PALLET_INQUIRY
+  PRODUCT_INQUIRY
+  HOLD_REQUEST
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+enum ImportStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  ROLLED_BACK
+}
+
+// ─── Models ───────────────────────────────────────────────────────────────────
+
+model User {
+  id                String        @id @default(cuid())
+  email             String        @unique
+  name              String?
+  passwordHash      String
+  role              UserRole      @default(STAFF)
+  mustChangePassword Boolean      @default(false)
+  lastLoginAt       DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  auditLogs         AuditLog[]
+  importBatches     ImportBatch[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  icon        String?
+  description String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id            String        @id @default(cuid())
+  title         String
+  slug          String        @unique
+  description   String?
+  categoryId    String
+  category      Category      @relation(fields: [categoryId], references: [id])
+  subcategory   String?
+  brand         String?
+  model         String?
+  upc           String?       // stored as string to avoid precision loss
+  tcin          String?       // stored as string
+  condition     String?
+  qty           Int           @default(0)
+  retailPrice   Decimal       @db.Decimal(10, 2)
+  a1Price       Decimal       @db.Decimal(10, 2)
+  status        ProductStatus @default(DRAFT)
+  isFeatured    Boolean       @default(false)
+  isNewArrival  Boolean       @default(false)
+  isClearance   Boolean       @default(false)
+  isDealOfDay   Boolean       @default(false)
+  sourceBatchId String?
+  importBatch   ImportBatch?  @relation(fields: [sourceBatchId], references: [id])
+  palletId      String?
+  pallet        Pallet?       @relation(fields: [palletId], references: [id])
+  seoTitle      String?
+  seoDesc       String?
+  deletedAt     DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  images        ProductImage[]
+  dealProducts  DealProduct[]
+  leads         Lead[]
+
+  @@index([categoryId])
+  @@index([status])
+  @@index([slug])
+  @@index([deletedAt])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+model Pallet {
+  id          String       @id @default(cuid())
+  palletId    String       @unique // e.g. PTBP92558
+  lotId       String?
+  title       String
+  theme       String?
+  status      PalletStatus @default(AVAILABLE)
+  unitCount   Int          @default(0)
+  totalRetail Decimal      @db.Decimal(10, 2) @default(0)
+  a1Price     Decimal      @db.Decimal(10, 2) @default(0)
+  notes       String?
+  images      String[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  items       PalletItem[]
+  products    Product[]
+  leads       Lead[]
+}
+
+model PalletItem {
+  id           String   @id @default(cuid())
+  palletId     String
+  pallet       Pallet   @relation(fields: [palletId], references: [id], onDelete: Cascade)
+  itemNumber   String
+  description  String
+  qty          Int      @default(1)
+  retailPrice  Decimal  @db.Decimal(10, 2) @default(0)
+  a1Price      Decimal  @db.Decimal(10, 2) @default(0)
+  brand        String?
+  upc          String?
+  tcin         String?
+  origin       String?
+  category     String?
+  condition    String?
+  productClass String?
+  department   String?
+  subcategory  String?
+  model        String?
+  createdAt    DateTime @default(now())
+
+  @@index([palletId])
+}
+
+model Deal {
+  id          String        @id @default(cuid())
+  type        DealType
+  title       String
+  description String?
+  bannerText  String?
+  startsAt    DateTime
+  endsAt      DateTime
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  products    DealProduct[]
+
+  @@index([isActive, startsAt, endsAt])
+}
+
+model DealProduct {
+  id        String   @id @default(cuid())
+  dealId    String
+  deal      Deal     @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id])
+  dealPrice Decimal? @db.Decimal(10, 2)
+
+  @@unique([dealId, productId])
+}
+
+model Lead {
+  id        String     @id @default(cuid())
+  type      LeadType
+  name      String
+  phone     String?
+  email     String?
+  message   String?
+  productId String?
+  product   Product?   @relation(fields: [productId], references: [id])
+  palletId  String?
+  pallet    Pallet?    @relation(fields: [palletId], references: [id])
+  status    LeadStatus @default(NEW)
+  notes     String?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@index([status])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model Subscriber {
+  id             String    @id @default(cuid())
+  email          String?   @unique
+  phone          String?
+  consent        Boolean   @default(true)
+  source         String?
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  author     String
+  rating     Int
+  body       String
+  source     String?
+  isSample   Boolean  @default(false)
+  isApproved Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model FAQ {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Page {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  title     String
+  richText  String
+  seoTitle  String?
+  seoDesc   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String   // JSON-encoded for complex values
+  updatedAt DateTime @updatedAt
+}
+
+model BusinessHours {
+  id        String  @id @default(cuid())
+  dayOfWeek Int     // 0=Sun … 6=Sat
+  openTime  String? // "09:00"
+  closeTime String? // "19:00"
+  isClosed  Boolean @default(false)
+
+  @@unique([dayOfWeek])
+}
+
+model HolidayOverride {
+  id        String   @id @default(cuid())
+  date      DateTime @db.Date
+  label     String?
+  isClosed  Boolean  @default(true)
+  openTime  String?
+  closeTime String?
+  createdAt DateTime @default(now())
+}
+
+model ImportBatch {
+  id          String       @id @default(cuid())
+  filename    String
+  rowCount    Int          @default(0)
+  palletCount Int          @default(0)
+  itemCount   Int          @default(0)
+  status      ImportStatus @default(PENDING)
+  createdById String?
+  createdBy   User?        @relation(fields: [createdById], references: [id])
+  createdAt   DateTime     @default(now())
+  products    Product[]
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  entity    String
+  entityId  String?
+  diff      Json?
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model MediaAsset {
+  id        String   @id @default(cuid())
+  url       String
+  filename  String
+  mimeType  String
+  size      Int
+  alt       String?
+  tags      String[]
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,34 @@
+﻿import type { Metadata } from "next";
+import { LoginForm } from "./login-form";
+import { Logo } from "@/components/brand/logo";
+
+export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Admin Login",
+  robots: { index: false, follow: false },
+};
+
+export default function AdminLoginPage() {
+  return (
+    <div className="min-h-svh flex flex-col items-center justify-center bg-[var(--navy-950)] p-4">
+      <div className="w-full max-w-sm">
+        <div className="mb-8 flex flex-col items-center gap-3">
+          <Logo variant="light" size="md" href="/" />
+          <h1 className="text-white/70 text-sm">Admin Panel</h1>
+        </div>
+
+        <div className="rounded-[var(--radius-lg)] bg-white p-8 shadow-2xl">
+          <h2 className="font-display font-bold text-2xl text-[var(--foreground)] mb-6">
+            Sign In
+          </h2>
+          <LoginForm />
+        </div>
+
+        <p className="mt-6 text-center text-xs text-white/30">
+          Authorized personnel only. All access is logged.
+        </p>
+      </div>
+    </div>
+  );
+}

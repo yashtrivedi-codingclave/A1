@@ -1,0 +1,45 @@
+﻿import { prisma } from "@/lib/prisma";
+import { Badge } from "@/components/ui/badge";
+
+export const instant = false;
+
+export default async function AdminCategoriesPage() {
+  const categories = await prisma.category
+    .findMany({ orderBy: { sortOrder: "asc" }, include: { _count: { select: { products: true } } } })
+    .catch(() => []);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="font-display font-black text-2xl">Categories</h1>
+
+      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Order</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Name</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Slug</th>
+              <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">Products</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--border)]">
+            {categories.map((cat) => (
+              <tr key={cat.id} className="hover:bg-[var(--muted)]/50">
+                <td className="px-4 py-3 text-[var(--muted-foreground)]">{cat.sortOrder}</td>
+                <td className="px-4 py-3 font-medium">{cat.name}</td>
+                <td className="px-4 py-3 font-mono text-xs text-[var(--muted-foreground)]">{cat.slug}</td>
+                <td className="px-4 py-3 text-right">{cat._count.products}</td>
+                <td className="px-4 py-3">
+                  <Badge variant={cat.isActive ? "success" : "default"} size="sm">
+                    {cat.isActive ? "Active" : "Inactive"}
+                  </Badge>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
