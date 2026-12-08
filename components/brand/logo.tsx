@@ -9,9 +9,9 @@ interface LogoProps {
 }
 
 const sizes = {
-  sm: { width: 120, height: 40 },
-  md: { width: 160, height: 54 },
-  lg: { width: 220, height: 74 },
+  sm: { width: 110, height: 36 },
+  md: { width: 150, height: 50 },
+  lg: { width: 200, height: 68 },
 };
 
 export function Logo({ size = "md", href = "/", className }: LogoProps) {

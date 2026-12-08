@@ -28,7 +28,7 @@ export function Navbar({ phone }: NavbarProps) {
     <header className="sticky top-0 z-40 bg-[var(--navy-900)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         {/* Logo */}
-        <div className="bg-white rounded-md px-2 py-1">
+        <div className="bg-white rounded px-2 py-0.5 flex items-center">
           <Logo size="sm" href="/" />
         </div>
 
