@@ -28,9 +28,12 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [logoUploading, setLogoUploading] = useState(false);
-  const [logoError, setLogoError] = useState<string | null>(null);
-  const logoInputRef = useRef<HTMLInputElement>(null);
+  const [logoUploading,    setLogoUploading]    = useState(false);
+  const [logoError,        setLogoError]        = useState<string | null>(null);
+  const logoInputRef    = useRef<HTMLInputElement>(null);
+  const [faviconUploading, setFaviconUploading] = useState(false);
+  const [faviconError,     setFaviconError]     = useState<string | null>(null);
+  const faviconInputRef = useRef<HTMLInputElement>(null);
 
   async function handleLogoUpload(files: FileList | null) {
     const file = files?.[0];
@@ -50,6 +53,26 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
       return;
     }
     setData((d) => ({ ...d, logoUrl: json.asset!.url }));
+  }
+
+  async function handleFaviconUpload(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setFaviconUploading(true);
+    setFaviconError(null);
+
+    const form = new FormData();
+    form.append("file", file);
+
+    const res  = await fetch("/api/admin/upload", { method: "POST", body: form }).catch(() => null);
+    const json = await res?.json().catch(() => ({})) as { asset?: { url: string }; error?: string };
+
+    setFaviconUploading(false);
+    if (!res?.ok || !json.asset?.url) {
+      setFaviconError(json.error ?? "Upload failed");
+      return;
+    }
+    setData((d) => ({ ...d, faviconUrl: json.asset!.url }));
   }
 
   async function handleSave(e: React.FormEvent) {
@@ -109,6 +132,44 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
             </Button>
             {logoError && <p className="text-xs text-red-600">{logoError}</p>}
             <p className="text-xs text-[var(--muted-foreground)]">JPEG, PNG, WebP · max 10 MB</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Favicon upload */}
+      <div className="flex flex-col gap-2">
+        <Label>Favicon</Label>
+        <div className="flex items-center gap-4">
+          <div className="relative h-10 w-10 rounded-lg border border-[var(--border)] bg-[var(--muted)] overflow-hidden flex items-center justify-center">
+            {data.faviconUrl ? (
+              <Image src={data.faviconUrl} alt="Favicon preview" fill className="object-contain p-1" />
+            ) : (
+              <span className="text-[10px] text-[var(--muted-foreground)]">None</span>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <input
+              ref={faviconInputRef}
+              type="file"
+              accept="image/png,image/x-icon,image/svg+xml,image/webp"
+              className="sr-only"
+              onChange={(e) => handleFaviconUpload(e.target.files)}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={faviconUploading}
+              onClick={() => faviconInputRef.current?.click()}
+            >
+              {faviconUploading ? (
+                <><Loader2 size={14} className="animate-spin" /> Uploading…</>
+              ) : (
+                <><Upload size={14} /> Upload Favicon</>
+              )}
+            </Button>
+            {faviconError && <p className="text-xs text-red-600">{faviconError}</p>}
+            <p className="text-xs text-[var(--muted-foreground)]">PNG, ICO, SVG · recommended 32×32 or 64×64</p>
           </div>
         </div>
       </div>

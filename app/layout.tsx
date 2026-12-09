@@ -3,6 +3,7 @@ import { Playfair_Display, Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { ThemeInjector } from "@/components/theme-injector";
+import { prisma } from "@/lib/prisma";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -19,39 +20,52 @@ const inter = Inter({
   weight: ["400", "500", "600", "700"],
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
-  title: {
-    default: "A1 Liquidation & Bargain Outlet | Montgomery, AL",
-    template: "%s | A1 Liquidation & Bargain Outlet",
-  },
-  description:
-    "Shop More. Spend Less. Save Plenty. Your local destination for big savings on household goods, electronics and more in Montgomery, AL.",
-  keywords: [
-    "liquidation store Montgomery AL",
-    "bargain outlet Alabama",
-    "discount shopping Montgomery",
-    "pallet sales Alabama",
-    "clearance store Prattville",
-    "A1 Liquidation",
-  ],
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    siteName: "A1 Liquidation & Bargain Outlet",
-    title: "A1 Liquidation & Bargain Outlet | Shop More. Spend Less.",
+export async function generateMetadata(): Promise<Metadata> {
+  const favicon = await prisma.setting
+    .findUnique({ where: { key: "faviconUrl" } })
+    .catch(() => null);
+
+  return {
+    metadataBase: new URL(
+      process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+    ),
+    title: {
+      default: "A1 Liquidation & Bargain Outlet | Montgomery, AL",
+      template: "%s | A1 Liquidation & Bargain Outlet",
+    },
     description:
-      "Big savings on everyday essentials, electronics & more in Montgomery, AL.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "A1 Liquidation & Bargain Outlet",
-    description: "Say No To Retail Prices. Shop smart. Save more.",
-  },
-  robots: { index: true, follow: true },
-};
+      "Shop More. Spend Less. Save Plenty. Your local destination for big savings on household goods, electronics and more in Montgomery, AL.",
+    keywords: [
+      "liquidation store Montgomery AL",
+      "bargain outlet Alabama",
+      "discount shopping Montgomery",
+      "pallet sales Alabama",
+      "clearance store Prattville",
+      "A1 Liquidation",
+    ],
+    openGraph: {
+      type: "website",
+      locale: "en_US",
+      siteName: "A1 Liquidation & Bargain Outlet",
+      title: "A1 Liquidation & Bargain Outlet | Shop More. Spend Less.",
+      description:
+        "Big savings on everyday essentials, electronics & more in Montgomery, AL.",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "A1 Liquidation & Bargain Outlet",
+      description: "Say No To Retail Prices. Shop smart. Save more.",
+    },
+    robots: { index: true, follow: true },
+    ...(favicon?.value && {
+      icons: {
+        icon:     favicon.value,
+        shortcut: favicon.value,
+        apple:    favicon.value,
+      },
+    }),
+  };
+}
 
 export default function RootLayout({
   children,
