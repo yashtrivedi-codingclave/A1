@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { X } from "lucide-react";
 import type { ProductCardData } from "@/components/product/product-card";
 
 export const instant = false;
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 interface ShopPageProps {
-  searchParams: Promise<{ category?: string; sort?: string; page?: string }>;
+  searchParams: Promise<{ category?: string; sort?: string; page?: string; q?: string }>;
 }
 
 const SORT_OPTIONS = [
@@ -27,7 +28,8 @@ const SORT_OPTIONS = [
 ];
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
-  const { category, sort = "newest", page = "1" } = await searchParams;
+  const { category, sort = "newest", page = "1", q } = await searchParams;
+  const search = q?.trim() ?? "";
   const pageNum = Math.max(1, Number(page));
   const take = 24;
   const skip = (pageNum - 1) * take;
@@ -38,26 +40,34 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     sort === "savings"    ? { retailPrice: "desc" as const } :
     { createdAt: "desc" as const };
 
+  const searchFilter = search
+    ? {
+        OR: [
+          { title:       { contains: search, mode: "insensitive" as const } },
+          { brand:       { contains: search, mode: "insensitive" as const } },
+          { description: { contains: search, mode: "insensitive" as const } },
+          { subcategory: { contains: search, mode: "insensitive" as const } },
+        ],
+      }
+    : {};
+
+  const baseWhere = {
+    status: "ACTIVE" as const,
+    deletedAt: null,
+    ...(category ? { category: { slug: category } } : {}),
+    ...searchFilter,
+  };
+
   const [categories, products, total] = await Promise.all([
     prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }).catch(() => []),
     prisma.product.findMany({
-      where: {
-        status: "ACTIVE",
-        deletedAt: null,
-        ...(category ? { category: { slug: category } } : {}),
-      },
+      where: baseWhere,
       include: { images: { take: 1 } },
       orderBy,
       take,
       skip,
     }).catch(() => []),
-    prisma.product.count({
-      where: {
-        status: "ACTIVE",
-        deletedAt: null,
-        ...(category ? { category: { slug: category } } : {}),
-      },
-    }).catch(() => 0),
+    prisma.product.count({ where: baseWhere }).catch(() => 0),
   ]);
 
   const totalPages = Math.ceil(total / take);
@@ -69,14 +79,30 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       <div className="bg-[var(--navy-900)] py-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <SectionHeading
-            eyebrow="Browse"
-            title={activeCategory ? activeCategory.name : "All Products"}
+            eyebrow={search ? "Search Results" : "Browse"}
+            title={
+              search
+                ? `"${search}"`
+                : activeCategory
+                  ? activeCategory.name
+                  : "All Products"
+            }
             align="left"
             className="text-white [--foreground:white] [--muted-foreground:rgba(255,255,255,0.6)]"
           />
-          {total > 0 && (
-            <p className="mt-2 text-white/60 text-sm">{total} items available</p>
-          )}
+          <div className="mt-2 flex items-center gap-3">
+            <p className="text-white/60 text-sm">
+              {total > 0 ? `${total} ${search ? "result" : "item"}${total !== 1 ? "s" : ""}` : "No results"}
+            </p>
+            {search && (
+              <Link
+                href={`/shop${category ? `?category=${category}` : ""}`}
+                className="inline-flex items-center gap-1 text-xs text-white/60 hover:text-white bg-white/10 hover:bg-white/20 px-2 py-1 rounded-full transition-colors"
+              >
+                <X size={11} /> Clear search
+              </Link>
+            )}
+          </div>
         </div>
       </div>
 
@@ -84,51 +110,45 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         {/* Category filter chips */}
         {categories.length > 0 && (
           <div className="mb-6 flex flex-wrap gap-2">
-            <Link href="/shop">
-              <Badge
-                variant={!category ? "navy" : "outline"}
-                size="lg"
-                className="cursor-pointer hover:opacity-80"
-              >
-                All
-              </Badge>
+            <Link href={search ? `/shop?q=${encodeURIComponent(search)}` : "/shop"}>
+              <Badge variant={!category ? "navy" : "outline"} size="lg" className="cursor-pointer hover:opacity-80">All</Badge>
             </Link>
-            {categories.map((cat) => (
-              <Link key={cat.id} href={`/shop?category=${cat.slug}${sort !== "newest" ? `&sort=${sort}` : ""}`}>
-                <Badge
-                  variant={category === cat.slug ? "navy" : "outline"}
-                  size="lg"
-                  className="cursor-pointer hover:opacity-80"
-                >
-                  {cat.name}
-                </Badge>
-              </Link>
-            ))}
+            {categories.map((cat) => {
+              const p = new URLSearchParams({ category: cat.slug });
+              if (sort !== "newest") p.set("sort", sort);
+              if (search) p.set("q", search);
+              return (
+                <Link key={cat.id} href={`/shop?${p.toString()}`}>
+                  <Badge variant={category === cat.slug ? "navy" : "outline"} size="lg" className="cursor-pointer hover:opacity-80">
+                    {cat.name}
+                  </Badge>
+                </Link>
+              );
+            })}
           </div>
         )}
 
         {/* Sort bar */}
         <div className="mb-6 flex items-center justify-between gap-4">
           <p className="text-sm text-[var(--muted-foreground)]">
-            {total} products
+            {total} product{total !== 1 ? "s" : ""}
           </p>
           <div className="flex items-center gap-2">
             <span className="text-xs text-[var(--muted-foreground)] hidden sm:inline">Sort:</span>
             <div className="flex flex-wrap gap-1">
-              {SORT_OPTIONS.map((opt) => (
-                <Link
-                  key={opt.value}
-                  href={`/shop?${category ? `category=${category}&` : ""}sort=${opt.value}`}
-                >
-                  <Badge
-                    variant={sort === opt.value ? "navy" : "outline"}
-                    size="sm"
-                    className="cursor-pointer hover:opacity-80"
-                  >
-                    {opt.label}
-                  </Badge>
-                </Link>
-              ))}
+              {SORT_OPTIONS.map((opt) => {
+                const params = new URLSearchParams();
+                if (category) params.set("category", category);
+                if (search) params.set("q", search);
+                params.set("sort", opt.value);
+                return (
+                  <Link key={opt.value} href={`/shop?${params.toString()}`}>
+                    <Badge variant={sort === opt.value ? "navy" : "outline"} size="sm" className="cursor-pointer hover:opacity-80">
+                      {opt.label}
+                    </Badge>
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -155,7 +175,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           <div className="mt-10 flex items-center justify-center gap-2">
             {pageNum > 1 && (
               <Button variant="outline" size="sm" asChild>
-                <Link href={`/shop?${category ? `category=${category}&` : ""}sort=${sort}&page=${pageNum - 1}`}>
+                <Link href={(() => { const p = new URLSearchParams({ sort, page: String(pageNum - 1) }); if (category) p.set("category", category); if (search) p.set("q", search); return `/shop?${p}`; })()}>
                   Previous
                 </Link>
               </Button>
@@ -165,7 +185,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             </span>
             {pageNum < totalPages && (
               <Button variant="outline" size="sm" asChild>
-                <Link href={`/shop?${category ? `category=${category}&` : ""}sort=${sort}&page=${pageNum + 1}`}>
+                <Link href={(() => { const p = new URLSearchParams({ sort, page: String(pageNum + 1) }); if (category) p.set("category", category); if (search) p.set("q", search); return `/shop?${p}`; })()}>
                   Next
                 </Link>
               </Button>
