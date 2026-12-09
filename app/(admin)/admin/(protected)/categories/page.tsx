@@ -1,5 +1,6 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
+import { CategoryImageUpload } from "./category-image-upload";
 
 export const instant = false;
 
@@ -17,6 +18,7 @@ export default async function AdminCategoriesPage() {
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Order</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Image</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Name</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Slug</th>
               <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">Products</th>
@@ -27,6 +29,12 @@ export default async function AdminCategoriesPage() {
             {categories.map((cat) => (
               <tr key={cat.id} className="hover:bg-[var(--muted)]/50">
                 <td className="px-4 py-3 text-[var(--muted-foreground)]">{cat.sortOrder}</td>
+                <td className="px-4 py-3">
+                  <CategoryImageUpload
+                    categoryId={cat.id}
+                    currentImage={cat.image ?? null}
+                  />
+                </td>
                 <td className="px-4 py-3 font-medium">{cat.name}</td>
                 <td className="px-4 py-3 font-mono text-xs text-[var(--muted-foreground)]">{cat.slug}</td>
                 <td className="px-4 py-3 text-right">{cat._count.products}</td>

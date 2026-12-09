@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
+import { z } from "zod";
+
+const schema = z.object({
+  image: z.string().url().nullable().optional(),
+  name:  z.string().min(1).max(100).optional(),
+  isActive: z.boolean().optional(),
+});
+
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { id } = await params;
+  const body = await req.json().catch(() => null);
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Validation failed" }, { status: 422 });
+
+  const category = await prisma.category.update({
+    where: { id },
+    data: parsed.data,
+  }).catch(() => null);
+
+  if (!category) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  return NextResponse.json({ category });
+}
