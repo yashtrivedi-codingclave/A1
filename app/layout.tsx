@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
 import { ThemeInjector } from "@/components/theme-injector";
 
@@ -60,7 +61,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
       <body className="flex min-h-svh flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">
-        <ThemeInjector />
+        <Suspense fallback={null}><ThemeInjector /></Suspense>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
