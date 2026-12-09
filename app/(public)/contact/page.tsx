@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import { ContactForm } from "./contact-form";
 import { MapPin, Clock, Mail } from "lucide-react";
+import { prisma } from "@/lib/prisma";
 
 export const instant = false;
 
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
   description: "Get in touch with A1 Liquidation & Bargain Outlet.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const emailSetting = await prisma.setting.findUnique({ where: { key: "email" } }).catch(() => null);
+  const email = emailSetting?.value ?? "info@a1liquadationusa.com";
+
   return (
     <div className="min-h-screen">
       {/* Header */}
@@ -47,7 +51,7 @@ export default function ContactPage() {
               {
                 icon: Mail,
                 title: "Email",
-                content: "Available via this form",
+                content: email,
               },
             ].map(({ icon: Icon, title, content }) => (
               <div key={title} className="flex gap-4">
@@ -56,7 +60,16 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold">{title}</h3>
-                  <p className="text-sm text-[var(--muted-foreground)] whitespace-pre-line">{content}</p>
+                  {title === "Email" ? (
+                    <a
+                      href={`mailto:${content}`}
+                      className="text-sm text-[var(--accent)] hover:underline"
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <p className="text-sm text-[var(--muted-foreground)] whitespace-pre-line">{content}</p>
+                  )}
                 </div>
               </div>
             ))}
