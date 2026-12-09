@@ -23,25 +23,25 @@
   --red-200: #f6b0b0;
   --red-300: #ef8080;
   --red-400: #e55050;
-  --red-500: #d93030;
-  --red-600: #c1121f;    /* primary — logo red */
-  --red-700: #9e0c18;
-  --red-800: #7a0812;
-  --red-900: #56050c;
-  --red-950: #340305;
+  --red-500: #d02016;
+  --red-600: #B80F1A;    /* primary — brand red */
+  --red-700: #960c16;
+  --red-800: #730910;
+  --red-900: #50060b;
+  --red-950: #300305;
 
   /* Silver/Gray scale (swoosh, dividers, secondary text) */
   --silver-50:  #f8f9fa;
-  --silver-100: #f1f3f5;
-  --silver-200: #e9ecef;
-  --silver-300: #dee2e6;
-  --silver-400: #ced4da;
-  --silver-500: #adb5bd;
-  --silver-600: #9aa0a6;  /* logo swoosh */
-  --silver-700: #6c757d;
-  --silver-800: #495057;
-  --silver-900: #343a40;
-  --silver-950: #212529;
+  --silver-100: #F2F4F7;  /* light grey — feed variety */
+  --silver-200: #DCE3EA;  /* soft blue-grey — light backgrounds */
+  --silver-300: #c8d0d9;
+  --silver-400: #b0bac5;
+  --silver-500: #8A8A8A;  /* grey — details, secondary text */
+  --silver-600: #8A8A8A;  /* grey — details, secondary text */
+  --silver-700: #6b6b6b;
+  --silver-800: #4a4a4a;
+  --silver-900: #2e2e2e;
+  --silver-950: #1a1a1a;
 
   /* Yellow — clearance / deals ONLY, never large surfaces */
   --yellow-300: #ffe066;
@@ -50,11 +50,11 @@
 
   /* Semantic tokens */
   --background:         #ffffff;
-  --foreground:         var(--navy-900);
-  --muted:              var(--silver-100);
-  --muted-foreground:   var(--silver-700);
-  --border:             var(--silver-300);
-  --ring:               var(--red-600);
+  --foreground:         #0B1B3F;      /* Navy */
+  --muted:              #F2F4F7;      /* Light grey */
+  --muted-foreground:   #8A8A8A;      /* Grey */
+  --border:             #DCE3EA;      /* Soft blue-grey */
+  --ring:               #B80F1A;      /* Brand red */
 
   --card:               #ffffff;
   --card-foreground:    var(--navy-900);
@@ -65,7 +65,7 @@
   --secondary:          var(--silver-100);
   --secondary-foreground: var(--navy-800);
 
-  --accent:             var(--red-600);
+  --accent:             #B80F1A;      /* Brand red */
   --accent-foreground:  #ffffff;
 
   --destructive:        #dc2626;
@@ -83,8 +83,8 @@
   --shadow-lg:  0 10px 30px rgba(11,27,63,0.14), 0 4px 10px rgba(11,27,63,0.08);
 
   /* Price display */
-  --price-a1:         var(--red-600);
-  --price-retail:     var(--silver-600);
+  --price-a1:         #B80F1A;      /* Brand red — sale prices */
+  --price-retail:     #8A8A8A;      /* Grey — retail strike-through */
   --price-badge-bg:   var(--yellow-400);
   --price-badge-text: var(--navy-900);
 }

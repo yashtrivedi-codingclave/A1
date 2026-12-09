@@ -27,8 +27,8 @@ export const PRESETS: Record<string, PresetDef> = {
   classic: {
     label: "Classic",
     desc: "Navy & Red",
-    swatch1: "#0b1b3f",
-    swatch2: "#c1121f",
+    swatch1: "#0B1B3F",
+    swatch2: "#B80F1A",
     vars: null,
   },
   forest: {
