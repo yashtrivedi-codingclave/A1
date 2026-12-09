@@ -4,7 +4,6 @@ import { LoginForm } from "./login-form";
 import { Logo } from "@/components/brand/logo";
 
 export const instant = false;
-export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Admin Login",
