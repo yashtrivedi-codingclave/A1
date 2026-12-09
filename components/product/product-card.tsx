@@ -32,7 +32,7 @@ function pct(retail: Decimal | number, a1: Decimal | number) {
 }
 
 export function ProductCard({ product, className }: ProductCardProps) {
-  const imgSrc = product.images?.[0]?.url ?? `https://picsum.photos/seed/${product.slug}/400/400`;
+  const imgSrc = product.images?.[0]?.url ?? null;
   const imgAlt = product.images?.[0]?.alt ?? product.title;
   const saving = product.retailPrice != null ? pct(product.retailPrice, product.a1Price) : null;
 
@@ -48,13 +48,19 @@ export function ProductCard({ product, className }: ProductCardProps) {
     >
       {/* Image */}
       <div className="relative aspect-[4/3] bg-[var(--silver-100)] overflow-hidden">
-        <Image
-          src={imgSrc}
-          alt={imgAlt}
-          fill
-          sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw"
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-        />
+        {imgSrc ? (
+          <Image
+            src={imgSrc}
+            alt={imgAlt}
+            fill
+            sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw"
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <img src="/placeholder-product.svg" alt="" className="w-16 h-16 opacity-30" />
+          </div>
+        )}
 
         {/* Top-left badges */}
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">

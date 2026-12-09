@@ -41,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
 
   if (!product || product.status !== "ACTIVE") notFound();
 
-  const images = product.images.length > 0 ? product.images : [{ url: `https://picsum.photos/seed/${product.slug}/600/600`, alt: product.title }];
+  const images = product.images.length > 0 ? product.images : [];
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
@@ -66,14 +66,20 @@ export default async function ProductPage({ params }: Props) {
         {/* Images */}
         <div className="flex flex-col gap-3">
           <div className="relative aspect-square overflow-hidden rounded-[var(--radius-lg)] bg-[var(--silver-100)]">
-            <Image
-              src={images[0].url}
-              alt={images[0].alt ?? product.title}
-              fill
-              sizes="(max-width:768px) 100vw, 50vw"
-              className="object-cover"
-              priority
-            />
+            {images[0] ? (
+              <Image
+                src={images[0].url}
+                alt={images[0].alt ?? product.title}
+                fill
+                sizes="(max-width:768px) 100vw, 50vw"
+                className="object-cover"
+                priority
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center">
+                <img src="/placeholder-product.svg" alt="" className="w-24 h-24 opacity-20" />
+              </div>
+            )}
             {product.isNewArrival && (
               <span className="absolute top-3 left-3 rounded bg-[var(--navy-900)] px-2 py-1 text-xs font-bold text-white uppercase">
                 New Arrival

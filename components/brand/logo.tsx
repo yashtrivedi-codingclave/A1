@@ -19,7 +19,7 @@ export function Logo({ size = "md", href = "/", className }: LogoProps) {
 
   const inner = (
     <Image
-      src="/logo.jpg"
+      src={process.env.NEXT_PUBLIC_LOGO_URL ?? "/logo.jpg"}
       alt="A1 Liquidation & Bargain Outlet"
       width={width}
       height={height}
