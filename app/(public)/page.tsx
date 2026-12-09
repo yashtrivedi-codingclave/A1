@@ -180,7 +180,7 @@ export default async function HomePage() {
                 {[
                   { value: "137+", label: "Products in\nstock now" },
                   { value: "6",    label: "Pallets\navailable" },
-                  { value: "$1",   label: "Bin sales\nstart from" },
+                  { value: "From $1", label: "Bin\nsales" },
                 ].map(({ value, label }) => (
                   <div
                     key={value}
