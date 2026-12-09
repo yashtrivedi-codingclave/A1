@@ -1,8 +1,10 @@
 ﻿import type { Metadata } from "next";
+import { Suspense } from "react";
 import { LoginForm } from "./login-form";
 import { Logo } from "@/components/brand/logo";
 
 export const instant = false;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Admin Login",
@@ -24,7 +26,9 @@ export default function AdminLoginPage() {
           <h2 className="font-display font-bold text-2xl text-[var(--foreground)] mb-6">
             Sign In
           </h2>
-          <LoginForm />
+          <Suspense>
+            <LoginForm />
+          </Suspense>
         </div>
 
         <p className="mt-6 text-center text-xs text-white/30">
