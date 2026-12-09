@@ -2,6 +2,17 @@ export interface ThemeConfig {
   preset: "classic" | "forest" | "royal" | "night" | "crimson" | "custom";
   primaryColor?: string;
   accentColor?: string;
+  bgColor?: string;
+  customId?: string; // tracks which saved custom theme is currently active
+}
+
+export interface CustomTheme {
+  id: string;
+  name: string;
+  primaryColor: string;
+  accentColor: string;
+  bgColor: string;
+  createdAt: string;
 }
 
 export interface PresetDef {
@@ -72,16 +83,9 @@ export const PRESETS: Record<string, PresetDef> = {
       "--red-600": "#991b1b", "--accent": "#991b1b", "--ring": "#991b1b", "--price-a1": "#991b1b",
     },
   },
-  custom: {
-    label: "Custom",
-    desc: "Your colours",
-    swatch1: "#0b1b3f",
-    swatch2: "#c1121f",
-    vars: null,
-  },
 };
 
-export const PRESET_ORDER = ["classic", "forest", "royal", "night", "crimson", "custom"] as const;
+export const PRESET_ORDER = ["classic", "forest", "royal", "night", "crimson"] as const;
 
 export function generateThemeCSS(config: ThemeConfig): string {
   if (config.preset === "classic") return "";
@@ -89,11 +93,14 @@ export function generateThemeCSS(config: ThemeConfig): string {
   if (config.preset === "custom") {
     const p = config.primaryColor ?? "#0b1b3f";
     const a = config.accentColor ?? "#c1121f";
-    return [
+    const bg = config.bgColor;
+    const parts = [
       `--navy-900:${p}`, `--navy-800:${p}`, `--navy-700:${p}`,
       `--primary:${p}`, `--red-600:${a}`, `--accent:${a}`,
       `--ring:${a}`, `--price-a1:${a}`,
-    ].join(";");
+    ];
+    if (bg && bg !== "#ffffff") parts.push(`--background:${bg}`);
+    return parts.join(";");
   }
 
   const preset = PRESETS[config.preset];

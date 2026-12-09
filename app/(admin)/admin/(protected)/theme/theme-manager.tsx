@@ -1,0 +1,383 @@
+"use client";
+import { useState } from "react";
+import { CheckCircle2, Trash2, Plus, X, Palette } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import {
+  PRESETS, PRESET_ORDER,
+  type ThemeConfig, type CustomTheme,
+} from "@/lib/theme";
+
+interface Props {
+  activeConfig: ThemeConfig;
+  library: CustomTheme[];
+}
+
+function LivePreview({ primary, accent, bg }: { primary: string; accent: string; bg: string }) {
+  return (
+    <div
+      className="rounded-xl border border-[var(--border)] overflow-hidden shadow-sm"
+      style={{ "--p": primary, "--a": accent, "--b": bg } as React.CSSProperties}
+    >
+      <div className="flex items-center gap-3 px-4 py-3" style={{ background: "var(--p)" }}>
+        <span className="text-white font-black text-lg tracking-tight">A1</span>
+        <span className="text-white/60 text-sm">Liquidation</span>
+        <div className="ml-auto flex gap-3 text-white/70 text-xs">
+          <span>Shop</span><span>About</span><span>Visit</span>
+        </div>
+      </div>
+      <div className="p-5 flex flex-col gap-4" style={{ background: "var(--b)" }}>
+        <div>
+          <h3 className="font-bold text-lg" style={{ color: "var(--p)" }}>Big Savings. Every Day.</h3>
+          <p className="text-sm text-gray-500">Home Depot, Costco, Target & Amazon — 50–80% off retail.</p>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <button className="px-5 py-2 rounded-lg text-white text-sm font-semibold" style={{ background: "var(--a)" }}>
+            Shop Now
+          </button>
+          <span className="text-xl font-black tabular-nums" style={{ color: "var(--a)" }}>$24.99</span>
+          <span className="text-sm text-gray-400 line-through">$89.99</span>
+        </div>
+        <div className="flex gap-2">
+          <span className="text-xs font-bold px-2 py-1 rounded text-white" style={{ background: "var(--p)" }}>Deal of the Day</span>
+          <span className="text-xs font-bold px-2 py-1 rounded text-white" style={{ background: "var(--a)" }}>From $1</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label className="text-xs text-[var(--muted-foreground)]">{label}</Label>
+      <div className="flex items-center gap-2">
+        <input
+          type="color"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-10 h-10 rounded-lg border border-[var(--border)] cursor-pointer p-0.5 bg-white shrink-0"
+        />
+        <Input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="font-mono text-sm w-32"
+          maxLength={7}
+          placeholder="#000000"
+        />
+      </div>
+    </div>
+  );
+}
+
+export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
+  const [active, setActive] = useState<ThemeConfig>(activeConfig);
+  const [library, setLibrary] = useState<CustomTheme[]>(initialLibrary);
+
+  // create form state
+  const [creating, setCreating] = useState(false);
+  const [formName, setFormName] = useState("");
+  const [formPrimary, setFormPrimary] = useState("#0b1b3f");
+  const [formAccent, setFormAccent] = useState("#c1121f");
+  const [formBg, setFormBg] = useState("#ffffff");
+
+  const [busy, setBusy] = useState(false);
+  const [flash, setFlash] = useState<string | null>(null);
+
+  function showFlash(msg: string) {
+    setFlash(msg);
+    setTimeout(() => setFlash(null), 2500);
+  }
+
+  async function postSettings(payload: Record<string, string>) {
+    const res = await fetch("/api/admin/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).catch(() => null);
+    return res?.ok ?? false;
+  }
+
+  async function applyPreset(key: string) {
+    setBusy(true);
+    const config: ThemeConfig = { preset: key as ThemeConfig["preset"] };
+    const ok = await postSettings({ "theme.config": JSON.stringify(config) });
+    if (ok) { setActive(config); showFlash("Theme applied!"); }
+    setBusy(false);
+  }
+
+  async function applyCustom(theme: CustomTheme) {
+    setBusy(true);
+    const config: ThemeConfig = {
+      preset: "custom",
+      primaryColor: theme.primaryColor,
+      accentColor: theme.accentColor,
+      bgColor: theme.bgColor,
+      customId: theme.id,
+    };
+    const ok = await postSettings({ "theme.config": JSON.stringify(config) });
+    if (ok) { setActive(config); showFlash("Theme applied!"); }
+    setBusy(false);
+  }
+
+  async function saveTheme(apply: boolean) {
+    if (!formName.trim()) { showFlash("Please enter a theme name."); return; }
+    setBusy(true);
+
+    const newTheme: CustomTheme = {
+      id: crypto.randomUUID(),
+      name: formName.trim(),
+      primaryColor: formPrimary,
+      accentColor: formAccent,
+      bgColor: formBg,
+      createdAt: new Date().toISOString(),
+    };
+    const newLibrary = [...library, newTheme];
+
+    const payload: Record<string, string> = {
+      "theme.library": JSON.stringify(newLibrary),
+    };
+
+    if (apply) {
+      const config: ThemeConfig = {
+        preset: "custom",
+        primaryColor: newTheme.primaryColor,
+        accentColor: newTheme.accentColor,
+        bgColor: newTheme.bgColor,
+        customId: newTheme.id,
+      };
+      payload["theme.config"] = JSON.stringify(config);
+      setActive(config);
+    }
+
+    const ok = await postSettings(payload);
+    if (ok) {
+      setLibrary(newLibrary);
+      setCreating(false);
+      setFormName("");
+      setFormPrimary("#0b1b3f");
+      setFormAccent("#c1121f");
+      setFormBg("#ffffff");
+      showFlash(apply ? "Theme created and applied!" : "Theme saved to library.");
+    }
+    setBusy(false);
+  }
+
+  async function deleteTheme(id: string) {
+    setBusy(true);
+    const updated = library.filter((t) => t.id !== id);
+    const ok = await postSettings({ "theme.library": JSON.stringify(updated) });
+    if (ok) {
+      setLibrary(updated);
+      // if deleted theme was active, reset to classic
+      if (active.customId === id) {
+        const config: ThemeConfig = { preset: "classic" };
+        await postSettings({ "theme.config": JSON.stringify(config) });
+        setActive(config);
+      }
+      showFlash("Theme deleted.");
+    }
+    setBusy(false);
+  }
+
+  function openCreate() {
+    setFormName("");
+    setFormPrimary("#0b1b3f");
+    setFormAccent("#c1121f");
+    setFormBg("#ffffff");
+    setCreating(true);
+  }
+
+  return (
+    <div className="flex flex-col gap-10 max-w-3xl">
+
+      {/* Flash message */}
+      {flash && (
+        <div className="flex items-center gap-2 rounded-lg bg-green-50 border border-green-200 px-4 py-2.5 text-sm font-medium text-green-700">
+          <CheckCircle2 size={15} />
+          {flash}
+        </div>
+      )}
+
+      {/* ── Built-in Presets ───────────────────────────────── */}
+      <section className="flex flex-col gap-4">
+        <div>
+          <h2 className="font-semibold text-base">Built-in Presets</h2>
+          <p className="text-sm text-[var(--muted-foreground)]">Ready-made colour palettes — click Apply to use one.</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {PRESET_ORDER.map((key) => {
+            const p = PRESETS[key];
+            const isActive = active.preset === key && !active.customId;
+            return (
+              <div
+                key={key}
+                className={cn(
+                  "flex flex-col items-center gap-3 rounded-xl border-2 p-4 transition-all",
+                  isActive
+                    ? "border-[var(--navy-900)] bg-[var(--navy-50)]"
+                    : "border-[var(--border)] bg-white"
+                )}
+              >
+                <div className="flex gap-1">
+                  <div className="w-5 h-9 rounded-l-full" style={{ background: p.swatch1 }} />
+                  <div className="w-5 h-9 rounded-r-full" style={{ background: p.swatch2 }} />
+                </div>
+                <div className="text-center">
+                  <div className="text-xs font-semibold">{p.label}</div>
+                  <div className="text-[10px] text-[var(--muted-foreground)]">{p.desc}</div>
+                </div>
+                {isActive ? (
+                  <span className="flex items-center gap-1 text-[10px] font-semibold text-[var(--navy-900)]">
+                    <CheckCircle2 size={12} /> Active
+                  </span>
+                ) : (
+                  <button
+                    disabled={busy}
+                    onClick={() => applyPreset(key)}
+                    className="text-[11px] font-semibold text-[var(--navy-700)] hover:text-[var(--navy-900)] underline underline-offset-2 disabled:opacity-50"
+                  >
+                    Apply
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ── My Custom Themes ──────────────────────────────── */}
+      <section className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="font-semibold text-base">My Custom Themes</h2>
+            <p className="text-sm text-[var(--muted-foreground)]">Themes you've created. Apply or delete any time.</p>
+          </div>
+          {!creating && (
+            <Button variant="outline" size="sm" onClick={openCreate} className="shrink-0 gap-1.5">
+              <Plus size={14} /> Create Theme
+            </Button>
+          )}
+        </div>
+
+        {library.length === 0 && !creating && (
+          <div className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed border-[var(--border)] p-10 text-center">
+            <Palette size={28} className="text-[var(--muted-foreground)]" />
+            <div>
+              <p className="font-medium text-sm">No custom themes yet</p>
+              <p className="text-xs text-[var(--muted-foreground)] mt-0.5">Create your own colour scheme below.</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={openCreate} className="gap-1.5">
+              <Plus size={14} /> Create Theme
+            </Button>
+          </div>
+        )}
+
+        {library.length > 0 && (
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {library.map((theme) => {
+              const isActive = active.customId === theme.id;
+              return (
+                <div
+                  key={theme.id}
+                  className={cn(
+                    "flex flex-col items-center gap-3 rounded-xl border-2 p-4 transition-all",
+                    isActive
+                      ? "border-[var(--navy-900)] bg-[var(--navy-50)]"
+                      : "border-[var(--border)] bg-white"
+                  )}
+                >
+                  <div className="flex gap-1">
+                    <div className="w-5 h-9 rounded-l-full" style={{ background: theme.primaryColor }} />
+                    <div className="w-5 h-9 rounded-r-full" style={{ background: theme.accentColor }} />
+                  </div>
+                  <div className="text-center w-full">
+                    <div className="text-xs font-semibold truncate">{theme.name}</div>
+                    <div className="text-[10px] text-[var(--muted-foreground)] font-mono mt-0.5">
+                      {theme.primaryColor} · {theme.accentColor}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {isActive ? (
+                      <span className="flex items-center gap-1 text-[10px] font-semibold text-[var(--navy-900)]">
+                        <CheckCircle2 size={12} /> Active
+                      </span>
+                    ) : (
+                      <button
+                        disabled={busy}
+                        onClick={() => applyCustom(theme)}
+                        className="text-[11px] font-semibold text-[var(--navy-700)] hover:text-[var(--navy-900)] underline underline-offset-2 disabled:opacity-50"
+                      >
+                        Apply
+                      </button>
+                    )}
+                    <button
+                      disabled={busy}
+                      onClick={() => deleteTheme(theme.id)}
+                      className="text-[var(--muted-foreground)] hover:text-red-600 transition-colors disabled:opacity-50 ml-1"
+                      title="Delete theme"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* ── Create form ──────────────────────────────────── */}
+        {creating && (
+          <div className="rounded-xl border border-[var(--border)] bg-white p-6 flex flex-col gap-6">
+            <div className="flex items-center justify-between">
+              <h3 className="font-semibold text-sm">New Theme</h3>
+              <button onClick={() => setCreating(false)} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Name */}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="theme-name">Theme Name</Label>
+              <Input
+                id="theme-name"
+                value={formName}
+                onChange={(e) => setFormName(e.target.value)}
+                placeholder="e.g. Summer Sale, Dark Mode, Brand 2025…"
+                maxLength={40}
+              />
+            </div>
+
+            {/* Colour pickers */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <ColorField label="Primary (navbar, headings)" value={formPrimary} onChange={setFormPrimary} />
+              <ColorField label="Accent (buttons, prices)" value={formAccent} onChange={setFormAccent} />
+              <ColorField label="Background" value={formBg} onChange={setFormBg} />
+            </div>
+
+            {/* Live preview */}
+            <div>
+              <p className="text-xs font-medium text-[var(--muted-foreground)] mb-2">Live Preview</p>
+              <LivePreview primary={formPrimary} accent={formAccent} bg={formBg} />
+            </div>
+
+            {/* Actions */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <Button variant="primary" size="md" disabled={busy} onClick={() => saveTheme(true)}>
+                {busy ? "Saving…" : "Save & Apply"}
+              </Button>
+              <Button variant="outline" size="md" disabled={busy} onClick={() => saveTheme(false)}>
+                Save Only
+              </Button>
+              <Button variant="outline" size="md" onClick={() => setCreating(false)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

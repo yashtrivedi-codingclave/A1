@@ -1,17 +1,23 @@
 import { prisma } from "@/lib/prisma";
-import { ThemeEditor } from "./theme-editor";
-import type { ThemeConfig } from "@/lib/theme";
+import { ThemeManager } from "./theme-manager";
+import type { ThemeConfig, CustomTheme } from "@/lib/theme";
 
 export const instant = false;
 
 export default async function AdminThemePage() {
-  const setting = await prisma.setting
-    .findUnique({ where: { key: "theme.config" } })
-    .catch(() => null);
+  const [configSetting, librarySetting] = await Promise.all([
+    prisma.setting.findUnique({ where: { key: "theme.config" } }).catch(() => null),
+    prisma.setting.findUnique({ where: { key: "theme.library" } }).catch(() => null),
+  ]);
 
-  let config: ThemeConfig = { preset: "classic" };
-  if (setting) {
-    try { config = JSON.parse(setting.value) as ThemeConfig; } catch {}
+  let activeConfig: ThemeConfig = { preset: "classic" };
+  let library: CustomTheme[] = [];
+
+  if (configSetting) {
+    try { activeConfig = JSON.parse(configSetting.value) as ThemeConfig; } catch {}
+  }
+  if (librarySetting) {
+    try { library = JSON.parse(librarySetting.value) as CustomTheme[]; } catch {}
   }
 
   return (
@@ -19,10 +25,10 @@ export default async function AdminThemePage() {
       <div>
         <h1 className="font-display font-black text-2xl">Theme & Appearance</h1>
         <p className="text-sm text-[var(--muted-foreground)] mt-1">
-          Choose a colour theme for your store. Changes apply to the public site instantly.
+          Choose a preset or create your own colour theme. Changes apply to the public site instantly.
         </p>
       </div>
-      <ThemeEditor initialConfig={config} />
+      <ThemeManager activeConfig={activeConfig} library={library} />
     </div>
   );
 }
