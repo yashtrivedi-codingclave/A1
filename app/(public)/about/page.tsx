@@ -35,7 +35,7 @@ export default function AboutPage() {
             <p>
               A1 Liquidation &amp; Bargain Outlet is a locally owned discount store
               in Montgomery, Alabama. We source merchandise directly from major
-              national retailers — including Amazon, Target, and Walmart — and pass
+              national retailers — including Home Depot, Costco, Target, and Amazon — and pass
               the savings directly to you.
             </p>
             <p className="mt-4">

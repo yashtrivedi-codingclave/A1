@@ -48,7 +48,7 @@ const SETTINGS: Record<string, unknown> = {
   businessName:    "A1 Liquidation & Bargain Outlet",
   tagline:         "SHOP MORE. SPEND LESS. SAVE PLENTY.",
   tagline2:        "SAY NO TO RETAIL PRICES",
-  phone:           "(000) 000-0000",
+  phone:           "(334) 239-7069",
   email:           "hello@a1liquidation.example",
   address:         "2807 Lower Wetumpka Rd, Montgomery, AL 36110",
   mapLat:          "32.3792",
@@ -89,7 +89,7 @@ const FAQS = [
   },
   {
     question: "What are pallet sales?",
-    answer: "Pallet sales are bulk lots of merchandise from major retailers — think Amazon, Target, Walmart and more. You buy an entire pallet at a deep discount. Pallets may contain a mix of conditions (new, like-new, open box, used). A manifest showing all items is provided when available.",
+    answer: "Pallet sales are bulk lots of merchandise from major retailers — think Home Depot, Costco, Target, Amazon and more. You buy an entire pallet at a deep discount. Pallets may contain a mix of conditions (new, like-new, open box, used). A manifest showing all items is provided when available.",
     sortOrder: 4,
   },
   {
@@ -109,7 +109,7 @@ const FAQS = [
   },
   {
     question: "What are your store hours?",
-    answer: "We are open Monday–Saturday 9:00 AM–7:00 PM and Sunday 12:00 PM–5:00 PM. Hours are subject to change on holidays.",
+    answer: "We are open Tuesday–Friday 10:00 AM–6:00 PM, Saturday 11:00 AM–7:00 PM, and Sunday 11:00 AM–5:00 PM. We are closed on Mondays. Hours are subject to change on holidays.",
     sortOrder: 8,
   },
 ];

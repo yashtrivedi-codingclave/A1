@@ -115,12 +115,20 @@ export default async function VisitPage() {
               ) : (
                 <ul className="divide-y divide-[var(--border)]">
                   <li className="flex justify-between py-2 text-sm">
-                    <span>Monday – Saturday</span>
-                    <span className="text-[var(--muted-foreground)]">9:00 AM – 7:00 PM</span>
+                    <span>Monday</span>
+                    <span className="text-[var(--muted-foreground)]">Closed</span>
+                  </li>
+                  <li className="flex justify-between py-2 text-sm">
+                    <span>Tuesday – Friday</span>
+                    <span className="text-[var(--muted-foreground)]">10:00 AM – 6:00 PM</span>
+                  </li>
+                  <li className="flex justify-between py-2 text-sm">
+                    <span>Saturday</span>
+                    <span className="text-[var(--muted-foreground)]">11:00 AM – 7:00 PM</span>
                   </li>
                   <li className="flex justify-between py-2 text-sm">
                     <span>Sunday</span>
-                    <span className="text-[var(--muted-foreground)]">12:00 PM – 5:00 PM</span>
+                    <span className="text-[var(--muted-foreground)]">11:00 AM – 5:00 PM</span>
                   </li>
                 </ul>
               )}

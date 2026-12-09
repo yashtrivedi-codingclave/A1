@@ -88,11 +88,11 @@ export function getStoreStatus(hours: DayHours[]): StoreStatus {
 
 /** Default hours used in seed */
 export const DEFAULT_HOURS: Omit<DayHours, "id">[] = [
-  { dayOfWeek: 0, openTime: "12:00", closeTime: "17:00", isClosed: false }, // Sun
-  { dayOfWeek: 1, openTime: "09:00", closeTime: "19:00", isClosed: false }, // Mon
-  { dayOfWeek: 2, openTime: "09:00", closeTime: "19:00", isClosed: false }, // Tue
-  { dayOfWeek: 3, openTime: "09:00", closeTime: "19:00", isClosed: false }, // Wed
-  { dayOfWeek: 4, openTime: "09:00", closeTime: "19:00", isClosed: false }, // Thu
-  { dayOfWeek: 5, openTime: "09:00", closeTime: "19:00", isClosed: false }, // Fri
-  { dayOfWeek: 6, openTime: "09:00", closeTime: "19:00", isClosed: false }, // Sat
+  { dayOfWeek: 0, openTime: "11:00", closeTime: "17:00", isClosed: false }, // Sun
+  { dayOfWeek: 1, openTime: null,    closeTime: null,    isClosed: true  }, // Mon
+  { dayOfWeek: 2, openTime: "10:00", closeTime: "18:00", isClosed: false }, // Tue
+  { dayOfWeek: 3, openTime: "10:00", closeTime: "18:00", isClosed: false }, // Wed
+  { dayOfWeek: 4, openTime: "10:00", closeTime: "18:00", isClosed: false }, // Thu
+  { dayOfWeek: 5, openTime: "10:00", closeTime: "18:00", isClosed: false }, // Fri
+  { dayOfWeek: 6, openTime: "11:00", closeTime: "19:00", isClosed: false }, // Sat
 ];

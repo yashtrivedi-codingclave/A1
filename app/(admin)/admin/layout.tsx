@@ -1,50 +1,9 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
-import { AdminSidebar } from "./admin-sidebar";
 import type { Metadata } from "next";
-
-export const instant = false;
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth();
-
-  // Re-check authentication server-side on every admin page
-  if (!session?.user) {
-    redirect("/admin/login");
-  }
-
-  return (
-    <div className="flex min-h-svh bg-[var(--muted)]">
-      <AdminSidebar />
-      <div className="flex flex-1 flex-col min-w-0">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[var(--border)] bg-white px-4 sm:px-6">
-          <h1 className="font-semibold text-sm text-[var(--foreground)] truncate">
-            A1 Liquidation · Admin
-          </h1>
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-[var(--muted-foreground)] hidden sm:inline">
-              {session.user.email}
-            </span>
-            <form action="/api/auth/signout" method="POST">
-              <button
-                type="submit"
-                className="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors"
-              >
-                Sign out
-              </button>
-            </form>
-          </div>
-        </header>
-
-        <main id="admin-main" className="flex-1 overflow-auto p-4 sm:p-6">
-          {children}
-        </main>
-      </div>
-    </div>
-  );
+export default function AdminGroupLayout({ children }: { children: React.ReactNode }) {
+  return <>{children}</>;
 }

@@ -125,7 +125,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg">
-                Shop liquidation deals from Amazon, Target & Walmart — 40–70% off retail every day. New inventory arrives daily.
+                Shop liquidation deals from Home Depot, Costco, Target & Amazon — 50–80% off retail every day. New inventory arrives daily.
               </p>
 
               {/* CTAs */}
@@ -170,7 +170,7 @@ export default async function HomePage() {
                 />
                 <p className="relative text-xs font-bold uppercase tracking-widest text-white/50 mb-1">Average savings</p>
                 <p className="relative font-display font-black text-white leading-none" style={{ fontSize: "clamp(3.5rem, 7vw, 5.5rem)" }}>
-                  40–70<span className="text-[var(--red-400)]">%</span>
+                  50–80<span className="text-[var(--red-400)]">%</span>
                 </p>
                 <p className="relative mt-1 text-sm text-white/50">off original retail price</p>
               </div>
@@ -196,7 +196,7 @@ export default async function HomePage() {
               <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-4">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-white/35 mb-3">Sourced from major retailers</p>
                 <div className="flex items-center gap-4 flex-wrap">
-                  {["Amazon", "Target", "Walmart", "Costco"].map((r) => (
+                  {["Home Depot", "Costco", "Target", "Amazon"].map((r) => (
                     <span key={r} className="text-xs font-bold text-white/40 tracking-wide">{r}</span>
                   ))}
                 </div>
@@ -348,7 +348,7 @@ export default async function HomePage() {
                 Icon: RefreshCw,
                 step: "01",
                 title: "Fresh Inventory Daily",
-                body: "New merchandise arrives regularly from Amazon, Target, Walmart and other major retailers — something new every day.",
+                body: "New merchandise arrives regularly from Home Depot, Costco, Target, Amazon and other major retailers — something new every day.",
                 iconBg: "bg-red-50",
                 iconColor: "text-[var(--red-600)]",
                 stepColor: "text-[var(--red-600)]",
@@ -358,7 +358,7 @@ export default async function HomePage() {
                 Icon: BadgePercent,
                 step: "02",
                 title: "Deep Discounts",
-                body: "Everything is priced 40–70% below retail. Open-box electronics, household goods, clothing and more.",
+                body: "Everything is priced 50–80% below retail. Open-box electronics, household goods, clothing and more.",
                 iconBg: "bg-amber-50",
                 iconColor: "text-amber-600",
                 stepColor: "text-amber-600",
@@ -431,7 +431,7 @@ export default async function HomePage() {
             </p>
             <p className="mt-1 text-white/80 flex items-center gap-2">
               <Clock size={14} aria-hidden />
-              Mon–Sat 9AM–7PM · Sun 12PM–5PM
+              Mon Closed · Tue–Fri 10AM–6PM · Sat 11AM–7PM · Sun 11AM–5PM
             </p>
           </div>
           <div className="flex flex-wrap gap-3 shrink-0">

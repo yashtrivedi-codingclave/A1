@@ -107,12 +107,20 @@ export function Footer({ phone, email, address, hours }: FooterProps) {
             ) : (
               <ul className="flex flex-col gap-1 text-sm">
                 <li className="flex justify-between gap-4">
-                  <span className="text-white/60">Mon–Sat</span>
-                  <span>9:00 AM – 7:00 PM</span>
+                  <span className="text-white/60">Monday</span>
+                  <span>Closed</span>
+                </li>
+                <li className="flex justify-between gap-4">
+                  <span className="text-white/60">Tue–Fri</span>
+                  <span>10:00 AM – 6:00 PM</span>
+                </li>
+                <li className="flex justify-between gap-4">
+                  <span className="text-white/60">Saturday</span>
+                  <span>11:00 AM – 7:00 PM</span>
                 </li>
                 <li className="flex justify-between gap-4">
                   <span className="text-white/60">Sunday</span>
-                  <span>12:00 PM – 5:00 PM</span>
+                  <span>11:00 AM – 5:00 PM</span>
                 </li>
               </ul>
             )}
