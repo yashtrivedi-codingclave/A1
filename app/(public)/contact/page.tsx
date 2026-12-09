@@ -42,7 +42,7 @@ export default function ContactPage() {
               {
                 icon: Clock,
                 title: "Hours",
-                content: "Mon–Sat: 9:00 AM – 7:00 PM\nSun: 12:00 PM – 5:00 PM",
+                content: "Monday: Closed\nTue–Fri: 10:00 AM – 6:00 PM\nSaturday: 11:00 AM – 7:00 PM\nSunday: 11:00 AM – 5:00 PM",
               },
               {
                 icon: Mail,
