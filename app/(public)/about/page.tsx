@@ -40,7 +40,7 @@ export default function AboutPage() {
             </p>
             <p className="mt-4">
               Our inventory includes overstock, open-box, and customer-return items
-              from categories like home goods, electronics, appliances, clothing,
+              from categories like home goods, electronics, appliances,
               toys, and more. Everything is priced at a fraction of what you&apos;d
               pay at the original retailer.
             </p>

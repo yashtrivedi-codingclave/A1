@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | A1 Liquidation & Bargain Outlet",
   },
   description:
-    "Shop More. Spend Less. Save Plenty. Your local destination for big savings on household goods, electronics, clothing and more in Montgomery, AL.",
+    "Shop More. Spend Less. Save Plenty. Your local destination for big savings on household goods, electronics and more in Montgomery, AL.",
   keywords: [
     "liquidation store Montgomery AL",
     "bargain outlet Alabama",
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     siteName: "A1 Liquidation & Bargain Outlet",
     title: "A1 Liquidation & Bargain Outlet | Shop More. Spend Less.",
     description:
-      "Big savings on everyday essentials, electronics, clothing & more in Montgomery, AL.",
+      "Big savings on everyday essentials, electronics & more in Montgomery, AL.",
   },
   twitter: {
     card: "summary_large_image",

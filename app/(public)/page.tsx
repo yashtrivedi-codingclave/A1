@@ -16,7 +16,7 @@ export const instant = false;
 export const metadata: Metadata = {
   title: "A1 Liquidation & Bargain Outlet | Montgomery, AL",
   description:
-    "Shop More. Spend Less. Save Plenty. Big savings on household goods, electronics, clothing and more in Montgomery, AL.",
+    "Shop More. Spend Less. Save Plenty. Big savings on household goods, electronics and more in Montgomery, AL.",
 };
 
 export default async function HomePage() {
@@ -358,7 +358,7 @@ export default async function HomePage() {
                 Icon: BadgePercent,
                 step: "02",
                 title: "Deep Discounts",
-                body: "Everything is priced 50–80% below retail. Open-box electronics, household goods, clothing and more.",
+                body: "Everything is priced 50–80% below retail. Open-box electronics, household goods, and more.",
                 iconBg: "bg-amber-50",
                 iconColor: "text-amber-600",
                 stepColor: "text-amber-600",

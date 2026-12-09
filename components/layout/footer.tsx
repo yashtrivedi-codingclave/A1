@@ -41,7 +41,7 @@ export function Footer({ phone, email, address, hours }: FooterProps) {
               <Logo size="sm" href="/" />
             </div>
             <p className="text-sm leading-relaxed">
-              Big savings on household goods, electronics, clothing, and more.
+              Big savings on household goods, electronics, and more.
               Say no to retail prices.
             </p>
             {/* Contact snippets */}
