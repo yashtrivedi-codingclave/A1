@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  Home, Zap, UtensilsCrossed, Shirt, Gamepad2, Sparkles,
+  Home, Zap, UtensilsCrossed, Gamepad2, Sparkles,
   Wrench, Sofa, Sun, Package, Tag, Archive, ShoppingCart,
   type LucideIcon,
 } from "lucide-react";
@@ -60,7 +60,6 @@ function iconFor(slug: string): LucideIcon {
     "home-kitchen": Home,
     "electronics":  Zap,
     "appliances":   UtensilsCrossed,
-    "clothing":     Shirt,
     "toys-kids":    Gamepad2,
     "beauty":       Sparkles,
     "tools":        Wrench,

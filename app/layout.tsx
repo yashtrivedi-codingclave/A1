@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
+import { ThemeInjector } from "@/components/theme-injector";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -59,6 +60,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
       <body className="flex min-h-svh flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">
+        <ThemeInjector />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
