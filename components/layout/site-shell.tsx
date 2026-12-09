@@ -12,7 +12,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     .findMany({
       where: {
         key: {
-          in: ["phone", "address", "email", "announcementBar"],
+          in: ["phone", "address", "email", "announcementBar", "logoUrl"],
         },
       },
     })
@@ -29,7 +29,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
       {bar.active && bar.text && (
         <AnnouncementBar text={bar.text} link={bar.link} />
       )}
-      <Navbar phone={s.phone} />
+      <Navbar phone={s.phone} logoSrc={s.logoUrl} />
       <main id="main-content" tabIndex={-1} className="flex flex-col flex-1 pb-16 lg:pb-0">
         {children}
       </main>

@@ -18,9 +18,10 @@ const NAV_LINKS = [
 
 interface NavbarProps {
   phone?: string;
+  logoSrc?: string | null;
 }
 
-export function Navbar({ phone }: NavbarProps) {
+export function Navbar({ phone, logoSrc }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -50,7 +51,7 @@ export function Navbar({ phone }: NavbarProps) {
 
         {/* Logo */}
         <div className="bg-white rounded px-2 py-0.5 flex items-center shrink-0">
-          <Logo size="sm" href="/" />
+          <Logo size="sm" href="/" src={logoSrc} />
         </div>
 
         {/* Desktop nav links */}

@@ -1,0 +1,278 @@
+"use client";
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import Image from "next/image";
+import { Upload, Loader2, X, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+interface CategoryOption { id: string; name: string; }
+interface ProductImage { id?: string; url: string; alt?: string | null; }
+
+interface ProductFormProps {
+  productId?: string;
+  initialData?: {
+    title?: string; slug?: string; description?: string | null;
+    categoryId?: string; brand?: string | null; condition?: string | null;
+    qty?: number; retailPrice?: number; a1Price?: number;
+    status?: string; isFeatured?: boolean; isNewArrival?: boolean; isClearance?: boolean;
+    images?: ProductImage[];
+  };
+  categories: CategoryOption[];
+}
+
+const CONDITIONS = ["New", "Open Box", "Like New", "Good", "Fair", "Parts Only"];
+const STATUSES   = ["DRAFT", "ACTIVE", "ARCHIVED"];
+
+function slugify(s: string) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+export function ProductForm({ productId, initialData, categories }: ProductFormProps) {
+  const router = useRouter();
+  const imgInputRef = useRef<HTMLInputElement>(null);
+
+  const [title,       setTitle]       = useState(initialData?.title ?? "");
+  const [slug,        setSlug]        = useState(initialData?.slug ?? "");
+  const [description, setDescription] = useState(initialData?.description ?? "");
+  const [categoryId,  setCategoryId]  = useState(initialData?.categoryId ?? "");
+  const [brand,       setBrand]       = useState(initialData?.brand ?? "");
+  const [condition,   setCondition]   = useState(initialData?.condition ?? "");
+  const [qty,         setQty]         = useState(String(initialData?.qty ?? 0));
+  const [retailPrice, setRetailPrice] = useState(String(initialData?.retailPrice ?? ""));
+  const [a1Price,     setA1Price]     = useState(String(initialData?.a1Price ?? ""));
+  const [status,      setStatus]      = useState(initialData?.status ?? "DRAFT");
+  const [isFeatured,  setIsFeatured]  = useState(initialData?.isFeatured ?? false);
+  const [isNewArrival,setIsNewArrival]= useState(initialData?.isNewArrival ?? false);
+  const [isClearance, setIsClearance] = useState(initialData?.isClearance ?? false);
+  const [images,      setImages]      = useState<ProductImage[]>(initialData?.images ?? []);
+
+  const [saving,         setSaving]         = useState(false);
+  const [imgUploading,   setImgUploading]   = useState(false);
+  const [error,          setError]          = useState<string | null>(null);
+  const [imgError,       setImgError]       = useState<string | null>(null);
+
+  function handleTitleChange(val: string) {
+    setTitle(val);
+    if (!productId) setSlug(slugify(val));
+  }
+
+  async function handleImgUpload(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setImgUploading(true);
+    setImgError(null);
+
+    const form = new FormData();
+    form.append("file", file);
+
+    const res  = await fetch("/api/admin/upload", { method: "POST", body: form }).catch(() => null);
+    const json = await res?.json().catch(() => ({})) as { asset?: { url: string }; error?: string };
+
+    setImgUploading(false);
+    if (!res?.ok || !json.asset?.url) { setImgError(json.error ?? "Upload failed"); return; }
+
+    const newImg: ProductImage = { url: json.asset.url };
+
+    if (productId) {
+      // edit mode: persist immediately
+      const r = await fetch(`/api/admin/products/${productId}/images`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: json.asset.url }),
+      });
+      const data = await r.json() as { image?: ProductImage };
+      if (data.image) setImages((prev) => [...prev, data.image!]);
+    } else {
+      setImages((prev) => [...prev, newImg]);
+    }
+
+    if (imgInputRef.current) imgInputRef.current.value = "";
+  }
+
+  async function handleRemoveImage(img: ProductImage, idx: number) {
+    if (productId && img.id) {
+      await fetch(`/api/admin/products/${productId}/images/${img.id}`, { method: "DELETE" });
+    }
+    setImages((prev) => prev.filter((_, i) => i !== idx));
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+
+    const payload = {
+      title, slug, description: description || null, categoryId,
+      brand: brand || null, condition: condition || null,
+      qty: Number(qty), retailPrice: Number(retailPrice), a1Price: Number(a1Price),
+      status, isFeatured, isNewArrival, isClearance,
+      ...(!productId && { images: images.map((img) => ({ url: img.url, alt: img.alt ?? null })) }),
+    };
+
+    const res = await fetch(
+      productId ? `/api/admin/products/${productId}` : "/api/admin/products",
+      {
+        method: productId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }
+    ).catch(() => null);
+
+    setSaving(false);
+    if (!res?.ok) {
+      const json = await res?.json().catch(() => ({})) as { error?: string };
+      setError(json.error ?? "Save failed");
+      return;
+    }
+    router.push("/admin/products");
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6 max-w-2xl">
+
+      {/* Images */}
+      <div className="flex flex-col gap-2">
+        <Label>Product Images</Label>
+        <div className="flex flex-wrap gap-3">
+          {images.map((img, idx) => (
+            <div key={idx} className="relative h-24 w-24 rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--muted)]">
+              <Image src={img.url} alt={img.alt ?? `Image ${idx + 1}`} fill className="object-cover" />
+              <button
+                type="button"
+                onClick={() => handleRemoveImage(img, idx)}
+                className="absolute top-0.5 right-0.5 rounded-full bg-black/60 p-0.5 text-white hover:bg-black/80"
+                aria-label="Remove image"
+              >
+                <X size={12} />
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => imgInputRef.current?.click()}
+            disabled={imgUploading}
+            className="flex h-24 w-24 flex-col items-center justify-center rounded-lg border-2 border-dashed border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)] hover:border-[var(--navy-400)] hover:bg-[var(--silver-100)] transition-colors disabled:opacity-50"
+          >
+            {imgUploading ? <Loader2 size={20} className="animate-spin" /> : <><Upload size={16} /><span className="text-[10px] mt-1">Add Image</span></>}
+          </button>
+        </div>
+        <input ref={imgInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(e) => handleImgUpload(e.target.files)} />
+        {imgError && <p className="text-xs text-red-600">{imgError}</p>}
+      </div>
+
+      {/* Title + Slug */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="title">Title *</Label>
+          <Input id="title" value={title} onChange={(e) => handleTitleChange(e.target.value)} required />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="slug">Slug *</Label>
+          <Input id="slug" value={slug} onChange={(e) => setSlug(e.target.value)} required pattern="[a-z0-9-]+" />
+        </div>
+      </div>
+
+      {/* Description */}
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="description">Description</Label>
+        <textarea
+          id="description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={4}
+          className="flex w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)] resize-y"
+        />
+      </div>
+
+      {/* Category + Brand + Condition */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="category">Category *</Label>
+          <select
+            id="category"
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            required
+            className="flex h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+          >
+            <option value="">Select…</option>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="brand">Brand</Label>
+          <Input id="brand" value={brand} onChange={(e) => setBrand(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="condition">Condition</Label>
+          <select
+            id="condition"
+            value={condition}
+            onChange={(e) => setCondition(e.target.value)}
+            className="flex h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+          >
+            <option value="">Select…</option>
+            {CONDITIONS.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+      </div>
+
+      {/* Prices + Qty */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="a1price">A1 Price ($) *</Label>
+          <Input id="a1price" type="number" min="0" step="0.01" value={a1Price} onChange={(e) => setA1Price(e.target.value)} required />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="retail">Retail Price ($)</Label>
+          <Input id="retail" type="number" min="0" step="0.01" value={retailPrice} onChange={(e) => setRetailPrice(e.target.value)} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="qty">Qty</Label>
+          <Input id="qty" type="number" min="0" value={qty} onChange={(e) => setQty(e.target.value)} />
+        </div>
+      </div>
+
+      {/* Status + flags */}
+      <div className="flex flex-wrap items-center gap-6">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="status">Status</Label>
+          <select
+            id="status"
+            value={status}
+            onChange={(e) => setStatus(e.target.value)}
+            className="flex h-11 rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+          >
+            {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
+        </div>
+        {[
+          { key: "isFeatured",   label: "Featured",    val: isFeatured,   set: setIsFeatured },
+          { key: "isNewArrival", label: "New Arrival",  val: isNewArrival, set: setIsNewArrival },
+          { key: "isClearance",  label: "Clearance",   val: isClearance,  set: setIsClearance },
+        ].map(({ key, label, val, set }) => (
+          <label key={key} className="flex items-center gap-2 cursor-pointer select-none mt-5">
+            <input type="checkbox" checked={val} onChange={(e) => set(e.target.checked)} className="h-4 w-4 rounded border-[var(--border)] accent-[var(--accent)]" />
+            <span className="text-sm font-medium">{label}</span>
+          </label>
+        ))}
+      </div>
+
+      {error && (
+        <p className="rounded bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{error}</p>
+      )}
+
+      <div className="flex gap-3">
+        <Button type="submit" variant="primary" size="md" disabled={saving}>
+          {saving ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : productId ? "Save Changes" : "Create Product"}
+        </Button>
+        <Button type="button" variant="outline" size="md" onClick={() => router.push("/admin/products")}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}

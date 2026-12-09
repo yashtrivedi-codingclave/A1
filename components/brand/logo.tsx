@@ -6,6 +6,7 @@ interface LogoProps {
   size?: "sm" | "md" | "lg";
   href?: string;
   className?: string;
+  src?: string | null;
 }
 
 const sizes = {
@@ -14,12 +15,13 @@ const sizes = {
   lg: { width: 200, height: 68 },
 };
 
-export function Logo({ size = "md", href = "/", className }: LogoProps) {
+export function Logo({ size = "md", href = "/", className, src }: LogoProps) {
   const { width, height } = sizes[size];
+  const imgSrc = src ?? process.env.NEXT_PUBLIC_LOGO_URL ?? "/logo.jpg";
 
   const inner = (
     <Image
-      src={process.env.NEXT_PUBLIC_LOGO_URL ?? "/logo.jpg"}
+      src={imgSrc}
       alt="A1 Liquidation & Bargain Outlet"
       width={width}
       height={height}
