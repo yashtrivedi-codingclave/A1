@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import { ThemeInjector } from "@/components/theme-injector";
 import { GoogleAnalytics, GoogleTagManager, MetaPixel } from "@/components/analytics";
+import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { prisma } from "@/lib/prisma";
 
 function validAnalyticsId(value: string | undefined, pattern: RegExp) {
@@ -89,6 +90,7 @@ export default function RootLayout({
         {GA_ID  && <Suspense fallback={null}><GoogleAnalytics gaId={GA_ID} /></Suspense>}
         {GTM_ID && <Suspense fallback={null}><GoogleTagManager gtmId={GTM_ID} /></Suspense>}
         {META_PIXEL_ID && <Suspense fallback={null}><MetaPixel pixelId={META_PIXEL_ID} /></Suspense>}
+        <ScrollToTop />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
