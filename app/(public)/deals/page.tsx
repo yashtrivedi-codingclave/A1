@@ -78,12 +78,13 @@ export default async function DealsPage() {
           bannerText: true, endsAt: true,
           products: {
             select: {
-              dealPrice: true,
+              id: true, dealPrice: true,
               product: {
                 select: {
                   id: true, slug: true, title: true, brand: true,
                   condition: true, qty: true, a1Price: true, retailPrice: true,
                   isNewArrival: true, isClearance: true,
+                  status: true, deletedAt: true,
                   images: { select: { url: true, alt: true }, take: 1 },
                 },
               },
