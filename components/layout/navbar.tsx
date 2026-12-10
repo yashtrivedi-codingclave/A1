@@ -106,9 +106,6 @@ export function Navbar({ phone, logoSrc }: NavbarProps) {
               {phone}
             </a>
           )}
-          <Button variant="primary" size="sm" asChild>
-            <Link href="/shop">Shop Now</Link>
-          </Button>
         </div>
 
         {/* Mobile hamburger */}
@@ -168,13 +165,6 @@ export function Navbar({ phone, logoSrc }: NavbarProps) {
                 </Link>
               </li>
             ))}
-            <li className="pt-2">
-              <Button variant="primary" size="md" asChild className="w-full">
-                <Link href="/shop" onClick={() => setMenuOpen(false)}>
-                  Shop Now
-                </Link>
-              </Button>
-            </li>
           </ul>
         </nav>
       )}
