@@ -77,8 +77,11 @@ export default async function HomePage() {
 
             {/* ── Left: copy ── */}
             <div className="flex flex-col">
+              {/* Slogan */}
+              <SloganBanner />
+
               {/* Eyebrow */}
-              <div className="flex items-center gap-3">
+              <div className="mt-5 flex items-center gap-3">
                 <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
                   Now Open · Montgomery, AL
                 </span>
@@ -204,9 +207,6 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* ── Slogan ───────────────────────────────────────────────────────── */}
-      <SloganBanner />
 
       {/* ── Info strip ───────────────────────────────────────────────────── */}
       <section className="bg-[var(--red-600)]" aria-label="Store highlights">
