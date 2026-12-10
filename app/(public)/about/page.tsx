@@ -58,7 +58,7 @@ export default function AboutPage() {
               { icon: Package,  title: "Individual Products",  text: "Browse our floor for individual items priced to sell." },
               { icon: Star,     title: "New Arrivals Every Tuesday",   text: "Fresh inventory arrives every Tuesday — there's always something new to discover." },
               { icon: MapPin,   title: "Pallet Sales",         text: "Buy full pallets for resale or personal use at wholesale prices." },
-              { icon: Clock,    title: "Bin Sales",            text: "Three bins, three prices — $5, $10, and $15. Dig in and find great deals at a flat price, no guessing." },
+              { icon: Clock,    title: "Bin Sales",            text: "Three price-range bins — $0–$5, $5–$10, and $10–$15. Dig in and find great deals, every item clearly marked." },
             ].map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex gap-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4">
                 <div className="shrink-0 rounded bg-[var(--accent)]/10 p-2 h-fit">

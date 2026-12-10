@@ -18,9 +18,9 @@ export const metadata: Metadata = {
 };
 
 const BIN_TIERS = [
-  { price: "$5",  label: "Value Bin",   highlight: false },
-  { price: "$10", label: "Deal Bin",    highlight: true  },
-  { price: "$15", label: "Premium Bin", highlight: false },
+  { range: "$0 – $5",   label: "Value Bin",   desc: "Everyday essentials and small finds at the lowest price.",  color: "from-emerald-500/20 to-emerald-500/5", accent: "text-emerald-400", border: "border-emerald-500/30" },
+  { range: "$5 – $10",  label: "Deal Bin",    desc: "Kitchen, home, and general merchandise at a sweet spot.",   color: "from-amber-500/20 to-amber-500/5",    accent: "text-amber-400",   border: "border-amber-500/30"   },
+  { range: "$10 – $15", label: "Premium Bin", desc: "Higher-value items — electronics, tools, and more.",        color: "from-sky-500/20 to-sky-500/5",        accent: "text-sky-400",     border: "border-sky-500/30"     },
 ];
 
 const DEAL_TYPES = [
@@ -96,31 +96,31 @@ export default async function DealsPage() {
       </div>
 
       {/* Bin Sale Pricing Strip */}
-      <div className="bg-[var(--navy-900)] text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
-          <div className="mb-6">
-            <h2 className="font-display text-2xl font-black text-white">Bin Sale Pricing</h2>
-            <p className="mt-1 text-sm text-white/50">Dig through our bins — every bin is priced flat. Pick your price, pick your finds.</p>
+      <div className="bg-[var(--navy-900)] text-white py-14 md:py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="mb-10 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+            <div>
+              <span className="inline-block rounded-full border border-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-white/50 mb-3">In-Store</span>
+              <h2 className="font-display text-3xl font-black text-white sm:text-4xl">Bin Sale Pricing</h2>
+              <p className="mt-2 text-sm text-white/50 max-w-sm">Dig through our bins and grab a deal. Three price ranges — every item clearly marked.</p>
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-4 max-w-sm">
-            {BIN_TIERS.map(({ price, label, highlight }) => (
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {BIN_TIERS.map(({ range, label, desc, color, accent, border }) => (
               <div
-                key={price}
-                className={`flex flex-col items-center rounded-xl py-5 px-2 text-center border ${
-                  highlight
-                    ? "border-[var(--yellow-400)]/60 bg-[var(--yellow-400)]/10"
-                    : "border-white/10 bg-white/5"
-                }`}
+                key={range}
+                className={`relative overflow-hidden rounded-2xl border ${border} bg-gradient-to-br ${color} p-7`}
               >
-                <span className={`text-3xl font-black ${highlight ? "text-[var(--yellow-400)]" : "text-white"}`}>
-                  {price}
-                </span>
-                <span className="text-[10px] text-white/40 mt-1.5 leading-tight">{label}</span>
+                <p className={`text-xs font-bold uppercase tracking-widest ${accent} mb-3`}>{label}</p>
+                <p className={`font-display text-4xl font-black text-white mb-3 leading-none`}>{range}</p>
+                <p className="text-sm text-white/50 leading-relaxed">{desc}</p>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs text-white/40">
-            * Bin prices apply to select items only. Availability varies. Visit the store for current bin selection.
+
+          <p className="mt-5 text-xs text-white/30">
+            * Bin prices apply to select items. Availability varies by visit. Come in to see what&apos;s in the bins today.
           </p>
         </div>
       </div>
