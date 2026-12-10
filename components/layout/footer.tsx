@@ -141,7 +141,7 @@ export function Footer({ phone, email, address, hours }: FooterProps) {
 
       {/* Bottom bar */}
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 pt-4 pb-24 lg:pb-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-col gap-1">
             <p className="text-xs text-white/40">
               © A1 Liquidation &amp; Bargain Outlet. All rights reserved.

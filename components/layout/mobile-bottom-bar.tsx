@@ -5,10 +5,10 @@ import { Home, ShoppingBag, Tag, MapPin, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/",        label: "Home",    Icon: Home },
-  { href: "/shop",    label: "Shop",    Icon: ShoppingBag },
-  { href: "/deals",   label: "Deals",   Icon: Tag },
-  { href: "/visit",   label: "Visit",   Icon: MapPin },
+  { href: "/",       label: "Home",  Icon: Home },
+  { href: "/shop",   label: "Shop",  Icon: ShoppingBag },
+  { href: "/deals",  label: "Deals", Icon: Tag },
+  { href: "/visit",  label: "Visit", Icon: MapPin },
 ];
 
 interface MobileBottomBarProps {
@@ -46,6 +46,18 @@ export function MobileBottomBar({ phone }: MobileBottomBarProps) {
             </li>
           );
         })}
+        <li className="flex-1">
+          <a
+            href="https://maps.google.com/?q=2807+Lower+Wetumpka+Rd,+Montgomery,+AL+36110"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center gap-1 py-2 px-1 text-[10px] font-medium text-white/50 hover:text-white/80 transition-colors"
+            aria-label="Open in Google Maps"
+          >
+            <MapPin size={20} aria-hidden strokeWidth={1.5} />
+            Maps
+          </a>
+        </li>
         {phone && (
           <li className="flex-1">
             <a
