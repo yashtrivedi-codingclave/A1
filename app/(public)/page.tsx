@@ -9,7 +9,7 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { ProductCard } from "@/components/product/product-card";
 import { CategoryTile } from "@/components/product/category-tile";
 import { SavingsBadge } from "@/components/brand/savings-badge";
-import { HeroParallax } from "@/components/sections/hero-parallax";
+import { SloganBanner } from "@/components/sections/slogan-banner";
 import { cn } from "@/lib/utils";
 import type { ProductCardData } from "@/components/product/product-card";
 
@@ -78,7 +78,7 @@ export default async function HomePage() {
             {/* ── Left: copy ── */}
             <div className="flex flex-col">
               {/* Eyebrow */}
-              <div className="flex items-center gap-3 hero-slide-left" style={{ animationDelay: "0ms" }}>
+              <div className="flex items-center gap-3">
                 <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
                   Now Open · Montgomery, AL
                 </span>
@@ -103,28 +103,26 @@ export default async function HomePage() {
               </div>
 
               {/* Headline */}
-              <HeroParallax>
-                <h1
-                  className="mt-6 font-display font-black leading-[1.05] text-white hero-slide-left"
-                  style={{ fontSize: "clamp(2.75rem, 6vw, 5rem)", animationDelay: "80ms" }}
+              <h1
+                className="mt-6 font-display font-black leading-[1.05] text-white"
+                style={{ fontSize: "clamp(2.75rem, 6vw, 5rem)" }}
+              >
+                Say{" "}
+                <span
+                  className="relative inline-block"
+                  style={{
+                    WebkitTextStroke: "2px var(--red-600)",
+                    color: "transparent",
+                  }}
                 >
-                  Say{" "}
-                  <span
-                    className="relative inline-block"
-                    style={{
-                      WebkitTextStroke: "2px var(--red-600)",
-                      color: "transparent",
-                    }}
-                  >
-                    NO
-                  </span>
-                  {" "}to
-                  <br />
-                  Retail Prices.
-                </h1>
-              </HeroParallax>
+                  NO
+                </span>
+                {" "}to
+                <br />
+                Retail Prices.
+              </h1>
 
-              <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg hero-fade-up" style={{ animationDelay: "200ms" }}>
+              <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg">
                 Shop liquidation deals from Home Depot, Costco, Target & Amazon and many more.{" "}
                 <span className="font-black text-white">
                   50–80% discounted
@@ -133,7 +131,7 @@ export default async function HomePage() {
               </p>
 
               {/* CTAs */}
-              <div className="mt-8 flex flex-wrap gap-3 hero-fade-up" style={{ animationDelay: "300ms" }}>
+              <div className="mt-8 flex flex-wrap gap-3">
                 <Button variant="primary" size="lg" asChild>
                   <Link href="/shop">
                     Shop Now <ArrowRight size={18} aria-hidden />
@@ -150,7 +148,7 @@ export default async function HomePage() {
               </div>
 
               {/* Trust row */}
-              <div className="mt-10 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-3 hero-fade-up" style={{ animationDelay: "380ms" }}>
+              <div className="mt-10 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-3">
                 {[
                   { icon: Package,       label: "Fresh stock every week" },
                   { icon: DoorOpen,      label: "Easy walk-in, no hassle" },
@@ -206,6 +204,9 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* ── Slogan ───────────────────────────────────────────────────────── */}
+      <SloganBanner />
 
       {/* ── Info strip ───────────────────────────────────────────────────── */}
       <section className="bg-[var(--red-600)]" aria-label="Store highlights">
