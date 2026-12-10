@@ -18,13 +18,9 @@ export const metadata: Metadata = {
 };
 
 const BIN_TIERS = [
-  { price: "$1",  label: "Dollar Bin",    highlight: true  },
-  { price: "$2",  label: "Value Bin",     highlight: false },
-  { price: "$3",  label: "Deal Bin",      highlight: false },
-  { price: "$5",  label: "Bargain Bin",   highlight: true  },
-  { price: "$7",  label: "Savings Bin",   highlight: false },
-  { price: "$10", label: "Premium Bin",   highlight: false },
-  { price: "$15", label: "Max Bin",       highlight: false },
+  { price: "$5",  label: "Value Bin",   highlight: false },
+  { price: "$10", label: "Deal Bin",    highlight: true  },
+  { price: "$15", label: "Premium Bin", highlight: false },
 ];
 
 const DEAL_TYPES = [
@@ -106,7 +102,7 @@ export default async function DealsPage() {
             <h2 className="font-display text-2xl font-black text-white">Bin Sale Pricing</h2>
             <p className="mt-1 text-sm text-white/50">Dig through our bins — every bin is priced flat. Pick your price, pick your finds.</p>
           </div>
-          <div className="grid grid-cols-4 gap-3 sm:grid-cols-7">
+          <div className="grid grid-cols-3 gap-4 max-w-sm">
             {BIN_TIERS.map(({ price, label, highlight }) => (
               <div
                 key={price}
