@@ -150,23 +150,10 @@ export default async function VisitPage() {
 
             {/* Payment methods */}
             <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] p-5">
-              <h2 className="font-bold text-lg mb-4">Payment Methods</h2>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--muted-foreground)] mb-2">We Accept</p>
-              <div className="flex flex-wrap gap-2 mb-4">
-                {["Visa", "Mastercard", "Discover", "Amex", "Apple Pay", "Google Pay"].map((m) => (
-                  <span key={m} className="rounded border border-[var(--border)] bg-[var(--muted)] px-2.5 py-1 text-xs font-medium text-[var(--foreground)]">
-                    {m}
-                  </span>
-                ))}
-              </div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-[var(--muted-foreground)] mb-2">Coming Soon</p>
-              <div className="flex flex-wrap gap-2">
-                {["Klarna", "Cash App", "Venmo", "Crypto"].map((m) => (
-                  <span key={m} className="rounded border border-dashed border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)]">
-                    {m}
-                  </span>
-                ))}
-              </div>
+              <h2 className="font-bold text-lg mb-3">Payment</h2>
+              <p className="text-sm text-[var(--muted-foreground)]">
+                All payments are processed <span className="font-semibold text-[var(--foreground)]">in-store only</span>. We accept cash, debit, and all major credit cards at the register.
+              </p>
             </div>
           </div>
 

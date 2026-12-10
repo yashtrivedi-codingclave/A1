@@ -132,24 +132,10 @@ export function Footer({ phone, email, address, hours }: FooterProps) {
         </div>
       </div>
 
-      {/* Payment methods */}
+      {/* Payment note */}
       <div className="border-t border-white/10">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-5">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-white/40">We Accept</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {["Visa", "Mastercard", "Discover", "Amex", "Apple Pay", "Google Pay"].map((m) => (
-              <span key={m} className="rounded border border-white/20 bg-white/5 px-2.5 py-1 text-xs font-medium text-white/70">
-                {m}
-              </span>
-            ))}
-            <span className="mx-1 text-white/20">·</span>
-            <span className="text-xs text-white/30 italic">Coming soon:</span>
-            {["Klarna", "Cash App", "Venmo", "Crypto"].map((m) => (
-              <span key={m} className="rounded border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs font-medium text-white/30">
-                {m}
-              </span>
-            ))}
-          </div>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4">
+          <p className="text-xs text-white/40">💵 All payments are accepted in-store only — cash, card, and more.</p>
         </div>
       </div>
 
