@@ -418,50 +418,57 @@ export default async function HomePage() {
         </div>
       </section>
 
-            {/* ── Why Shop With Us ──────────────────────────────────────────────── */}
-      <section className="bg-white py-16 md:py-24" aria-label="Why shop with us">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6">
-          <div className="text-center mb-12">
-            <span className="inline-block rounded-full bg-[var(--navy-900)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white mb-4">
+      {/* ── Why Shop With Us ──────────────────────────────────────────────── */}
+      <section className="bg-[var(--navy-900)] py-16 md:py-24" aria-label="Why shop with us">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6">
+          <div className="mb-12">
+            <span className="inline-block rounded-full border border-white/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white/60 mb-4">
               The Experience
             </span>
-            <h2 className="font-display text-3xl font-black text-[var(--navy-900)] sm:text-4xl">
+            <h2 className="font-display text-3xl font-black text-white sm:text-4xl">
               Why Shoppers Love Us
             </h2>
           </div>
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+
+          <div className="flex flex-col divide-y divide-white/10">
             {[
               {
                 Icon: DoorOpen,
+                num: "01",
                 title: "Easy Walk-In",
                 body: "No appointment, no membership, no sign-up. Just walk through the door and start browsing — anytime we're open.",
-                accent: "bg-blue-50 text-blue-700",
-                border: "border-t-blue-500",
+                color: "text-sky-400",
+                bg: "bg-sky-400/10",
               },
               {
                 Icon: Eye,
+                num: "02",
                 title: "High Product Visibility",
-                body: "Items are clearly organized and displayed so you can see everything at a glance. Easy to browse, easy to find great deals.",
-                accent: "bg-amber-50 text-amber-700",
-                border: "border-t-amber-500",
+                body: "Items are clearly organized and labeled so you can see everything at a glance. Easy to browse, easy to spot great deals.",
+                color: "text-amber-400",
+                bg: "bg-amber-400/10",
               },
               {
                 Icon: Zap,
+                num: "03",
                 title: "Fast Checkout",
-                body: "Skip the long lines. Our checkout process is quick and smooth so you're in and out with your savings in no time.",
-                accent: "bg-emerald-50 text-emerald-700",
-                border: "border-t-emerald-500",
+                body: "Skip the long lines. Our checkout is quick and smooth — you're in, you save, you're out.",
+                color: "text-emerald-400",
+                bg: "bg-emerald-400/10",
               },
-            ].map(({ Icon, title, body, accent, border }) => (
-              <div
-                key={title}
-                className={`rounded-2xl border border-[var(--silver-200)] bg-white p-7 shadow-sm border-t-4 ${border}`}
-              >
-                <div className={`inline-flex items-center justify-center rounded-xl p-3 mb-5 ${accent}`}>
-                  <Icon size={26} aria-hidden />
+            ].map(({ Icon, num, title, body, color, bg }) => (
+              <div key={num} className="flex items-start gap-6 py-8 group">
+                <div className={`shrink-0 flex h-14 w-14 items-center justify-center rounded-2xl ${bg}`}>
+                  <Icon size={28} className={color} aria-hidden />
                 </div>
-                <h3 className="font-display text-xl font-black text-[var(--navy-900)] mb-2">{title}</h3>
-                <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{body}</p>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-baseline gap-3 mb-1">
+                    <span className={`text-xs font-black uppercase tracking-widest ${color}`}>{num}</span>
+                    <h3 className="font-display text-xl font-black text-white">{title}</h3>
+                  </div>
+                  <p className="text-sm text-white/50 leading-relaxed max-w-lg">{body}</p>
+                </div>
+                <CheckCircle size={20} className={`shrink-0 mt-1 ${color} opacity-70`} aria-hidden />
               </div>
             ))}
           </div>
