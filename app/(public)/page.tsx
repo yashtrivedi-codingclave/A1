@@ -1,6 +1,6 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
-import { MapPin, Clock, ArrowRight, Package, Star, Truck, RefreshCw, BadgePercent, ShoppingBag } from "lucide-react";
+import { MapPin, Clock, ArrowRight, Package, Star, Truck, RefreshCw, BadgePercent, ShoppingBag, DoorOpen, Zap, Eye, CheckCircle } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { getStoreStatus } from "@/lib/hours";
 import { Button } from "@/components/ui/button";
@@ -148,9 +148,9 @@ export default async function HomePage() {
               {/* Trust row */}
               <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
                 {[
-                  { icon: Package, label: "Fresh stock every Tuesday" },
-                  { icon: Star,    label: "Open to everyone" },
-                  { icon: Truck,   label: "Pallet sales available" },
+                  { icon: Package,       label: "Fresh stock every Tuesday" },
+                  { icon: DoorOpen,      label: "Easy walk-in, no hassle" },
+                  { icon: Zap,           label: "Fast checkout" },
                 ].map(({ icon: Icon, label }) => (
                   <span key={label} className="flex items-center gap-2 text-sm text-white/50">
                     <Icon size={14} className="text-[var(--red-400)] shrink-0" aria-hidden />
@@ -367,8 +367,8 @@ export default async function HomePage() {
               {
                 Icon: ShoppingBag,
                 step: "03",
-                title: "Shop & Save",
-                body: "Visit us in Montgomery, AL — just walk in and start saving.",
+                title: "Walk In & Check Out Fast",
+                body: "Easy walk-in with no appointment needed. Products are clearly displayed so you can find deals quickly — and checkout is fast.",
                 iconBg: "bg-emerald-50",
                 iconColor: "text-emerald-600",
                 stepColor: "text-emerald-600",
@@ -414,6 +414,56 @@ export default async function HomePage() {
             <Button variant="primary" size="lg" asChild>
               <Link href="/shop">Browse Products <ArrowRight size={16} aria-hidden /></Link>
             </Button>
+          </div>
+        </div>
+      </section>
+
+            {/* ── Why Shop With Us ──────────────────────────────────────────────── */}
+      <section className="bg-white py-16 md:py-24" aria-label="Why shop with us">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6">
+          <div className="text-center mb-12">
+            <span className="inline-block rounded-full bg-[var(--navy-900)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white mb-4">
+              The Experience
+            </span>
+            <h2 className="font-display text-3xl font-black text-[var(--navy-900)] sm:text-4xl">
+              Why Shoppers Love Us
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+            {[
+              {
+                Icon: DoorOpen,
+                title: "Easy Walk-In",
+                body: "No appointment, no membership, no sign-up. Just walk through the door and start browsing — anytime we're open.",
+                accent: "bg-blue-50 text-blue-700",
+                border: "border-t-blue-500",
+              },
+              {
+                Icon: Eye,
+                title: "High Product Visibility",
+                body: "Items are clearly organized and displayed so you can see everything at a glance. Easy to browse, easy to find great deals.",
+                accent: "bg-amber-50 text-amber-700",
+                border: "border-t-amber-500",
+              },
+              {
+                Icon: Zap,
+                title: "Fast Checkout",
+                body: "Skip the long lines. Our checkout process is quick and smooth so you're in and out with your savings in no time.",
+                accent: "bg-emerald-50 text-emerald-700",
+                border: "border-t-emerald-500",
+              },
+            ].map(({ Icon, title, body, accent, border }) => (
+              <div
+                key={title}
+                className={`rounded-2xl border border-[var(--silver-200)] bg-white p-7 shadow-sm border-t-4 ${border}`}
+              >
+                <div className={`inline-flex items-center justify-center rounded-xl p-3 mb-5 ${accent}`}>
+                  <Icon size={26} aria-hidden />
+                </div>
+                <h3 className="font-display text-xl font-black text-[var(--navy-900)] mb-2">{title}</h3>
+                <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{body}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
