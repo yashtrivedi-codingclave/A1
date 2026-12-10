@@ -39,9 +39,9 @@ export default function AboutPage() {
               the savings directly to you.
             </p>
             <p className="mt-4">
-              Our inventory includes overstock, open-box, and customer-return items
+              Our inventory includes fresh stock, overstock, open-box, and customer-return items
               from categories like home goods, electronics, appliances,
-              toys, and more. Everything is priced at a fraction of what you&apos;d
+              toys, garden &amp; outdoor, and more. Everything is priced at a fraction of what you&apos;d
               pay at the original retailer.
             </p>
             <p className="mt-4">
