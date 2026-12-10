@@ -108,8 +108,35 @@ export default async function AdminReservationsPage({
         ))}
       </div>
 
-      {/* Table */}
-      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
+      {/* Mobile card view */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {reservations.length === 0 ? (
+          <p className="text-center py-10 text-[var(--muted-foreground)]">No reservations found</p>
+        ) : reservations.map((r) => {
+          const expired = r.status === "PENDING" && r.expiresAt < new Date();
+          const left = timeLeft(r.expiresAt);
+          return (
+            <div key={r.id} className={["rounded-[var(--radius)] border bg-white p-4 flex flex-col gap-2", expired ? "border-red-200 bg-red-50/40" : "border-[var(--border)]"].join(" ")}>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-sm">{r.name}</p>
+                  <p className="text-xs text-[var(--muted-foreground)]">{r.phone} · {r.email}</p>
+                </div>
+                <Badge variant={statusVariant(r.status, expired)} size="sm">{statusLabel(r.status, expired)}</Badge>
+              </div>
+              <p className="text-sm font-medium line-clamp-1">{r.product.title}</p>
+              <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+                <span>Hold until: {r.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })} {r.expiresAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}</span>
+                {left && <span className="text-[var(--red-600)] font-medium">{left}</span>}
+              </div>
+              <ReservationActions reservationId={r.id} status={expired ? "EXPIRED" : r.status} />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--muted)]">

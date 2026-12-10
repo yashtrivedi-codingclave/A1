@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 import { AdminSidebar } from "./admin-sidebar";
 import { AdminNavProvider } from "./admin-nav-context";
 import { AdminMobileMenuButton } from "./admin-mobile-menu-button";
@@ -20,10 +21,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/admin/login");
   }
 
+  const [newLeads, pendingReservations, pendingReviews] = await Promise.all([
+    prisma.lead.count({ where: { status: "NEW" } }).catch(() => 0),
+    prisma.reservation.count({ where: { status: "PENDING" } }).catch(() => 0),
+    prisma.review.count({ where: { isApproved: false } }).catch(() => 0),
+  ]);
+
   return (
     <AdminNavProvider>
       <div className="flex min-h-svh bg-[var(--muted)]">
-        <AdminSidebar />
+        <AdminSidebar badges={{ leads: newLeads, reservations: pendingReservations, reviews: pendingReviews }} />
         <div className="flex flex-1 flex-col min-w-0">
           {/* Top bar */}
           <header className="sticky top-0 z-30 flex h-14 items-center gap-3 justify-between border-b border-[var(--border)] bg-white px-4 sm:px-6">

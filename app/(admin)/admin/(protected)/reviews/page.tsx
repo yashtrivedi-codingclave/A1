@@ -1,7 +1,7 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Star } from "lucide-react";
+import { ReviewActions } from "./review-actions";
 
 export const instant = false;
 
@@ -48,6 +48,7 @@ export default async function AdminReviewsPage() {
               {r.source && (
                 <p className="text-xs text-[var(--muted-foreground)]">Source: {r.source}</p>
               )}
+              <ReviewActions id={r.id} isApproved={r.isApproved} />
             </div>
           ))
         )}

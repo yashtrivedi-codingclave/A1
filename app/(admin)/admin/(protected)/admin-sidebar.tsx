@@ -18,9 +18,9 @@ const NAV = [
   { href: "/admin/pallets",      label: "Pallets",       Icon: Archive },
   { href: "/admin/import",       label: "CSV Import",    Icon: Upload },
   { href: "/admin/deals",        label: "Deals",         Icon: Tag },
-  { href: "/admin/reservations", label: "Reservations",  Icon: CalendarCheck },
-  { href: "/admin/leads",        label: "Leads",         Icon: MessageSquare },
-  { href: "/admin/reviews",      label: "Reviews",       Icon: Star },
+  { href: "/admin/reservations", label: "Reservations",  Icon: CalendarCheck, badgeKey: "reservations" as const },
+  { href: "/admin/leads",        label: "Leads",         Icon: MessageSquare, badgeKey: "leads" as const },
+  { href: "/admin/reviews",      label: "Reviews",       Icon: Star, badgeKey: "reviews" as const },
   { href: "/admin/media",        label: "Media",         Icon: Image },
   { href: "/admin/users",        label: "Users",         Icon: Users },
   { href: "/admin/theme",        label: "Theme",         Icon: Palette },
@@ -28,12 +28,15 @@ const NAV = [
   { href: "/admin/audit",        label: "Audit Log",     Icon: FileText },
 ];
 
-export function AdminSidebar() {
+type Badges = { leads: number; reservations: number; reviews: number };
+
+export function AdminSidebar({ badges }: { badges?: Badges }) {
   const pathname = usePathname();
   const { open, setOpen } = useAdminNav();
 
-  const navItems = NAV.map(({ href, label, Icon, exact }) => {
+  const navItems = NAV.map(({ href, label, Icon, exact, badgeKey }) => {
     const active = exact ? pathname === href : pathname.startsWith(href);
+    const count = badgeKey && badges ? badges[badgeKey] : 0;
     return (
       <li key={href}>
         <Link
@@ -48,7 +51,15 @@ export function AdminSidebar() {
           aria-current={active ? "page" : undefined}
         >
           <Icon size={15} aria-hidden />
-          {label}
+          <span className="flex-1">{label}</span>
+          {count > 0 && (
+            <span className={cn(
+              "ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none",
+              active ? "bg-white/20 text-white" : "bg-[var(--red-600)] text-white"
+            )}>
+              {count}
+            </span>
+          )}
         </Link>
       </li>
     );

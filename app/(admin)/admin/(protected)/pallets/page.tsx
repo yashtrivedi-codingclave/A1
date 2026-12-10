@@ -8,9 +8,21 @@ import { Eye } from "lucide-react";
 
 export const instant = false;
 
-export default async function AdminPalletsPage() {
+interface Props {
+  searchParams: Promise<{ q?: string }>;
+}
+
+export default async function AdminPalletsPage({ searchParams }: Props) {
+  const { q } = await searchParams;
+
   const pallets = await prisma.pallet
     .findMany({
+      where: q ? {
+        OR: [
+          { palletId: { contains: q, mode: "insensitive" } },
+          { title: { contains: q, mode: "insensitive" } },
+        ],
+      } : undefined,
       include: { _count: { select: { items: true } } },
       orderBy: { createdAt: "desc" },
     })
@@ -18,10 +30,30 @@ export default async function AdminPalletsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display font-black text-2xl">Pallets</h1>
-        <p className="text-sm text-[var(--muted-foreground)]">{pallets.length} pallets</p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="font-display font-black text-2xl">Pallets</h1>
+          <p className="text-sm text-[var(--muted-foreground)]">{pallets.length} pallets</p>
+        </div>
       </div>
+
+      {/* Search */}
+      <form method="GET" className="flex gap-2">
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="Search by pallet ID or title…"
+          className="flex-1 rounded-[var(--radius)] border border-[var(--border)] bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[var(--navy-500)]"
+        />
+        <button type="submit" className="rounded-[var(--radius)] bg-[var(--navy-900)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--navy-800)]">
+          Search
+        </button>
+        {q && (
+          <a href="/admin/pallets" className="rounded-[var(--radius)] border border-[var(--border)] px-4 py-2 text-sm font-medium hover:bg-[var(--muted)]">
+            Clear
+          </a>
+        )}
+      </form>
 
       <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
         <table className="w-full text-sm">

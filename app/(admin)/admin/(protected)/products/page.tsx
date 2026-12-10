@@ -1,10 +1,8 @@
 ﻿import { prisma } from "@/lib/prisma";
-import { formatPrice } from "@/lib/utils";
-import { ConditionBadge } from "@/components/brand/condition-badge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Plus, Edit, Eye } from "lucide-react";
+import { Plus } from "lucide-react";
+import { ProductsTableClient } from "./products-table-client";
 
 export const instant = false;
 
@@ -65,70 +63,17 @@ export default async function AdminProductsPage({ searchParams }: Props) {
         <Button type="submit" variant="outline" size="sm">Search</Button>
       </form>
 
-      {/* Table */}
-      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Title</th>
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Category</th>
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Condition</th>
-              <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">A1 Price</th>
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
-              <th className="px-4 py-3"></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border)]">
-            {products.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-[var(--muted-foreground)]">
-                  No products found
-                </td>
-              </tr>
-            ) : (
-              products.map((p) => (
-                <tr key={p.id} className="hover:bg-[var(--muted)]/50">
-                  <td className="px-4 py-3">
-                    <div className="font-medium line-clamp-1 max-w-xs">{p.title}</div>
-                    {p.brand && <div className="text-xs text-[var(--muted-foreground)]">{p.brand}</div>}
-                  </td>
-                  <td className="px-4 py-3 text-[var(--muted-foreground)]">
-                    {p.category?.name ?? "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <ConditionBadge condition={p.condition} />
-                  </td>
-                  <td className="px-4 py-3 text-right font-mono font-bold">
-                    {formatPrice(p.a1Price)}
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge
-                      variant={p.status === "ACTIVE" ? "success" : p.status === "SOLD_OUT" ? "warning" : "default"}
-                      size="sm"
-                    >
-                      {p.status}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-1">
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link href={`/shop/${p.slug}`} target="_blank" aria-label={`View ${p.title} on site`}>
-                          <Eye size={14} aria-hidden />
-                        </Link>
-                      </Button>
-                      <Button variant="ghost" size="icon" asChild>
-                        <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.title}`}>
-                          <Edit size={14} aria-hidden />
-                        </Link>
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+      {/* Table with bulk select */}
+      <ProductsTableClient products={products.map((p) => ({
+        id: p.id,
+        title: p.title,
+        slug: p.slug,
+        brand: p.brand,
+        condition: p.condition ?? "GOOD",
+        a1Price: Number(p.a1Price),
+        status: p.status,
+        category: { name: p.category?.name ?? "—" },
+      }))} />
 
       {/* Pagination */}
       {totalPages > 1 && (

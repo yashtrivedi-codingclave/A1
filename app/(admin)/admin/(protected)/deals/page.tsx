@@ -1,6 +1,8 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DealRowActions } from "./deal-actions";
+import { DealCreateForm } from "./deal-create-form";
 import { Eye } from "lucide-react";
 import Link from "next/link";
 
@@ -13,7 +15,10 @@ export default async function AdminDealsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display font-black text-2xl">Deals</h1>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <h1 className="font-display font-black text-2xl">Deals</h1>
+        <DealCreateForm />
+      </div>
       <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -44,11 +49,14 @@ export default async function AdminDealsPage() {
                       : "No expiry"}
                   </td>
                   <td className="px-4 py-3">
-                    <Button variant="ghost" size="icon" asChild>
-                      <Link href="/deals" target="_blank" aria-label="View deals page">
-                        <Eye size={14} aria-hidden />
-                      </Link>
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link href="/deals" target="_blank" aria-label="View deals page">
+                          <Eye size={14} aria-hidden />
+                        </Link>
+                      </Button>
+                      <DealRowActions id={d.id} isActive={d.isActive} />
+                    </div>
                   </td>
                 </tr>
               ))

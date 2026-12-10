@@ -4,23 +4,25 @@ import { Badge } from "@/components/ui/badge";
 export const instant = false;
 
 interface Props {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; action?: string; entity?: string }>;
 }
 
 export default async function AdminAuditPage({ searchParams }: Props) {
-  const { page = "1" } = await searchParams;
+  const { page = "1", action, entity } = await searchParams;
   const take = 50;
   const skip = (Number(page) - 1) * take;
 
-  const [logs, total] = await Promise.all([
+  const where = {
+    ...(action ? { action } : {}),
+    ...(entity ? { entity: { contains: entity, mode: "insensitive" as const } } : {}),
+  };
+
+  const [logs, total, entities] = await Promise.all([
     prisma.auditLog
-      .findMany({
-        orderBy: { createdAt: "desc" },
-        take,
-        skip,
-      })
+      .findMany({ where, orderBy: { createdAt: "desc" }, take, skip })
       .catch(() => []),
-    prisma.auditLog.count().catch(() => 0),
+    prisma.auditLog.count({ where }).catch(() => 0),
+    prisma.auditLog.findMany({ select: { entity: true }, distinct: ["entity"] }).catch(() => []),
   ]);
 
   return (
@@ -29,6 +31,38 @@ export default async function AdminAuditPage({ searchParams }: Props) {
         <h1 className="font-display font-black text-2xl">Audit Log</h1>
         <p className="text-sm text-[var(--muted-foreground)]">{total} entries</p>
       </div>
+
+      {/* Filters */}
+      <form method="GET" className="flex gap-2 flex-wrap">
+        <select
+          name="action"
+          defaultValue={action ?? ""}
+          className="rounded-[var(--radius)] border border-[var(--border)] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]"
+        >
+          <option value="">All actions</option>
+          <option value="CREATE">Create</option>
+          <option value="UPDATE">Update</option>
+          <option value="DELETE">Delete</option>
+        </select>
+        <select
+          name="entity"
+          defaultValue={entity ?? ""}
+          className="rounded-[var(--radius)] border border-[var(--border)] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]"
+        >
+          <option value="">All models</option>
+          {entities.map((e) => (
+            <option key={e.entity} value={e.entity}>{e.entity}</option>
+          ))}
+        </select>
+        <button type="submit" className="rounded-[var(--radius)] bg-[var(--navy-900)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--navy-800)]">
+          Filter
+        </button>
+        {(action || entity) && (
+          <a href="/admin/audit" className="rounded-[var(--radius)] border border-[var(--border)] px-4 py-2 text-sm font-medium hover:bg-[var(--muted)]">
+            Clear
+          </a>
+        )}
+      </form>
 
       <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
         <table className="w-full text-sm">

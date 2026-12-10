@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { redirect, notFound } from "next/navigation";
 import { ProductForm } from "../product-form";
+import { ProductDuplicateBtn } from "../product-duplicate-btn";
 
 export const instant = false;
 
@@ -42,9 +43,12 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display font-black text-2xl">Edit Product</h1>
-        <p className="text-sm text-[var(--muted-foreground)] mt-1">{product.title}</p>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="font-display font-black text-2xl">Edit Product</h1>
+          <p className="text-sm text-[var(--muted-foreground)] mt-1">{product.title}</p>
+        </div>
+        <ProductDuplicateBtn productId={id} />
       </div>
       <ProductForm productId={id} initialData={initialData} categories={categories} />
     </div>

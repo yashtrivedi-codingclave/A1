@@ -1,0 +1,111 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ConditionBadge } from "@/components/brand/condition-badge";
+import { Eye, Edit } from "lucide-react";
+import { BulkActionsBar } from "./bulk-actions";
+
+interface Product {
+  id: string;
+  title: string;
+  slug: string;
+  brand: string | null;
+  condition: string;
+  a1Price: number;
+  status: string;
+  category: { name: string };
+}
+
+function statusVariant(s: string): "success" | "warning" | "default" {
+  if (s === "ACTIVE") return "success";
+  if (s === "SOLD_OUT") return "warning";
+  return "default";
+}
+
+export function ProductsTableClient({ products }: { products: Product[] }) {
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  function toggle(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  }
+
+  function toggleAll() {
+    setSelected((prev) => prev.size === products.length ? new Set() : new Set(products.map((p) => p.id)));
+  }
+
+  const allSelected = selected.size === products.length && products.length > 0;
+
+  return (
+    <>
+      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
+              <th className="px-4 py-3 w-8">
+                <input type="checkbox" checked={allSelected} onChange={toggleAll}
+                  className="rounded border-[var(--border)] accent-[var(--navy-700)]" aria-label="Select all" />
+              </th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Title</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden md:table-cell">Category</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden sm:table-cell">Condition</th>
+              <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">Price</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
+              <th className="px-4 py-3"></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[var(--border)]">
+            {products.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-4 py-10 text-center text-[var(--muted-foreground)]">No products found</td>
+              </tr>
+            ) : (
+              products.map((p) => (
+                <tr key={p.id} className={["hover:bg-[var(--muted)]/50 transition-colors", selected.has(p.id) ? "bg-[var(--navy-50)]" : ""].join(" ")}>
+                  <td className="px-4 py-3">
+                    <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)}
+                      className="rounded border-[var(--border)] accent-[var(--navy-700)]" aria-label={`Select ${p.title}`} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="font-medium line-clamp-1">{p.title}</div>
+                    {p.brand && <div className="text-xs text-[var(--muted-foreground)]">{p.brand}</div>}
+                  </td>
+                  <td className="px-4 py-3 text-[var(--muted-foreground)] hidden md:table-cell">{p.category.name}</td>
+                  <td className="px-4 py-3 hidden sm:table-cell">
+                    <ConditionBadge condition={p.condition as Parameters<typeof ConditionBadge>[0]["condition"]} />
+                  </td>
+                  <td className="px-4 py-3 text-right font-mono font-bold">
+                    ${(p.a1Price / 100).toFixed(2)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Badge variant={statusVariant(p.status)} size="sm">{p.status}</Badge>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link href={`/shop/${p.slug}`} target="_blank" aria-label={`View ${p.title} on site`}>
+                          <Eye size={14} aria-hidden />
+                        </Link>
+                      </Button>
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.title}`}>
+                          <Edit size={14} aria-hidden />
+                        </Link>
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+      <BulkActionsBar ids={[...selected]} onDone={() => setSelected(new Set())} />
+    </>
+  );
+}

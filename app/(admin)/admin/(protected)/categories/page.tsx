@@ -2,6 +2,8 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CategoryImageUpload } from "./category-image-upload";
+import { CategoryRowActions } from "./category-row-actions";
+import { CategoryCreateForm } from "./category-create-form";
 import { Eye } from "lucide-react";
 import Link from "next/link";
 
@@ -14,7 +16,10 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display font-black text-2xl">Categories</h1>
+      <div className="flex items-center justify-between gap-4 flex-wrap">
+        <h1 className="font-display font-black text-2xl">Categories</h1>
+        <CategoryCreateForm />
+      </div>
 
       <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
         <table className="w-full text-sm">
@@ -48,11 +53,19 @@ export default async function AdminCategoriesPage() {
                   </Badge>
                 </td>
                 <td className="px-4 py-3">
-                  <Button variant="ghost" size="icon" asChild>
-                    <Link href={`/shop?category=${cat.slug}`} target="_blank" aria-label={`View ${cat.name} on site`}>
-                      <Eye size={14} aria-hidden />
-                    </Link>
-                  </Button>
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" asChild>
+                      <Link href={`/shop?category=${cat.slug}`} target="_blank" aria-label={`View ${cat.name} on site`}>
+                        <Eye size={14} aria-hidden />
+                      </Link>
+                    </Button>
+                    <CategoryRowActions
+                      id={cat.id}
+                      name={cat.name}
+                      sortOrder={cat.sortOrder}
+                      isActive={cat.isActive}
+                    />
+                  </div>
                 </td>
               </tr>
             ))}
