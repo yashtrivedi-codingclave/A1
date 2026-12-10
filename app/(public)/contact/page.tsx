@@ -76,7 +76,7 @@ export default async function ContactPage() {
 
             <div className="mt-4 rounded-[var(--radius)] bg-[var(--muted)] p-4 text-sm text-[var(--muted-foreground)]">
               <strong className="text-[var(--foreground)]">Please note:</strong> All items are sold
-              as-is. We cannot hold items without payment. Inventory changes daily.
+              as-is. We cannot hold items without payment. Inventory changes weekly.
             </div>
           </div>
         </div>

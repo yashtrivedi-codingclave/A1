@@ -14,7 +14,7 @@ export const instant = false;
 
 export const metadata: Metadata = {
   title: "Deals & Specials",
-  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. Prices drop daily — come early for the best selection.",
+  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. Fresh inventory every week — come early for the best selection.",
 };
 
 const BIN_TIERS = [
@@ -167,7 +167,7 @@ export default async function DealsPage() {
           <SectionHeading
             eyebrow="How It Works"
             title="Types of Deals We Offer"
-            subtitle="From daily steals to end-of-week clearance — there's always a reason to come back."
+            subtitle="From Tuesday deals to Friday clearance — there's always a reason to come back."
             align="center"
             className="mb-8"
           />

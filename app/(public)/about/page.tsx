@@ -77,7 +77,7 @@ export default function AboutPage() {
         <section className="rounded-[var(--radius-lg)] bg-[var(--muted)] p-6">
           <h3 className="font-bold mb-2">A Note on Inventory</h3>
           <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-            Inventory changes daily. Products shown on this website may not always
+            Inventory changes weekly. Products shown on this website may not always
             reflect current in-store availability. We do our best to keep the site
             updated, but we recommend calling ahead or visiting the store for the
             most accurate inventory information. Items are sold as-is; conditions
