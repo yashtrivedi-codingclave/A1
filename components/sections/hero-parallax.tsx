@@ -16,9 +16,9 @@ export function HeroParallax({ children }: { children: React.ReactNode }) {
       raf = requestAnimationFrame(() => {
         if (!el) return;
         const y = window.scrollY;
-        // content drifts up at 40% of scroll speed and fades gently
-        el.style.transform = `translateY(-${y * 0.4}px)`;
-        el.style.opacity = String(Math.max(0, 1 - y / 480));
+        // content drifts left at 50% of scroll speed and fades gently
+        el.style.transform = `translateX(-${y * 0.5}px)`;
+        el.style.opacity = String(Math.max(0, 1 - y / 400));
       });
     };
 
