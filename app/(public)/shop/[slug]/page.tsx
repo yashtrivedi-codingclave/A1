@@ -184,9 +184,12 @@ export default async function ProductPage({ params }: Props) {
               <MapPin size={12} aria-hidden />
               2807 Lower Wetumpka Rd, Montgomery, AL 36110 · Pay in store on pickup
             </p>
-            <p className="text-[10px] text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2">
-              No returns or exchanges · Exchanges on manager approval only
-            </p>
+            <div className="flex items-center gap-2 rounded-lg border border-[var(--red-600)]/30 bg-[var(--red-600)]/5 px-3 py-2.5">
+              <span className="shrink-0 text-[var(--red-600)]" aria-hidden>⚠</span>
+              <p className="text-xs font-semibold text-[var(--red-600)]">
+                No returns or exchanges · Exchanges on manager approval only
+              </p>
+            </div>
           </div>
         </div>
       </div>
