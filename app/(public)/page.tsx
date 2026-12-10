@@ -1,6 +1,7 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, Clock, ArrowRight, Package, Star, Truck, RefreshCw, BadgePercent, ShoppingBag, DoorOpen, Zap, Eye, CheckCircle } from "lucide-react";
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStoreStatus } from "@/lib/hours";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
+  await connection();
   const [categories, newArrivals, activeDeals, openPallets, hoursRows] =
     await Promise.all([
       prisma.category

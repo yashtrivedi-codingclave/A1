@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/product/product-card";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -60,6 +61,7 @@ const DEAL_TYPES = [
 ];
 
 export default async function DealsPage() {
+  await connection();
   const now = new Date();
   const [deals, clearance] = await Promise.all([
     prisma.deal

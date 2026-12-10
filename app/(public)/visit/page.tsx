@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStoreStatus } from "@/lib/hours";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 
 export default async function VisitPage() {
+  await connection();
   const hoursRows = await prisma.businessHours
     .findMany({ orderBy: { dayOfWeek: "asc" } })
     .catch(() => []);

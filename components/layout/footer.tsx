@@ -144,7 +144,7 @@ export function Footer({ phone, email, address, hours }: FooterProps) {
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex flex-col gap-1">
             <p className="text-xs text-white/40">
-              © {new Date().getFullYear()} A1 Liquidation &amp; Bargain Outlet. All rights reserved.
+              © A1 Liquidation &amp; Bargain Outlet. All rights reserved.
             </p>
             <p className="text-xs text-white/30">
               No returns or exchanges · Exchanges on manager approval only · All sales final
