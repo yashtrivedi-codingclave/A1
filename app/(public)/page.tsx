@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { ProductCard } from "@/components/product/product-card";
 import { CategoryTile } from "@/components/product/category-tile";
 import { SavingsBadge } from "@/components/brand/savings-badge";
+import { HeroParallax } from "@/components/sections/hero-parallax";
 import { cn } from "@/lib/utils";
 import type { ProductCardData } from "@/components/product/product-card";
 
@@ -58,7 +59,7 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-[var(--navy-950)]" aria-label="Hero">
+      <section className="relative bg-[var(--navy-950)] overflow-hidden" aria-label="Hero">
         {/* Subtle dot-grid texture */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.03]"
@@ -69,8 +70,9 @@ export default async function HomePage() {
           }}
         />
         {/* Bottom fade into page */}
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-[var(--navy-950)] to-transparent" aria-hidden />
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[var(--navy-950)] to-transparent z-10" aria-hidden />
 
+        <HeroParallax>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-16 sm:pt-10 sm:pb-24 md:pt-14 md:pb-32">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-8 items-center">
 
@@ -199,6 +201,7 @@ export default async function HomePage() {
 
           </div>
         </div>
+        </HeroParallax>
       </section>
 
       {/* ── Info strip ───────────────────────────────────────────────────── */}
