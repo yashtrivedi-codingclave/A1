@@ -50,7 +50,7 @@ export function PriceTag({
   return (
     <div className={cn("flex flex-col", className)}>
       <span className={cn("text-[9px] font-bold uppercase tracking-widest text-[var(--muted-foreground)]", s.label)}>
-        A1 Price
+        A1LB Price
       </span>
       <span className={cn("font-black text-[var(--red-600)] leading-none", s.a1)} aria-label={`A1 price: ${a1}`}>
         {a1}

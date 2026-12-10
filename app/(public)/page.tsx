@@ -125,7 +125,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg">
-                Shop liquidation deals from Home Depot, Costco, Target & Amazon — 50–80% off retail every day. New inventory arrives daily.
+                Shop liquidation deals from Home Depot, Costco, Target & Amazon — 50–80% off retail every day. New inventory arrives every Tuesday.
               </p>
 
               {/* CTAs */}
@@ -148,7 +148,7 @@ export default async function HomePage() {
               {/* Trust row */}
               <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
                 {[
-                  { icon: Package, label: "Fresh stock daily" },
+                  { icon: Package, label: "Fresh stock every Tuesday" },
                   { icon: Star,    label: "No membership needed" },
                   { icon: Truck,   label: "Pallet sales available" },
                 ].map(({ icon: Icon, label }) => (

@@ -117,7 +117,7 @@ export default async function PalletsPage() {
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs text-[var(--muted-foreground)]">A1 Price</p>
+                        <p className="text-xs text-[var(--muted-foreground)]">A1LB Price</p>
                         <p className="font-black text-[var(--accent)] text-lg">
                           {pallet.a1Price != null ? formatPrice(pallet.a1Price) : "Call for price"}
                         </p>
@@ -147,7 +147,7 @@ export default async function PalletsPage() {
                       asChild
                     >
                       <Link href="/contact">
-                        {isAvailable ? "Inquire About This Pallet" : "Join Waitlist"}
+                        {isAvailable ? "Contact Pallet Sales" : "Join Waitlist"}
                         <ArrowRight size={15} aria-hidden />
                       </Link>
                     </Button>
@@ -160,12 +160,12 @@ export default async function PalletsPage() {
 
         {/* CTA */}
         <div className="mt-12 rounded-[var(--radius-xl)] bg-[var(--muted)] p-8 text-center">
-          <h3 className="font-display text-2xl font-black">Want to Be Notified of New Pallets?</h3>
+          <h3 className="font-display text-2xl font-black">Interested in Buying a Pallet?</h3>
           <p className="mt-2 text-[var(--muted-foreground)]">
-            Drop us a message and we&apos;ll let you know when new inventory arrives.
+            Contact our pallet sales team for pricing, manifests, and availability.
           </p>
           <Button variant="primary" size="lg" className="mt-5" asChild>
-            <Link href="/contact">Get Notified</Link>
+            <Link href="/contact">Contact Pallet Sales</Link>
           </Button>
         </div>
       </div>

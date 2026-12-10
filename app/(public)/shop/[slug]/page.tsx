@@ -175,14 +175,17 @@ export default async function ProductPage({ params }: Props) {
               isFeatured={product.isFeatured}
             />
             <Button variant="outline" size="md" asChild>
-              <Link href="/contact">
+              <Link href="tel:3342397069">
                 <Phone size={15} aria-hidden />
-                Ask About This Item
+                Call Store for Availability
               </Link>
             </Button>
             <p className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
               <MapPin size={12} aria-hidden />
               2807 Lower Wetumpka Rd, Montgomery, AL 36110 · Pay in store on pickup
+            </p>
+            <p className="text-[10px] text-[var(--muted-foreground)] border-t border-[var(--border)] pt-2">
+              No returns or exchanges · Exchanges on manager approval only
             </p>
           </div>
         </div>
