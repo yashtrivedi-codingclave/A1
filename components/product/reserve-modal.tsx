@@ -90,7 +90,7 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
               {isFeatured ? (
                 <p className="mt-1 text-orange-700 text-xs">This is a popular item — hold expires strictly at 24 hours.</p>
               ) : (
-                <p className="mt-1 text-orange-700 text-xs">Call us if you need more time — we may be able to extend your hold.</p>
+                <p className="mt-1 text-orange-700 text-xs">Item is held for 24 hours only — come in before it expires.</p>
               )}
             </div>
             <div className="w-full rounded-xl border border-[var(--border)] bg-[var(--muted)] px-4 py-3 text-sm text-left space-y-1">

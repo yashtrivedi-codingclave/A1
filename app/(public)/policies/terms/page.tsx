@@ -1,3 +1,4 @@
+import { AlertTriangle } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -24,7 +25,7 @@ export default function TermsPage() {
           {/* Return Policy — highlighted */}
           <div className="rounded-xl border-2 border-[var(--red-600)]/40 bg-[var(--red-600)]/5 p-6">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-[var(--red-600)] text-lg" aria-hidden>⚠</span>
+              <AlertTriangle size={16} className="shrink-0 text-[var(--red-600)]" aria-hidden />
               <h2 className="font-display text-lg font-black text-[var(--red-600)]">Return &amp; Exchange Policy</h2>
             </div>
             <ul className="space-y-2 text-sm font-medium text-[var(--red-600)]/90">

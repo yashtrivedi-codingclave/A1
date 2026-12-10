@@ -1,20 +1,19 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle, XCircle, Clock, Loader2 } from "lucide-react";
+import { CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface Props {
   reservationId: string;
   status: string;
-  isFeatured: boolean;
 }
 
-export function ReservationActions({ reservationId, status, isFeatured }: Props) {
+export function ReservationActions({ reservationId, status }: Props) {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
 
-  async function act(action: "fulfill" | "cancel" | "extend") {
+  async function act(action: "fulfill" | "cancel") {
     setLoading(action);
     await fetch(`/api/admin/reservations/${reservationId}`, {
       method: "PATCH",
@@ -41,19 +40,6 @@ export function ReservationActions({ reservationId, status, isFeatured }: Props)
         <span className="hidden sm:inline">Fulfilled</span>
       </Button>
 
-      {!isFeatured && (
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={!!loading}
-          onClick={() => act("extend")}
-          className="text-blue-700 border-blue-200 hover:bg-blue-50"
-          title="Extend hold by 24 hours"
-        >
-          {loading === "extend" ? <Loader2 size={12} className="animate-spin" /> : <Clock size={12} />}
-          <span className="hidden sm:inline">+24hr</span>
-        </Button>
-      )}
 
       <Button
         variant="outline"

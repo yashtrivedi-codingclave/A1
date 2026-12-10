@@ -171,7 +171,6 @@ export default async function AdminReservationsPage({
                       <ReservationActions
                         reservationId={r.id}
                         status={expired ? "EXPIRED" : r.status}
-                        isFeatured={r.product.isFeatured}
                       />
                     </td>
                   </tr>

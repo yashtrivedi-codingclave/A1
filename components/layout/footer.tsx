@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Phone, Clock, Mail } from "lucide-react";
+import { MapPin, Phone, Clock, Mail, CreditCard } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 
 const SHOP_LINKS = [
@@ -135,7 +135,7 @@ export function Footer({ phone, email, address, hours }: FooterProps) {
       {/* Payment note */}
       <div className="border-t border-white/10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4">
-          <p className="text-xs text-white/40">💵 All payments are accepted in-store only — cash, card, and more.</p>
+          <p className="flex items-center gap-1.5 text-xs text-white/40"><CreditCard size={12} aria-hidden /> All payments are accepted in-store only — cash, card, and more.</p>
         </div>
       </div>
 

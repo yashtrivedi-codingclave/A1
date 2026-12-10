@@ -10,7 +10,7 @@ import { SavingsBadge } from "@/components/brand/savings-badge";
 import { ConditionBadge } from "@/components/brand/condition-badge";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Phone, Package } from "lucide-react";
+import { MapPin, Phone, Package, AlertTriangle } from "lucide-react";
 import { ReserveButton } from "@/components/product/reserve-button";
 
 interface Props {
@@ -185,7 +185,7 @@ export default async function ProductPage({ params }: Props) {
               2807 Lower Wetumpka Rd, Montgomery, AL 36110 · Pay in store on pickup
             </p>
             <div className="flex items-center gap-2 rounded-lg border border-[var(--red-600)]/30 bg-[var(--red-600)]/5 px-3 py-2.5">
-              <span className="shrink-0 text-[var(--red-600)]" aria-hidden>⚠</span>
+              <AlertTriangle size={13} className="shrink-0 text-[var(--red-600)]" aria-hidden />
               <p className="text-xs font-semibold text-[var(--red-600)]">
                 No returns or exchanges · Exchanges on manager approval only
               </p>

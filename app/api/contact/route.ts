@@ -55,7 +55,7 @@ export async function POST(req: Request) {
   }
 
   sendPushToAll(
-    "📩 New Contact Message",
+    "New Contact Message",
     `${name}: ${subject}`,
     "/admin"
   ).catch(() => {});

@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   });
 
   sendPushToAll(
-    "🛒 New Reservation",
+    "New Reservation",
     `${name} reserved "${product.title}" — expires in 24hr`,
     "/admin/reservations"
   ).catch(() => {});
