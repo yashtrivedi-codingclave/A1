@@ -125,7 +125,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg">
-                Shop liquidation deals from Home Depot, Costco, Target & Amazon — 50–80% off retail every day. New inventory arrives every Tuesday.
+                Shop liquidation deals from Home Depot, Costco, Target & Amazon — 50–80% off retail every time. New inventory arrives every Tuesday.
               </p>
 
               {/* CTAs */}
@@ -149,7 +149,7 @@ export default async function HomePage() {
               <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
                 {[
                   { icon: Package, label: "Fresh stock every Tuesday" },
-                  { icon: Star,    label: "No membership needed" },
+                  { icon: Star,    label: "Open to everyone" },
                   { icon: Truck,   label: "Pallet sales available" },
                 ].map(({ icon: Icon, label }) => (
                   <span key={label} className="flex items-center gap-2 text-sm text-white/50">
@@ -337,7 +337,7 @@ export default async function HomePage() {
               How It Works
             </h2>
             <p className="mt-3 text-[var(--muted-foreground)] text-base max-w-md mx-auto">
-              No membership required. Just show up and save.
+              Just show up and save.
             </p>
           </div>
 
@@ -347,8 +347,8 @@ export default async function HomePage() {
               {
                 Icon: RefreshCw,
                 step: "01",
-                title: "Fresh Inventory Daily",
-                body: "New merchandise arrives regularly from Home Depot, Costco, Target, Amazon and other major retailers — something new every day.",
+                title: "Fresh Inventory Every Tuesday",
+                body: "New merchandise arrives regularly from Home Depot, Costco, Target, Amazon and other major retailers — something new every Tuesday.",
                 iconBg: "bg-red-50",
                 iconColor: "text-[var(--red-600)]",
                 stepColor: "text-[var(--red-600)]",
@@ -368,7 +368,7 @@ export default async function HomePage() {
                 Icon: ShoppingBag,
                 step: "03",
                 title: "Shop & Save",
-                body: "Visit us in Montgomery, AL. No fees, no membership, no fuss — just walk in and start saving.",
+                body: "Visit us in Montgomery, AL — just walk in and start saving.",
                 iconBg: "bg-emerald-50",
                 iconColor: "text-emerald-600",
                 stepColor: "text-emerald-600",

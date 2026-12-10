@@ -199,9 +199,9 @@ export default async function DealsPage() {
         <section className="rounded-[var(--radius-xl)] bg-[var(--navy-900)] text-white px-6 py-10 sm:px-10">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 text-center">
             {[
-              { icon: Star,       stat: "40–70%",         label: "Off retail prices every day" },
-              { icon: ShoppingBag, stat: "New Daily",      label: "Fresh inventory added constantly" },
-              { icon: Bell,       stat: "No Membership",  label: "Open to everyone — no fees" },
+              { icon: Star,       stat: "40–70%",         label: "Off retail prices" },
+              { icon: ShoppingBag, stat: "Every Tuesday", label: "Fresh inventory arrives" },
+              { icon: Bell,       stat: "Open To All",    label: "Everyone is welcome" },
             ].map(({ icon: Icon, stat, label }) => (
               <div key={label} className="flex flex-col items-center gap-2">
                 <Icon size={28} className="text-[var(--yellow-400)]" aria-hidden />

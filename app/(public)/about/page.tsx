@@ -56,7 +56,7 @@ export default function AboutPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[
               { icon: Package,  title: "Individual Products",  text: "Browse our floor for individual items priced to sell." },
-              { icon: Star,     title: "New Arrivals Daily",   text: "Fresh inventory arrives regularly — there's always something new." },
+              { icon: Star,     title: "New Arrivals Every Tuesday",   text: "Fresh inventory arrives every Tuesday — there's always something new to discover." },
               { icon: MapPin,   title: "Pallet Sales",         text: "Buy full pallets for resale or personal use at wholesale prices." },
               { icon: Clock,    title: "Bin Sales",            text: "Dig through our bins and find great deals as prices drop throughout the week." },
             ].map(({ icon: Icon, title, text }) => (
