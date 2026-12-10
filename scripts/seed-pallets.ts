@@ -30,14 +30,14 @@ const pallets = [
   { palletId: "PTTG20007", title: "Target Liquidation – Toys & Games", theme: "Toys", unitCount: 80, totalRetail: 2000, a1Price: 600, notes: "Board games, dolls, action figures, educational toys." },
   { palletId: "PTTG20008", title: "Target Liquidation – Sporting Goods", theme: "Sports", unitCount: 45, totalRetail: 3400, a1Price: 1020, notes: "Exercise equipment, bikes, outdoor recreation." },
 
-  // --- Walmart Liquidation ---
-  { palletId: "PTWM30001", title: "Walmart Returns – Mixed General Merchandise", theme: "General", unitCount: 100, totalRetail: 3800, a1Price: 1140, notes: "Electronics, clothing, home goods, toys — mixed lot." },
-  { palletId: "PTWM30002", title: "Walmart Returns – Electronics", theme: "Electronics", unitCount: 36, totalRetail: 4800, a1Price: 1440, notes: "Tablets, phones, gaming consoles, TVs." },
-  { palletId: "PTWM30003", title: "Walmart Returns – Home Appliances", theme: "Appliances", unitCount: 28, totalRetail: 5200, a1Price: 1560, notes: "Washers, dryers, refrigerators (small/countertop), microwaves." },
-  { palletId: "PTWM30004", title: "Walmart Returns – Health & Beauty", theme: "Beauty", unitCount: 95, totalRetail: 1900, a1Price: 570, notes: "OTC medicine, vitamins, skincare, shampoos." },
-  { palletId: "PTWM30005", title: "Walmart Returns – Outdoor & Garden", theme: "Outdoor", unitCount: 42, totalRetail: 3300, a1Price: 990, notes: "Patio furniture, grills, hoses, planters, lawn tools." },
-  { palletId: "PTWM30006", title: "Walmart Returns – Baby Products", theme: "Baby", unitCount: 65, totalRetail: 2500, a1Price: 750, notes: "Diapers, clothing, feeding, play mats, cribs." },
-  { palletId: "PTWM30007", title: "Walmart Returns – Tools & Auto", theme: "Tools", unitCount: 50, totalRetail: 4000, a1Price: 1200, notes: "Mechanic tools, car accessories, power tools." },
+  // --- Retail Liquidation ---
+  { palletId: "PTWM30001", title: "Retail Liquidation – Mixed General Merchandise", theme: "General", unitCount: 100, totalRetail: 3800, a1Price: 1140, notes: "Electronics, clothing, home goods, toys — mixed lot." },
+  { palletId: "PTWM30002", title: "Retail Liquidation – Electronics", theme: "Electronics", unitCount: 36, totalRetail: 4800, a1Price: 1440, notes: "Tablets, phones, gaming consoles, TVs." },
+  { palletId: "PTWM30003", title: "Retail Liquidation – Home Appliances", theme: "Appliances", unitCount: 28, totalRetail: 5200, a1Price: 1560, notes: "Washers, dryers, refrigerators (small/countertop), microwaves." },
+  { palletId: "PTWM30004", title: "Retail Liquidation – Health & Beauty", theme: "Beauty", unitCount: 95, totalRetail: 1900, a1Price: 570, notes: "OTC medicine, vitamins, skincare, shampoos." },
+  { palletId: "PTWM30005", title: "Retail Liquidation – Outdoor & Garden", theme: "Outdoor", unitCount: 42, totalRetail: 3300, a1Price: 990, notes: "Patio furniture, grills, hoses, planters, lawn tools." },
+  { palletId: "PTWM30006", title: "Retail Liquidation – Baby Products", theme: "Baby", unitCount: 65, totalRetail: 2500, a1Price: 750, notes: "Diapers, clothing, feeding, play mats, cribs." },
+  { palletId: "PTWM30007", title: "Retail Liquidation – Tools & Auto", theme: "Tools", unitCount: 50, totalRetail: 4000, a1Price: 1200, notes: "Mechanic tools, car accessories, power tools." },
 
   // --- Home Depot Overstock ---
   { palletId: "PTHD40001", title: "Home Depot Overstock – Power Tools", theme: "Tools", unitCount: 30, totalRetail: 6500, a1Price: 1950, notes: "Drills, saws, sanders, routers. Brand new overstock." },
@@ -57,11 +57,11 @@ const pallets = [
   // --- Mixed Lots ---
   { palletId: "PTMX60001", title: "Mixed Retail Returns – Electronics & Gadgets", theme: "Electronics", unitCount: 55, totalRetail: 4500, a1Price: 1350, notes: "Multi-retailer returns. Phones, earbuds, smart home devices." },
   { palletId: "PTMX60002", title: "Mixed Retail Returns – Clothing Mega Lot", theme: "Clothing", unitCount: 200, totalRetail: 3800, a1Price: 1140, notes: "200+ clothing items from multiple retailers. All sizes." },
-  { palletId: "PTMX60003", title: "Mixed Retail Returns – Home Goods", theme: "Home", unitCount: 90, totalRetail: 3200, a1Price: 960, notes: "Kitchenware, bedding, decor from Amazon, Target, Walmart." },
+  { palletId: "PTMX60003", title: "Mixed Retail Returns – Home Goods", theme: "Home", unitCount: 90, totalRetail: 3200, a1Price: 960, notes: "Kitchenware, bedding, decor from major retailers." },
   { palletId: "PTMX60004", title: "Mixed Retail Returns – Toys Mega Lot", theme: "Toys", unitCount: 150, totalRetail: 3600, a1Price: 1080, notes: "150+ toys from multiple retailers. Great for resellers." },
   { palletId: "PTMX60005", title: "Mixed Retail Returns – Beauty & Health", theme: "Beauty", unitCount: 180, totalRetail: 2700, a1Price: 810, notes: "Skincare, supplements, haircare from top brands." },
   { palletId: "PTMX60006", title: "Mixed Retail Returns – Sports & Fitness", theme: "Sports", unitCount: 60, totalRetail: 4100, a1Price: 1230, notes: "Treadmills, weights, bikes, yoga accessories." },
-  { palletId: "PTMX60007", title: "Mixed Retail Returns – Tools & Hardware", theme: "Tools", unitCount: 70, totalRetail: 4800, a1Price: 1440, notes: "Power and hand tools from HD, Walmart, Amazon returns." },
+  { palletId: "PTMX60007", title: "Mixed Retail Returns – Tools & Hardware", theme: "Tools", unitCount: 70, totalRetail: 4800, a1Price: 1440, notes: "Power and hand tools from major retailer returns." },
   { palletId: "PTMX60008", title: "Mixed Retail Returns – Furniture Lot", theme: "Furniture", unitCount: 20, totalRetail: 7500, a1Price: 2250, notes: "Sofas, tables, chairs — great condition, light use." },
 ];
 
