@@ -72,7 +72,6 @@ export default async function HomePage() {
         {/* Bottom fade into page */}
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[var(--navy-950)] to-transparent z-10" aria-hidden />
 
-        <HeroParallax>
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-16 sm:pt-10 sm:pb-24 md:pt-14 md:pb-32">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-8 items-center">
 
@@ -104,24 +103,26 @@ export default async function HomePage() {
               </div>
 
               {/* Headline */}
-              <h1
-                className="mt-6 font-display font-black leading-[1.05] text-white hero-slide-left"
-                style={{ fontSize: "clamp(2.75rem, 6vw, 5rem)", animationDelay: "80ms" }}
-              >
-                Say{" "}
-                <span
-                  className="relative inline-block"
-                  style={{
-                    WebkitTextStroke: "2px var(--red-600)",
-                    color: "transparent",
-                  }}
+              <HeroParallax>
+                <h1
+                  className="mt-6 font-display font-black leading-[1.05] text-white hero-slide-left"
+                  style={{ fontSize: "clamp(2.75rem, 6vw, 5rem)", animationDelay: "80ms" }}
                 >
-                  NO
-                </span>
-                {" "}to
-                <br />
-                Retail Prices.
-              </h1>
+                  Say{" "}
+                  <span
+                    className="relative inline-block"
+                    style={{
+                      WebkitTextStroke: "2px var(--red-600)",
+                      color: "transparent",
+                    }}
+                  >
+                    NO
+                  </span>
+                  {" "}to
+                  <br />
+                  Retail Prices.
+                </h1>
+              </HeroParallax>
 
               <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg hero-fade-up" style={{ animationDelay: "200ms" }}>
                 Shop liquidation deals from Home Depot, Costco, Target & Amazon and many more.{" "}
@@ -204,7 +205,6 @@ export default async function HomePage() {
 
           </div>
         </div>
-        </HeroParallax>
       </section>
 
       {/* ── Info strip ───────────────────────────────────────────────────── */}
