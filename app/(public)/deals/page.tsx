@@ -26,29 +26,33 @@ const BIN_TIERS = [
 const DEAL_TYPES = [
   {
     icon: Flame,
-    label: "Deal of the Day",
-    description: "One incredible item, one day only. First come, first served — quantities extremely limited.",
+    label: "Deal of the Tuesday",
+    day: "Every Tuesday",
+    description: "One special item, one day only — every Tuesday. Come in on a Tuesday and grab it before it's gone. First come, first served.",
     color: "text-orange-500",
     bg: "bg-orange-50 border-orange-200",
   },
   {
     icon: CalendarDays,
-    label: "Weekly Specials",
-    description: "Fresh deals every Monday. New pallets hit the floor and prices are at their lowest.",
+    label: "Friday Pallet Specials",
+    day: "Every Friday",
+    description: "Fresh pallet deals drop every Friday. Handpicked items straight off the pallet at seriously low prices.",
     color: "text-blue-600",
     bg: "bg-blue-50 border-blue-200",
   },
   {
     icon: Package,
     label: "Bundle Deals",
+    day: "Ongoing",
     description: "Buy more, save more. Grab matching sets or curated bundles at a steep discount.",
     color: "text-purple-600",
     bg: "bg-purple-50 border-purple-200",
   },
   {
     icon: Tag,
-    label: "Clearance",
-    description: "Final markdowns on overstocked and end-of-line items. Prices won't go lower than this.",
+    label: "Friday Clearance",
+    day: "Every Friday",
+    description: "Whatever didn't sell from this week's pallet goes clearance next Friday. Last chance prices — once it's gone, it's gone.",
     color: "text-[var(--accent)]",
     bg: "bg-red-50 border-red-200",
   },
@@ -168,9 +172,14 @@ export default async function DealsPage() {
             className="mb-8"
           />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {DEAL_TYPES.map(({ icon: Icon, label, description, color, bg }) => (
+            {DEAL_TYPES.map(({ icon: Icon, label, day, description, color, bg }) => (
               <div key={label} className={`rounded-[var(--radius-lg)] border p-5 flex flex-col gap-3 ${bg}`}>
-                <Icon size={24} className={color} aria-hidden />
+                <div className="flex items-start justify-between gap-2">
+                  <Icon size={24} className={color} aria-hidden />
+                  <span className={`text-[10px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 ${color} bg-white/60 border border-current/20 whitespace-nowrap`}>
+                    {day}
+                  </span>
+                </div>
                 <h3 className="font-bold text-base">{label}</h3>
                 <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{description}</p>
               </div>
