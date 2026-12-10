@@ -55,7 +55,7 @@ export default function AboutPage() {
           <h2 className="font-display text-3xl font-black mb-6">What We Sell</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[
-              { icon: Package,  title: "Individual Products",  text: "Browse our floor for individual items priced to sell." },
+              { icon: Package,  title: "Individual Products",  text: "Browse our floor for individual items to buy." },
               { icon: Star,     title: "New Arrivals Every Tuesday",   text: "Fresh inventory arrives every Tuesday — there's always something new to discover." },
               { icon: MapPin,   title: "Pallet Sales",         text: "Buy full pallets for resale or personal use at wholesale prices." },
               { icon: Clock,    title: "Bin Sales",            text: "Three price-range bins — $0–$5, $5–$10, and $10–$15. Dig in and find great deals, every item clearly marked." },
