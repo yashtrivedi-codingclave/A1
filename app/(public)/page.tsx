@@ -179,7 +179,7 @@ export default async function HomePage() {
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { value: "137+", label: "Products in\nstock now" },
-                  { value: "From $1", label: "Bin\nsales" },
+                  { value: "$1", label: "Bin\nsales" },
                   { value: "6",    label: "Pallets\navailable" },
                 ].map(({ value, label }) => (
                   <div
