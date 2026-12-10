@@ -3,7 +3,11 @@ import { Playfair_Display, Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { ThemeInjector } from "@/components/theme-injector";
+import { GoogleAnalytics, GoogleTagManager } from "@/components/analytics";
 import { prisma } from "@/lib/prisma";
+
+const GA_ID  = process.env.NEXT_PUBLIC_GA_ID;
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -76,6 +80,8 @@ export default function RootLayout({
     <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
       <body className="flex min-h-svh flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">
         <Suspense fallback={null}><ThemeInjector /></Suspense>
+        {GA_ID  && <Suspense fallback={null}><GoogleAnalytics gaId={GA_ID} /></Suspense>}
+        {GTM_ID && <Suspense fallback={null}><GoogleTagManager gtmId={GTM_ID} /></Suspense>}
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

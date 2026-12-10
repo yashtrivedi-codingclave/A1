@@ -15,6 +15,62 @@ export const FROM_EMAIL =
 
 export const NOTIFY_EMAIL = process.env.NOTIFICATION_EMAIL;
 
+export function reservationConfirmHtml(data: {
+  name: string;
+  productTitle: string;
+  expiresAt: Date;
+  phone: string;
+  storeAddress: string;
+  storePhone: string;
+}): string {
+  const dateStr = data.expiresAt.toLocaleDateString("en-US", {
+    weekday: "long", month: "long", day: "numeric", year: "numeric",
+  });
+  const timeStr = data.expiresAt.toLocaleTimeString("en-US", {
+    hour: "numeric", minute: "2-digit", hour12: true,
+  });
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Reservation Confirmed</title></head>
+<body style="margin:0;padding:24px;background:#f3f4f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="max-width:600px;margin:0 auto;background:white;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.1);">
+    <div style="background:#0B1B3F;padding:28px;">
+      <h1 style="margin:0;color:white;font-size:22px;font-weight:800;">Your Item is Held!</h1>
+      <p style="margin:6px 0 0;color:rgba(255,255,255,.65);font-size:14px;">A1 Liquidation &amp; Bargain Outlet</p>
+    </div>
+    <div style="padding:28px;">
+      <p style="margin:0 0 16px;font-size:15px;">Hi <strong>${escHtml(data.name)}</strong>,</p>
+      <p style="margin:0 0 20px;font-size:15px;line-height:1.6;">
+        Great news! We&apos;ve reserved <strong style="color:#0B1B3F;">${escHtml(data.productTitle)}</strong> for you.
+        Your hold expires on:
+      </p>
+      <div style="background:#f0f4ff;border-left:4px solid #0B1B3F;border-radius:6px;padding:16px 20px;margin-bottom:20px;">
+        <p style="margin:0;font-size:18px;font-weight:700;color:#0B1B3F;">${escHtml(dateStr)}</p>
+        <p style="margin:4px 0 0;font-size:16px;color:#0B1B3F;">${escHtml(timeStr)}</p>
+      </div>
+      <p style="margin:0 0 8px;font-size:14px;font-weight:600;color:#374151;">What to do next:</p>
+      <ol style="margin:0 0 20px;padding-left:20px;font-size:14px;line-height:1.8;color:#374151;">
+        <li>Come to our store before the hold expires</li>
+        <li>Tell us your name or phone number at the counter</li>
+        <li>Pay in-store — we accept cash &amp; cards</li>
+      </ol>
+      <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:16px 20px;margin-bottom:20px;">
+        <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:#374151;">Store Location</p>
+        <p style="margin:0;font-size:14px;color:#6b7280;">2807 Lower Wetumpka Rd<br>Montgomery, AL 36110</p>
+        <p style="margin:8px 0 0;font-size:14px;"><a href="tel:${escHtml(data.storePhone)}" style="color:#0B1B3F;font-weight:600;">${escHtml(data.storePhone)}</a></p>
+      </div>
+      <p style="margin:0;font-size:12px;color:#9ca3af;">
+        No returns or exchanges. Item will be released back to inventory if not picked up by the hold expiry time.
+      </p>
+    </div>
+    <div style="background:#f9fafb;border-top:1px solid #e5e7eb;padding:14px 24px;text-align:center;">
+      <p style="margin:0;color:#9ca3af;font-size:12px;">Questions? Call us at ${escHtml(data.storePhone)}</p>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
 function escHtml(s: string) {
   return s
     .replace(/&/g, "&amp;")

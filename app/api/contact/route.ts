@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getResend, FROM_EMAIL, NOTIFY_EMAIL, contactEmailHtml } from "@/lib/email";
 import { sendPushToAll } from "@/lib/push";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 const schema = z.object({
   name:    z.string().min(2).max(100),
@@ -13,6 +14,11 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  // 3 contact messages per IP per hour
+  if (!rateLimit(`contact:${getClientIp(req)}`, 3, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+
   if (!req.headers.get("content-type")?.includes("application/json")) {
     return NextResponse.json({ error: "Invalid content type" }, { status: 400 });
   }

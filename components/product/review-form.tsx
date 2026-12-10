@@ -1,0 +1,118 @@
+"use client";
+
+import { useState } from "react";
+import { Star } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export function ReviewForm() {
+  const [rating, setRating] = useState(0);
+  const [hover, setHover] = useState(0);
+  const [author, setAuthor] = useState("");
+  const [body, setBody] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [error, setError] = useState("");
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (rating === 0) { setError("Please select a star rating."); return; }
+    setStatus("loading");
+    setError("");
+    try {
+      const res = await fetch("/api/reviews", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ author, rating, body }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Something went wrong."); setStatus("error"); return; }
+      setStatus("done");
+    } catch {
+      setError("Network error. Please try again."); setStatus("error");
+    }
+  }
+
+  if (status === "done") {
+    return (
+      <div className="rounded-[var(--radius)] border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-800">
+        <strong>Thank you for your review!</strong> It will appear after our team approves it.
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <h3 className="font-display text-lg font-bold">Leave a Review</h3>
+
+      {/* Star picker */}
+      <div>
+        <p className="mb-1 text-sm font-medium">Your Rating <span className="text-[var(--red-600)]">*</span></p>
+        <div className="flex gap-1">
+          {[1, 2, 3, 4, 5].map((star) => (
+            <button
+              key={star}
+              type="button"
+              onClick={() => setRating(star)}
+              onMouseEnter={() => setHover(star)}
+              onMouseLeave={() => setHover(0)}
+              className="p-0.5 focus:outline-none"
+              aria-label={`${star} star${star > 1 ? "s" : ""}`}
+            >
+              <Star
+                size={26}
+                className={
+                  star <= (hover || rating)
+                    ? "fill-amber-400 text-amber-400"
+                    : "text-[var(--silver-300)]"
+                }
+              />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-medium" htmlFor="review-author">
+          Your Name <span className="text-[var(--red-600)]">*</span>
+        </label>
+        <input
+          id="review-author"
+          type="text"
+          required
+          minLength={2}
+          maxLength={100}
+          value={author}
+          onChange={(e) => setAuthor(e.target.value)}
+          placeholder="John D."
+          className="w-full rounded-[var(--radius)] border border-[var(--border)] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-600)]"
+        />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-medium" htmlFor="review-body">
+          Review <span className="text-[var(--red-600)]">*</span>
+        </label>
+        <textarea
+          id="review-body"
+          required
+          minLength={10}
+          maxLength={2000}
+          rows={4}
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Tell others about your experience…"
+          className="w-full rounded-[var(--radius)] border border-[var(--border)] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-600)] resize-none"
+        />
+        <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">{body.length}/2000</p>
+      </div>
+
+      {error && (
+        <p className="text-sm font-medium text-[var(--red-600)]">{error}</p>
+      )}
+
+      <Button type="submit" variant="primary" size="md" disabled={status === "loading"}>
+        {status === "loading" ? "Submitting…" : "Submit Review"}
+      </Button>
+      <p className="text-xs text-[var(--muted-foreground)]">Reviews are moderated and appear after approval.</p>
+    </form>
+  );
+}

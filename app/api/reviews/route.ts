@@ -1,0 +1,32 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { z } from "zod";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
+
+const schema = z.object({
+  author: z.string().min(2).max(100),
+  rating: z.number().int().min(1).max(5),
+  body:   z.string().min(10).max(2000),
+});
+
+export async function POST(req: Request) {
+  if (!rateLimit(`review:${getClientIp(req)}`, 5, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+
+  if (!req.headers.get("content-type")?.includes("application/json")) {
+    return NextResponse.json({ error: "Invalid content type" }, { status: 400 });
+  }
+
+  const body = await req.json().catch(() => null);
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Validation failed", issues: parsed.error.issues }, { status: 422 });
+  }
+
+  await prisma.review.create({
+    data: { author: parsed.data.author, rating: parsed.data.rating, body: parsed.data.body, isApproved: false },
+  });
+
+  return NextResponse.json({ ok: true });
+}

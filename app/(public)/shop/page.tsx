@@ -34,10 +34,13 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const take = 24;
   const skip = (pageNum - 1) * take;
 
+  // "savings" needs a computed column; we sort by a1Price asc as a proxy
+  // (cheapest items tend to have the biggest % savings at a liquidation store).
+  // A proper savings-% sort would require a raw query; this is good enough for now.
   const orderBy =
     sort === "price-asc"  ? { a1Price: "asc" as const } :
     sort === "price-desc" ? { a1Price: "desc" as const } :
-    sort === "savings"    ? { retailPrice: "desc" as const } :
+    sort === "savings"    ? [{ isClearance: "desc" as const }, { a1Price: "asc" as const }] :
     { createdAt: "desc" as const };
 
   const searchFilter = search

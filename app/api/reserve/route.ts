@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { sendPushToAll } from "@/lib/push";
+import { getResend, FROM_EMAIL, reservationConfirmHtml } from "@/lib/email";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 const schema = z.object({
   productId: z.string().min(1),
@@ -12,6 +14,11 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
+  // 5 reservations per IP per hour
+  if (!rateLimit(`reserve:${getClientIp(req)}`, 5, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
+  }
+
   if (!req.headers.get("content-type")?.includes("application/json")) {
     return NextResponse.json({ error: "Invalid content type" }, { status: 400 });
   }
@@ -53,6 +60,23 @@ export async function POST(req: Request) {
     `${name} reserved "${product.title}" — expires in 24hr`,
     "/admin/reservations"
   ).catch(() => {});
+
+  // Confirmation email to customer (fire-and-forget)
+  if (process.env.RESEND_API_KEY) {
+    getResend().emails.send({
+      from: FROM_EMAIL,
+      to: email,
+      subject: `Your hold is confirmed: ${product.title}`,
+      html: reservationConfirmHtml({
+        name,
+        productTitle: product.title,
+        expiresAt,
+        phone,
+        storeAddress: "2807 Lower Wetumpka Rd, Montgomery, AL 36110",
+        storePhone: "(334) 239-7069",
+      }),
+    }).catch((err) => console.error("[Resend] Reservation confirm failed:", err));
+  }
 
   return NextResponse.json({ reservation }, { status: 201 });
 }

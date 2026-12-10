@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Phone, Package, AlertTriangle } from "lucide-react";
 import { ReserveButton } from "@/components/product/reserve-button";
+import { ReviewForm } from "@/components/product/review-form";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -19,32 +20,97 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({ where: { slug } }).catch(() => null);
+  const product = await prisma.product
+    .findUnique({ where: { slug }, include: { images: { take: 1 } } })
+    .catch(() => null);
   if (!product) return { title: "Product Not Found" };
+  const desc = product.description ?? `${product.title} available at A1 Liquidation & Bargain Outlet, Montgomery AL.`;
+  const imgUrl = product.images[0]?.url;
   return {
     title: product.title,
-    description: product.description ?? `${product.title} available at A1 Liquidation & Bargain Outlet, Montgomery AL.`,
+    description: desc,
+    openGraph: {
+      title: product.title,
+      description: desc,
+      ...(imgUrl && { images: [{ url: imgUrl, width: 800, height: 800, alt: product.title }] }),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.title,
+      description: desc,
+      ...(imgUrl && { images: [imgUrl] }),
+    },
   };
 }
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
 
-  const product = await prisma.product
-    .findUnique({
-      where: { slug, deletedAt: null },
-      include: {
-        images: true,
-        category: true,
-      },
-    })
-    .catch(() => null);
+  const [product, reviews] = await Promise.all([
+    prisma.product
+      .findUnique({
+        where: { slug, deletedAt: null },
+        include: { images: true, category: true },
+      })
+      .catch(() => null),
+    prisma.review
+      .findMany({
+        where: { isApproved: true },
+        orderBy: { createdAt: "desc" },
+        take: 6,
+      })
+      .catch(() => []),
+  ]);
 
   if (!product || product.status !== "ACTIVE") notFound();
 
+  // Related products: same category, exclude self, max 4
+  const related = await prisma.product.findMany({
+    where: {
+      status: "ACTIVE",
+      deletedAt: null,
+      categoryId: product.categoryId ?? undefined,
+      NOT: { id: product.id },
+    },
+    include: { images: { take: 1 } },
+    orderBy: { createdAt: "desc" },
+    take: 4,
+  }).catch(() => []);
+
   const images = product.images.length > 0 ? product.images : [];
+  const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://a1liquidation.com";
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    description: product.description ?? undefined,
+    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+    ...(product.model ? { model: product.model } : {}),
+    ...(product.upc ? { gtin13: product.upc } : {}),
+    image: images.map((img) => img.url),
+    url: `${BASE}/shop/${product.slug}`,
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "USD",
+      price: Number(product.a1Price).toFixed(2),
+      availability:
+        product.qty === 0
+          ? "https://schema.org/OutOfStock"
+          : "https://schema.org/InStock",
+      seller: { "@type": "LocalBusiness", name: "A1 Liquidation & Bargain Outlet" },
+      ...(product.retailPrice
+        ? { priceValidUntil: new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0] }
+        : {}),
+    },
+  };
 
   return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
@@ -193,6 +259,85 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </div>
       </div>
+
+      {/* Related products */}
+      {related.length > 0 && (
+        <div className="mt-14 border-t border-[var(--border)] pt-10">
+          <h2 className="font-display text-xl font-black mb-6">You May Also Like</h2>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+            {related.map((r) => {
+              const img = r.images[0]?.url ?? null;
+              return (
+                <Link
+                  key={r.id}
+                  href={`/shop/${r.slug}`}
+                  className="group flex flex-col rounded-[var(--radius-lg)] border border-[var(--silver-200)] bg-white overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  <div className="relative aspect-[4/3] bg-[var(--silver-100)] overflow-hidden">
+                    {img ? (
+                      <Image
+                        src={img}
+                        alt={r.title}
+                        fill
+                        sizes="(max-width:640px) 50vw, 25vw"
+                        className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Package size={28} className="text-[var(--silver-400)]" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-3">
+                    <p className="text-sm font-semibold line-clamp-2 leading-tight">{r.title}</p>
+                    <p className="mt-1 text-sm font-bold text-[var(--navy-700)]">
+                      ${Number(r.a1Price).toFixed(2)}
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Store reviews */}
+      <div className="mt-14 border-t border-[var(--border)] pt-10 grid grid-cols-1 gap-10 md:grid-cols-2">
+        {/* Approved reviews list */}
+        <div>
+          <h2 className="font-display text-xl font-black mb-6">
+            What Our Customers Say {reviews.length > 0 && <span className="text-[var(--muted-foreground)] font-normal text-base">({reviews.length})</span>}
+          </h2>
+          {reviews.length === 0 ? (
+            <p className="text-sm text-[var(--muted-foreground)]">No reviews yet — be the first!</p>
+          ) : (
+            <div className="flex flex-col gap-5">
+              {reviews.map((r) => (
+                <div key={r.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-white p-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <div className="flex">
+                      {[1,2,3,4,5].map((s) => (
+                        <span key={s} className={s <= r.rating ? "text-amber-400" : "text-[var(--silver-300)]"}>★</span>
+                      ))}
+                    </div>
+                    <span className="text-sm font-semibold">{r.author}</span>
+                    <span className="text-xs text-[var(--muted-foreground)] ml-auto">
+                      {r.createdAt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    </span>
+                  </div>
+                  <p className="text-sm text-[var(--foreground)] leading-relaxed">{r.body}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Submit review form */}
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--muted)] p-6">
+          <ReviewForm />
+        </div>
+      </div>
     </div>
+    </>
   );
 }
