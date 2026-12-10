@@ -5,7 +5,7 @@ import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import {
-  Tag, Flame, CalendarDays, Package, Clock, Star,
+  Tag, Flame, CalendarDays, Package, Star,
   ArrowRight, Bell, ShoppingBag,
 } from "lucide-react";
 import type { ProductCardData } from "@/components/product/product-card";
@@ -17,14 +17,14 @@ export const metadata: Metadata = {
   description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. Prices drop daily — come early for the best selection.",
 };
 
-const BIN_SCHEDULE = [
-  { day: "Monday",    price: "$7",  label: "New Pallet Day",   highlight: false },
-  { day: "Tuesday",   price: "$7",  label: "Full Price",        highlight: false },
-  { day: "Wednesday", price: "$5",  label: "Mid-Week Drop",     highlight: true  },
-  { day: "Thursday",  price: "$5",  label: "Mid-Week Drop",     highlight: true  },
-  { day: "Friday",    price: "$3",  label: "Weekend Special",   highlight: true  },
-  { day: "Saturday",  price: "$3",  label: "Weekend Special",   highlight: true  },
-  { day: "Sunday",    price: "$1",  label: "Dollar Day",        highlight: true  },
+const BIN_TIERS = [
+  { price: "$1",  label: "Dollar Bin",    highlight: true  },
+  { price: "$2",  label: "Value Bin",     highlight: false },
+  { price: "$3",  label: "Deal Bin",      highlight: false },
+  { price: "$5",  label: "Bargain Bin",   highlight: true  },
+  { price: "$7",  label: "Savings Bin",   highlight: false },
+  { price: "$10", label: "Premium Bin",   highlight: false },
+  { price: "$15", label: "Max Bin",       highlight: false },
 ];
 
 const DEAL_TYPES = [
@@ -73,7 +73,6 @@ export default async function DealsPage() {
       .catch(() => []),
   ]);
 
-  const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
 
   return (
     <div className="min-h-screen">
@@ -102,42 +101,30 @@ export default async function DealsPage() {
 
       {/* Bin Sale Pricing Strip */}
       <div className="bg-[var(--navy-900)] text-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
-          <div className="flex items-center gap-3 mb-5">
-            <Clock size={18} className="text-[var(--yellow-400)]" aria-hidden />
-            <h2 className="font-bold text-lg">Bin Sale Pricing Schedule</h2>
-            <span className="ml-auto text-xs text-white/50 hidden sm:block">Prices reset every Monday with new inventory</span>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
+          <div className="mb-6">
+            <h2 className="font-display text-2xl font-black text-white">Bin Sale Pricing</h2>
+            <p className="mt-1 text-sm text-white/50">Dig through our bins — every bin is priced flat. Pick your price, pick your finds.</p>
           </div>
-          <div className="grid grid-cols-7 gap-2">
-            {BIN_SCHEDULE.map(({ day, price, label, highlight }) => {
-              const isToday = day === today;
-              return (
-                <div
-                  key={day}
-                  className={`relative flex flex-col items-center rounded-lg py-3 px-1 text-center border transition-all ${
-                    isToday
-                      ? "border-[var(--yellow-400)] bg-[var(--yellow-400)]/10 ring-1 ring-[var(--yellow-400)]"
-                      : highlight
-                      ? "border-white/10 bg-white/5"
-                      : "border-white/5 bg-white/[0.03]"
-                  }`}
-                >
-                  {isToday && (
-                    <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded-full bg-[var(--yellow-400)] px-2 py-0.5 text-[9px] font-black uppercase tracking-wide text-[var(--navy-900)]">
-                      Today
-                    </span>
-                  )}
-                  <span className="text-[10px] font-medium text-white/60 mt-1">{day.slice(0, 3)}</span>
-                  <span className={`text-2xl font-black mt-1 ${isToday ? "text-[var(--yellow-400)]" : highlight ? "text-white" : "text-white/50"}`}>
-                    {price}
-                  </span>
-                  <span className="text-[9px] text-white/40 mt-0.5 leading-tight hidden sm:block">{label}</span>
-                </div>
-              );
-            })}
+          <div className="grid grid-cols-4 gap-3 sm:grid-cols-7">
+            {BIN_TIERS.map(({ price, label, highlight }) => (
+              <div
+                key={price}
+                className={`flex flex-col items-center rounded-xl py-5 px-2 text-center border ${
+                  highlight
+                    ? "border-[var(--yellow-400)]/60 bg-[var(--yellow-400)]/10"
+                    : "border-white/10 bg-white/5"
+                }`}
+              >
+                <span className={`text-3xl font-black ${highlight ? "text-[var(--yellow-400)]" : "text-white"}`}>
+                  {price}
+                </span>
+                <span className="text-[10px] text-white/40 mt-1.5 leading-tight">{label}</span>
+              </div>
+            ))}
           </div>
-          <p className="mt-4 text-xs text-white/40 text-center">
-            * Bin sale prices apply to select items. Prices and schedule subject to change. Visit the store for details.
+          <p className="mt-4 text-xs text-white/40">
+            * Bin prices apply to select items only. Availability varies. Visit the store for current bin selection.
           </p>
         </div>
       </div>
