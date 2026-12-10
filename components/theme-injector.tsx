@@ -1,10 +1,15 @@
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { generateThemeCSS, type ThemeConfig } from "@/lib/theme";
 
+const getThemeSetting = unstable_cache(
+  () => prisma.setting.findUnique({ where: { key: "theme.config" } }).catch(() => null),
+  ["theme-config"],
+  { revalidate: 3600 }
+);
+
 export async function ThemeInjector() {
-  const setting = await prisma.setting
-    .findUnique({ where: { key: "theme.config" } })
-    .catch(() => null);
+  const setting = await getThemeSetting();
 
   if (!setting) return null;
 

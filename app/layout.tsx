@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import { Suspense } from "react";
+import { unstable_cache } from "next/cache";
 import "./globals.css";
 import { ThemeInjector } from "@/components/theme-injector";
 import { GoogleAnalytics, GoogleTagManager, MetaPixel } from "@/components/analytics";
@@ -20,21 +21,26 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
   display: "swap",
-  weight: ["700", "800", "900"],
-  style: ["normal", "italic"],
+  weight: ["700", "900"],
+  preload: true,
 });
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "600", "700"],
+  preload: true,
 });
 
+const getFavicon = unstable_cache(
+  () => prisma.setting.findUnique({ where: { key: "faviconUrl" } }).catch(() => null),
+  ["favicon"],
+  { revalidate: 3600 }
+);
+
 export async function generateMetadata(): Promise<Metadata> {
-  const favicon = await prisma.setting
-    .findUnique({ where: { key: "faviconUrl" } })
-    .catch(() => null);
+  const favicon = await getFavicon();
 
   return {
     metadataBase: new URL(
@@ -85,6 +91,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
+      <head>
+        {/* Warm up Cloudinary CDN connection before images load */}
+        <link rel="preconnect" href="https://res.cloudinary.com" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
+      </head>
       <body className="flex min-h-svh flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">
         <Suspense fallback={null}><ThemeInjector /></Suspense>
         {GA_ID  && <Suspense fallback={null}><GoogleAnalytics gaId={GA_ID} /></Suspense>}

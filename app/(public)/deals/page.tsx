@@ -73,9 +73,21 @@ export default async function DealsPage() {
     prisma.deal
       .findMany({
         where: { isActive: true, startsAt: { lte: now }, endsAt: { gte: now } },
-        include: {
+        select: {
+          id: true, type: true, title: true, description: true,
+          bannerText: true, endsAt: true,
           products: {
-            include: { product: { include: { images: { take: 1 } } } },
+            select: {
+              dealPrice: true,
+              product: {
+                select: {
+                  id: true, slug: true, title: true, brand: true,
+                  condition: true, qty: true, a1Price: true, retailPrice: true,
+                  isNewArrival: true, isClearance: true,
+                  images: { select: { url: true, alt: true }, take: 1 },
+                },
+              },
+            },
           },
         },
         orderBy: { createdAt: "desc" },
@@ -84,7 +96,7 @@ export default async function DealsPage() {
     prisma.product
       .findMany({
         where: { status: "ACTIVE", isClearance: true, deletedAt: null },
-        include: { images: { take: 1 } },
+        select: { id: true, slug: true, title: true, brand: true, condition: true, qty: true, a1Price: true, retailPrice: true, isNewArrival: true, isClearance: true, images: { select: { url: true, alt: true }, take: 1 } },
         orderBy: { a1Price: "asc" },
         take: 12,
       })

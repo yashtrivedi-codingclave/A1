@@ -31,7 +31,12 @@ export default async function HomePage() {
       prisma.product
         .findMany({
           where: { status: "ACTIVE", isNewArrival: true, deletedAt: null },
-          include: { images: { take: 1 } },
+          select: {
+            id: true, slug: true, title: true, brand: true,
+            condition: true, qty: true, a1Price: true, retailPrice: true,
+            isNewArrival: true, isClearance: true,
+            images: { select: { url: true, alt: true }, take: 1 },
+          },
           orderBy: { createdAt: "desc" },
           take: 8,
         })
