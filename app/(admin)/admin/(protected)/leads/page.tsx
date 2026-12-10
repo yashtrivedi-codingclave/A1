@@ -1,5 +1,7 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
 import { LeadStatusSelect } from "./lead-actions";
 
 export const instant = false;
@@ -36,9 +38,16 @@ export default async function AdminLeadsPage({ searchParams }: Props) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display font-black text-2xl">Leads / Messages</h1>
-        <p className="text-sm text-[var(--muted-foreground)]">{total} total</p>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display font-black text-2xl">Leads / Messages</h1>
+          <p className="text-sm text-[var(--muted-foreground)]">{total} total</p>
+        </div>
+        <Button variant="outline" size="sm" asChild>
+          <a href={`/api/admin/export?type=leads${status ? `&status=${encodeURIComponent(status)}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`} download>
+            <Download size={14} aria-hidden /> Export CSV
+          </a>
+        </Button>
       </div>
 
       {/* Search */}

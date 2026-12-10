@@ -8,10 +8,15 @@ interface ReserveButtonProps {
   productId: string;
   productTitle: string;
   isFeatured: boolean;
+  availableQty: number;
 }
 
-export function ReserveButton({ productId, productTitle, isFeatured }: ReserveButtonProps) {
+export function ReserveButton({ productId, productTitle, isFeatured, availableQty }: ReserveButtonProps) {
   const [open, setOpen] = useState(false);
+
+  if (availableQty <= 0) {
+    return <Button variant="primary" size="lg" className="w-full" disabled>Out of Stock</Button>;
+  }
 
   return (
     <>

@@ -34,13 +34,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const take = 24;
   const skip = (pageNum - 1) * take;
 
-  // "savings" needs a computed column; we sort by a1Price asc as a proxy
-  // (cheapest items tend to have the biggest % savings at a liquidation store).
-  // A proper savings-% sort would require a raw query; this is good enough for now.
   const orderBy =
     sort === "price-asc"  ? { a1Price: "asc" as const } :
     sort === "price-desc" ? { a1Price: "desc" as const } :
-    sort === "savings"    ? [{ isClearance: "desc" as const }, { a1Price: "asc" as const }] :
     { createdAt: "desc" as const };
 
   const searchFilter = search
@@ -61,17 +57,37 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     ...searchFilter,
   };
 
-  const [categories, products, total] = await Promise.all([
+  const [categories, savingsProducts, pagedProducts, total] = await Promise.all([
     prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }).catch(() => []),
-    prisma.product.findMany({
-      where: baseWhere,
-      include: { images: { take: 1 } },
-      orderBy,
-      take,
-      skip,
-    }).catch(() => []),
+    sort === "savings"
+      ? prisma.product.findMany({ where: baseWhere, include: { images: { take: 1 } } }).catch(() => [])
+      : Promise.resolve(null),
+    sort === "savings"
+      ? Promise.resolve(null)
+      : prisma.product.findMany({
+          where: baseWhere,
+          include: { images: { take: 1 } },
+          orderBy,
+          take,
+          skip,
+        }).catch(() => []),
     prisma.product.count({ where: baseWhere }).catch(() => 0),
   ]);
+
+  const products = savingsProducts
+    ? savingsProducts
+        .slice()
+        .sort((a, b) => {
+          const savings = (product: (typeof savingsProducts)[number]) => {
+            const retail = Number(product.retailPrice);
+            return retail > 0 ? (retail - Number(product.a1Price)) / retail : -1;
+          };
+          return savings(b) - savings(a)
+            || Number(b.isClearance) - Number(a.isClearance)
+            || b.createdAt.getTime() - a.createdAt.getTime();
+        })
+        .slice(skip, skip + take)
+    : pagedProducts ?? [];
 
   const totalPages = Math.ceil(total / take);
   const activeCategory = categories.find((c) => c.slug === category);
@@ -169,8 +185,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p as unknown as ProductCardData} />
+            {products.map((p, index) => (
+              <ProductCard key={p.id} product={p as unknown as ProductCardData} imagePriority={index < 4} />
             ))}
           </div>
         )}

@@ -149,6 +149,18 @@ export function Footer({ phone, email, address, hours }: FooterProps) {
             <p className="text-xs text-white/30">
               No returns or exchanges · Exchanges on manager approval only · All sales final
             </p>
+            <p className="text-xs text-white/40">
+              Website by{" "}
+              <a
+                href="https://www.codivrasolutions.in/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-white/60 underline decoration-white/20 underline-offset-2 transition-colors hover:text-white hover:decoration-white/60"
+                aria-label="Codivra Solutions, website developer (opens in a new tab)"
+              >
+                Codivra Solutions
+              </a>
+            </p>
           </div>
           <nav aria-label="Legal links">
             <ul className="flex flex-wrap gap-4">

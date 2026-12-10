@@ -3,11 +3,17 @@ import { Playfair_Display, Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { ThemeInjector } from "@/components/theme-injector";
-import { GoogleAnalytics, GoogleTagManager } from "@/components/analytics";
+import { GoogleAnalytics, GoogleTagManager, MetaPixel } from "@/components/analytics";
 import { prisma } from "@/lib/prisma";
 
-const GA_ID  = process.env.NEXT_PUBLIC_GA_ID;
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
+function validAnalyticsId(value: string | undefined, pattern: RegExp) {
+  const id = value?.trim();
+  return id && pattern.test(id) && !/x{5,}/i.test(id) ? id : undefined;
+}
+
+const GA_ID = validAnalyticsId(process.env.NEXT_PUBLIC_GA_ID, /^G-[A-Z0-9]{6,}$/i);
+const GTM_ID = validAnalyticsId(process.env.NEXT_PUBLIC_GTM_ID, /^GTM-[A-Z0-9]{6,}$/i);
+const META_PIXEL_ID = validAnalyticsId(process.env.NEXT_PUBLIC_META_PIXEL_ID, /^\d{5,20}$/);
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -82,6 +88,7 @@ export default function RootLayout({
         <Suspense fallback={null}><ThemeInjector /></Suspense>
         {GA_ID  && <Suspense fallback={null}><GoogleAnalytics gaId={GA_ID} /></Suspense>}
         {GTM_ID && <Suspense fallback={null}><GoogleTagManager gtmId={GTM_ID} /></Suspense>}
+        {META_PIXEL_ID && <Suspense fallback={null}><MetaPixel pixelId={META_PIXEL_ID} /></Suspense>}
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const NAV_LINKS = [
   { href: "/shop",    label: "Shop" },
   { href: "/deals",   label: "Deals" },
+  { href: "/wishlist", label: "Saved" },
   { href: "/pallets", label: "Pallets" },
   { href: "/about",   label: "About" },
   { href: "/visit",   label: "Visit Us" },

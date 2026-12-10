@@ -2,7 +2,10 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Download } from "lucide-react";
 import { ReservationActions } from "./reservation-actions";
+import { expirePendingReservations } from "@/lib/reservations";
 
 export const instant = false;
 
@@ -40,11 +43,8 @@ export default async function AdminReservationsPage({
 
   const { status: filterStatus } = await searchParams;
 
-  // Auto-expire pending reservations that are past deadline
-  await prisma.reservation.updateMany({
-    where: { status: "PENDING", expiresAt: { lt: new Date() } },
-    data:  { status: "EXPIRED" },
-  }).catch(() => null);
+  // Auto-expire pending reservations and release tracked stock.
+  await expirePendingReservations().catch(() => null);
 
   const where = filterStatus && filterStatus !== "ALL"
     ? { status: filterStatus as "PENDING" | "FULFILLED" | "CANCELLED" | "EXPIRED" }
@@ -75,18 +75,25 @@ export default async function AdminReservationsPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="font-display font-black text-2xl flex items-center gap-3">
-          Reservations
-          {totalPending > 0 && (
-            <span className="rounded-full bg-[var(--accent)] text-white text-xs font-bold px-2 py-0.5">
-              {totalPending} active
-            </span>
-          )}
-        </h1>
-        <p className="text-sm text-[var(--muted-foreground)] mt-1">
-          Items customers have reserved — 24-hour hold policy
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display font-black text-2xl flex items-center gap-3">
+            Reservations
+            {totalPending > 0 && (
+              <span className="rounded-full bg-[var(--accent)] text-white text-xs font-bold px-2 py-0.5">
+                {totalPending} active
+              </span>
+            )}
+          </h1>
+          <p className="text-sm text-[var(--muted-foreground)] mt-1">
+            Items customers have reserved — 24-hour hold policy
+          </p>
+        </div>
+        <Button variant="outline" size="sm" asChild>
+          <a href={`/api/admin/export?type=reservations${filterStatus ? `&status=${encodeURIComponent(filterStatus)}` : ""}`} download>
+            <Download size={14} aria-hidden /> Export CSV
+          </a>
+        </Button>
       </div>
 
       {/* Filter tabs */}

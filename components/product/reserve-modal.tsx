@@ -23,6 +23,7 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string>("");
+  const [emailSent, setEmailSent] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,6 +39,7 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
     const json = await res?.json().catch(() => ({})) as {
       reservation?: { expiresAt: string };
       error?: string;
+      emailSent?: boolean;
     };
 
     setLoading(false);
@@ -54,6 +56,7 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
         hour: "numeric", minute: "2-digit", hour12: true,
       }));
     }
+    setEmailSent(json.emailSent === true);
     setStep("success");
   }
 
@@ -98,6 +101,11 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
               <p className="text-[var(--muted-foreground)]">2807 Lower Wetumpka Rd, Montgomery, AL 36110</p>
               <p className="text-[var(--muted-foreground)]">📞 (334) 239-7069</p>
             </div>
+            {emailSent ? (
+              <p className="text-sm text-green-700">A confirmation was sent to {email}.</p>
+            ) : (
+              <p role="status" className="text-sm text-[var(--muted-foreground)]">Email confirmation is unavailable right now. Please save the pickup deadline shown above.</p>
+            )}
             <Button variant="primary" size="md" className="w-full" onClick={onClose}>Done</Button>
           </div>
         ) : (

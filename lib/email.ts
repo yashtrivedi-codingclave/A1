@@ -2,9 +2,14 @@ import { Resend } from "resend";
 
 // Lazy — avoids throwing at module-eval time when env var is absent (e.g. during build)
 let _resend: Resend | null = null;
+export function hasResendConfig(): boolean {
+  const key = process.env.RESEND_API_KEY?.trim();
+  return Boolean(key && /^re_[A-Za-z0-9_]+$/.test(key) && !/^re_x{8,}$/i.test(key));
+}
+
 export function getResend(): Resend {
   if (!_resend) {
-    if (!process.env.RESEND_API_KEY) throw new Error("RESEND_API_KEY is not set");
+    if (!hasResendConfig()) throw new Error("A real RESEND_API_KEY is not set");
     _resend = new Resend(process.env.RESEND_API_KEY);
   }
   return _resend;
@@ -129,4 +134,33 @@ export function contactEmailHtml(data: {
   </div>
 </body>
 </html>`;
+}
+
+export function reservationReminderHtml(data: {
+  name: string;
+  productTitle: string;
+  expiresAt: Date;
+  storeAddress: string;
+  storePhone: string;
+}): string {
+  const expiry = data.expiresAt.toLocaleString("en-US", {
+    weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit",
+  });
+  return `<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif;color:#172033;line-height:1.6">
+    <h1>Your item hold expires soon</h1>
+    <p>Hi ${escHtml(data.name)},</p>
+    <p>Your hold for <strong>${escHtml(data.productTitle)}</strong> expires at <strong>${escHtml(expiry)}</strong>.</p>
+    <p>Please visit ${escHtml(data.storeAddress)} before then and tell us your name or phone number.</p>
+    <p>Questions? Call <a href="tel:${escHtml(data.storePhone)}">${escHtml(data.storePhone)}</a>.</p>
+    <p>A1 Liquidation &amp; Bargain Outlet</p>
+  </body></html>`;
+}
+
+export function passwordResetHtml(data: { resetUrl: string; expiresInMinutes: number }): string {
+  return `<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif;color:#172033;line-height:1.6">
+    <h1>Reset your admin password</h1>
+    <p>Use this link to choose a new password. It expires in ${data.expiresInMinutes} minutes and works once.</p>
+    <p><a href="${escHtml(data.resetUrl)}">Reset password</a></p>
+    <p>If you did not request this, you can ignore this email.</p>
+  </body></html>`;
 }

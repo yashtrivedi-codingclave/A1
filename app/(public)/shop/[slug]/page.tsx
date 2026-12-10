@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, Phone, Package, AlertTriangle } from "lucide-react";
 import { ReserveButton } from "@/components/product/reserve-button";
 import { ReviewForm } from "@/components/product/review-form";
+import { WishlistToggle } from "@/components/product/wishlist-toggle";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -79,6 +81,7 @@ export default async function ProductPage({ params }: Props) {
 
   const images = product.images.length > 0 ? product.images : [];
   const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://a1liquidation.com";
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -95,7 +98,7 @@ export default async function ProductPage({ params }: Props) {
       priceCurrency: "USD",
       price: Number(product.a1Price).toFixed(2),
       availability:
-        product.qty === 0
+        product.qty <= 0
           ? "https://schema.org/OutOfStock"
           : "https://schema.org/InStock",
       seller: { "@type": "LocalBusiness", name: "A1 Liquidation & Bargain Outlet" },
@@ -109,7 +112,8 @@ export default async function ProductPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        nonce={nonce}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
       {/* Breadcrumb */}
@@ -178,6 +182,7 @@ export default async function ProductPage({ params }: Props) {
           <div className="flex flex-wrap items-center gap-3">
             <ConditionBadge condition={product.condition} />
             {product.isClearance && <Badge variant="yellow">Clearance</Badge>}
+            {product.qty <= 0 && <Badge variant="destructive">Out of stock</Badge>}
             {product.qty && product.qty <= 3 && (
               <Badge variant="destructive">Only {product.qty} left!</Badge>
             )}
@@ -239,6 +244,23 @@ export default async function ProductPage({ params }: Props) {
               productId={product.id}
               productTitle={product.title}
               isFeatured={product.isFeatured}
+              availableQty={product.qty}
+            />
+            <WishlistToggle
+              showLabel
+              item={{
+                id: product.id,
+                slug: product.slug,
+                title: product.title,
+                a1Price: Number(product.a1Price),
+                retailPrice: Number(product.retailPrice),
+                brand: product.brand,
+                condition: product.condition,
+                qty: product.qty,
+                isNewArrival: product.isNewArrival,
+                isClearance: product.isClearance,
+                images: product.images.map((img) => ({ url: img.url, alt: img.alt })),
+              }}
             />
             <Button variant="outline" size="md" asChild>
               <Link href="tel:3342397069">
@@ -306,7 +328,7 @@ export default async function ProductPage({ params }: Props) {
         {/* Approved reviews list */}
         <div>
           <h2 className="font-display text-xl font-black mb-6">
-            What Our Customers Say {reviews.length > 0 && <span className="text-[var(--muted-foreground)] font-normal text-base">({reviews.length})</span>}
+          What Our Customers Say {reviews.length > 0 && <span className="text-[var(--muted-foreground)] font-normal text-base">({reviews.length})</span>}
           </h2>
           {reviews.length === 0 ? (
             <p className="text-sm text-[var(--muted-foreground)]">No reviews yet — be the first!</p>

@@ -4,6 +4,7 @@ import { ProductCard } from "@/components/product/product-card";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Tag, Flame, CalendarDays, Package, Star,
   ArrowRight, Bell, ShoppingBag,
@@ -59,9 +60,18 @@ const DEAL_TYPES = [
 ];
 
 export default async function DealsPage() {
+  const now = new Date();
   const [deals, clearance] = await Promise.all([
     prisma.deal
-      .findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" } })
+      .findMany({
+        where: { isActive: true, startsAt: { lte: now }, endsAt: { gte: now } },
+        include: {
+          products: {
+            include: { product: { include: { images: { take: 1 } } } },
+          },
+        },
+        orderBy: { createdAt: "desc" },
+      })
       .catch(() => []),
     prisma.product
       .findMany({
@@ -151,6 +161,26 @@ export default async function DealsPage() {
                   {deal.bannerText && (
                     <p className="mt-3 font-black text-2xl text-[var(--accent)]">{deal.bannerText}</p>
                   )}
+                  {deal.products.some(({ product }) => product.status === "ACTIVE" && !product.deletedAt) && (
+                    <div className="mt-4 border-t border-[var(--border)] pt-3">
+                      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Products in this deal</p>
+                      <ul className="flex flex-col gap-2">
+                        {deal.products
+                          .filter(({ product }) => product.status === "ACTIVE" && !product.deletedAt)
+                          .map(({ id, product, dealPrice }) => (
+                            <li key={id}>
+                              <Link href={`/shop/${product.slug}`} className="flex items-center gap-2 rounded-lg p-1.5 hover:bg-[var(--muted)]">
+                                <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded bg-[var(--silver-100)]">
+                                  {product.images[0] && <Image src={product.images[0].url} alt={product.images[0].alt ?? product.title} fill sizes="40px" className="object-cover" />}
+                                </span>
+                                <span className="min-w-0 flex-1 truncate text-sm font-medium">{product.title}</span>
+                                <span className="shrink-0 text-sm font-bold">${Number(dealPrice ?? product.a1Price).toFixed(2)}</span>
+                              </Link>
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  )}
                   {deal.endsAt && (
                     <p className="mt-2 text-xs text-[var(--muted-foreground)]">
                       Valid until {new Date(deal.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
@@ -209,8 +239,8 @@ export default async function DealsPage() {
           <section aria-label="Clearance items">
             <SectionHeading eyebrow="Clearance" title="Clearance Items" align="left" className="mb-6" />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
-              {clearance.map((p) => (
-                <ProductCard key={p.id} product={p as unknown as ProductCardData} />
+              {clearance.map((p, index) => (
+                <ProductCard key={p.id} product={p as unknown as ProductCardData} imagePriority={index < 4} />
               ))}
             </div>
           </section>

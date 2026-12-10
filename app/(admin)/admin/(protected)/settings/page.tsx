@@ -9,7 +9,9 @@ export default async function AdminSettingsPage() {
   const session = await auth();
   if (!session?.user) redirect("/admin/login");
 
-  const settings = await prisma.setting.findMany().catch(() => []);
+  const settings = await prisma.setting.findMany({
+    where: { NOT: { key: { startsWith: "__" } } },
+  }).catch(() => []);
   const data = Object.fromEntries(settings.map((s) => [s.key, s.value]));
 
   return (

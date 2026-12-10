@@ -24,6 +24,7 @@ const NAV = [
   { href: "/admin/media",        label: "Media",         Icon: Image },
   { href: "/admin/users",        label: "Users",         Icon: Users },
   { href: "/admin/theme",        label: "Theme",         Icon: Palette },
+  { href: "/admin/pages",        label: "Pages",         Icon: FileText },
   { href: "/admin/settings",     label: "Settings",      Icon: Settings },
   { href: "/admin/audit",        label: "Audit Log",     Icon: FileText },
 ];

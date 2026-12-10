@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -19,6 +20,7 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") ?? "/admin";
+  const passwordReset = searchParams.get("passwordReset") === "1";
   const [error, setError] = useState<string | null>(null);
 
   const {
@@ -68,6 +70,16 @@ export function LoginForm() {
           {...register("password")}
         />
         {errors.password && <p className="text-xs text-[var(--destructive)]">{errors.password.message}</p>}
+      </div>
+
+      {passwordReset && (
+        <p role="status" className="rounded border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800">
+          Password reset. Sign in with your new password.
+        </p>
+      )}
+
+      <div className="-mt-3 text-right">
+        <Link href="/admin/forgot-password" className="text-sm text-[var(--navy-700)] hover:underline">Forgot password?</Link>
       </div>
 
       {error && (

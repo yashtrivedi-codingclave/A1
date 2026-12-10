@@ -10,7 +10,7 @@ const schema = z.object({
 });
 
 export async function POST(req: Request) {
-  if (!rateLimit(`review:${getClientIp(req)}`, 5, 60 * 60 * 1000)) {
+  if (!(await rateLimit(`review:${getClientIp(req)}`, 5, 60 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
   }
 

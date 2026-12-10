@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { getResend, FROM_EMAIL, NOTIFY_EMAIL, contactEmailHtml } from "@/lib/email";
+import { getResend, FROM_EMAIL, NOTIFY_EMAIL, contactEmailHtml, hasResendConfig } from "@/lib/email";
 import { sendPushToAll } from "@/lib/push";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -15,7 +15,7 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   // 3 contact messages per IP per hour
-  if (!rateLimit(`contact:${getClientIp(req)}`, 3, 60 * 60 * 1000)) {
+  if (!(await rateLimit(`contact:${getClientIp(req)}`, 3, 60 * 60 * 1000))) {
     return NextResponse.json({ error: "Too many requests. Please try again later." }, { status: 429 });
   }
 
@@ -48,16 +48,19 @@ export async function POST(req: Request) {
   });
 
   // Fire-and-forget email + push — never fail the request
-  if (NOTIFY_EMAIL && process.env.RESEND_API_KEY) {
-    getResend().emails
-      .send({
+  if (NOTIFY_EMAIL && hasResendConfig()) {
+    try {
+      const result = await getResend().emails.send({
         from: FROM_EMAIL,
         to: NOTIFY_EMAIL,
         replyTo: email,
         subject: `New contact from ${name}: ${subject}`,
         html: contactEmailHtml({ name, email, phone, subject, message }),
-      })
-      .catch((err) => console.error("[Resend] Failed to send contact notification:", err));
+      });
+      if (result.error) console.error("[Resend] Failed to send contact notification:", result.error);
+    } catch (err) {
+      console.error("[Resend] Failed to send contact notification:", err);
+    }
   }
 
   sendPushToAll(

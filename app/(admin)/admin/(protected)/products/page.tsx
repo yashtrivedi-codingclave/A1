@@ -1,7 +1,7 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Download, Plus } from "lucide-react";
 import { ProductsTableClient } from "./products-table-client";
 
 export const instant = false;
@@ -45,11 +45,18 @@ export default async function AdminProductsPage({ searchParams }: Props) {
           <h1 className="font-display font-black text-2xl">Products</h1>
           <p className="text-sm text-[var(--muted-foreground)]">{total} total</p>
         </div>
-        <Button variant="primary" size="sm" asChild>
-          <Link href="/admin/products/new">
-            <Plus size={15} aria-hidden /> Add Product
-          </Link>
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <a href={`/api/admin/export?type=products${q ? `&q=${encodeURIComponent(q)}` : ""}`} download>
+              <Download size={14} aria-hidden /> Export CSV
+            </a>
+          </Button>
+          <Button variant="primary" size="sm" asChild>
+            <Link href="/admin/products/new">
+              <Plus size={15} aria-hidden /> Add Product
+            </Link>
+          </Button>
+        </div>
       </div>
 
       {/* Search */}
