@@ -277,15 +277,26 @@ export default async function HomePage() {
       )}
 
       {/* ── Pallet callout ───────────────────────────────────────────────── */}
-      {openPallets.length > 0 && (
-        <section className="bg-[var(--navy-900)] py-14 md:py-20" aria-label="Pallet sales">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 text-center">
-            <SectionHeading
-              eyebrow="Wholesale"
-              title="Pallet Sales"
-              subtitle="Buy in bulk and save even more. Full manifests available on request."
-              className="text-white [--foreground:white] [--muted-foreground:rgba(255,255,255,0.6)]"
-            />
+      <section className="bg-[var(--navy-900)] py-14 md:py-20" aria-label="Pallet sales">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 text-center">
+          <div className="flex items-center justify-center gap-3 flex-wrap mb-6">
+            <span className="inline-block rounded-full border border-white/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white/60">
+              Wholesale
+            </span>
+            {openPallets.length === 0 && (
+              <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white animate-pulse">
+                Coming Soon
+              </span>
+            )}
+          </div>
+          <SectionHeading
+            eyebrow=""
+            title="Pallet Sales"
+            subtitle="Buy in bulk from Home Depot, Costco, Target, Amazon and many more — 50–80% off retail. New inventory arrives every week."
+            className="text-white [--foreground:white] [--muted-foreground:rgba(255,255,255,0.6)]"
+          />
+
+          {openPallets.length > 0 ? (
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
               {openPallets.map((p) => (
                 <div
@@ -308,12 +319,27 @@ export default async function HomePage() {
                 </div>
               ))}
             </div>
-            <Button variant="primary" size="lg" className="mt-8" asChild>
-              <Link href="/pallets">View All Pallets</Link>
-            </Button>
-          </div>
-        </section>
-      )}
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {[
+                { label: "New Inventory", value: "Every Week", sub: "Fresh pallets weekly" },
+                { label: "Wholesale Savings", value: "50–80%", sub: "Off original retail price" },
+                { label: "Sources", value: "Major Retailers", sub: "Home Depot, Costco, Target, Amazon & more" },
+              ].map(({ label, value, sub }) => (
+                <div key={label} className="rounded-[var(--radius)] border border-white/10 bg-white/5 p-5 text-left">
+                  <p className="text-xs font-bold uppercase tracking-widest text-white/40">{label}</p>
+                  <p className="mt-1 font-display text-xl font-black text-white">{value}</p>
+                  <p className="mt-1 text-sm text-white/50">{sub}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <Button variant="primary" size="lg" className="mt-8" asChild>
+            <Link href="/pallets">{openPallets.length > 0 ? "View All Pallets" : "Learn More"} <ArrowRight size={16} aria-hidden /></Link>
+          </Button>
+        </div>
+      </section>
 
       {/* ── How it works ─────────────────────────────────────────────────── */}
       <section className="bg-[var(--silver-100)] py-16 md:py-24" aria-label="How it works">

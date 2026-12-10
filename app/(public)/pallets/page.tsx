@@ -11,9 +11,9 @@ import { formatPrice } from "@/lib/utils";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Pallet Sales",
+  title: "Pallet Sales — Coming Soon",
   description:
-    "Buy pallets of merchandise from major retailers at wholesale prices. Full manifests available.",
+    "Wholesale pallet lots from Home Depot, Costco, Target, Amazon and many more — 50–80% off retail. New inventory arrives every week.",
 };
 
 export default async function PalletsPage() {
@@ -30,15 +30,20 @@ export default async function PalletsPage() {
       {/* Header */}
       <div className="bg-[var(--navy-900)] py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white/80">
-            <Package size={12} aria-hidden /> Wholesale Lots
-          </span>
+          <div className="flex items-center justify-center gap-3 flex-wrap">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white/80">
+              <Package size={12} aria-hidden /> Wholesale Lots
+            </span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white animate-pulse">
+              Coming Soon
+            </span>
+          </div>
           <h1 className="mt-4 font-display text-4xl font-black text-white sm:text-5xl">
             Pallet Sales
           </h1>
           <p className="mt-3 max-w-2xl mx-auto text-white/70 text-lg">
-            Buy in bulk from major retailers — Amazon, Target, Walmart and more.
-            Full manifests showing all items are provided.
+            Buy in bulk from Home Depot, Costco, Target, Amazon and many more —
+            50–80% off retail. New inventory arrives every week.
           </p>
         </div>
       </div>
@@ -49,7 +54,7 @@ export default async function PalletsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm">
             {([
               { icon: ClipboardList, title: "Full Manifest", text: "Every pallet comes with a detailed itemized list of all products." },
-              { icon: BadgeDollarSign, title: "Deep Discounts", text: "Save 40–70% off retail. The more you buy, the more you save." },
+              { icon: BadgeDollarSign, title: "Deep Discounts", text: "Save 50–80% off retail. The more you buy, the more you save." },
               { icon: Users, title: "No License Required", text: "Open to everyone — individuals, resellers, and businesses." },
             ] as { icon: LucideIcon; title: string; text: string }[]).map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex items-start gap-3">
@@ -67,16 +72,88 @@ export default async function PalletsPage() {
       {/* Pallet listing */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12">
         {pallets.length === 0 ? (
-          <div className="py-20 text-center">
-            <p className="text-[var(--muted-foreground)] text-lg">
-              No pallets currently available online.
-            </p>
-            <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-              New pallets arrive frequently. Contact us to get notified!
-            </p>
-            <Button variant="primary" size="md" className="mt-6" asChild>
-              <Link href="/contact">Contact Us</Link>
-            </Button>
+          <div>
+            {/* Coming Soon hero card */}
+            <div className="rounded-[var(--radius-xl)] bg-[var(--navy-900)] overflow-hidden">
+              <div className="p-8 sm:p-12 text-center">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-5 py-2 text-sm font-bold uppercase tracking-widest text-white mb-6">
+                  Coming Soon
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl font-black text-white">
+                  Pallet Sales Launching Soon
+                </h2>
+                <p className="mt-4 text-white/60 text-lg max-w-xl mx-auto">
+                  New inventory arrives every week. Be the first to know when pallets go on sale.
+                </p>
+
+                {/* Discount badge */}
+                <div className="mt-8 inline-block rounded-2xl border border-white/10 bg-white/5 px-8 py-5">
+                  <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-1">Wholesale savings</p>
+                  <p className="font-display font-black text-white leading-none" style={{ fontSize: "clamp(2.5rem,6vw,4rem)" }}>
+                    50–80<span className="text-[var(--red-500)]">%</span>
+                  </p>
+                  <p className="text-sm text-white/50 mt-1">off original retail price</p>
+                </div>
+
+                {/* Retailers */}
+                <div className="mt-8 rounded-xl border border-white/10 bg-white/5 px-6 py-4 inline-block">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-white/35 mb-3">Sourced from major retailers</p>
+                  <div className="flex items-center justify-center gap-5 flex-wrap">
+                    {["Home Depot", "Costco", "Target", "Amazon", "& Many More"].map((r) => (
+                      <span key={r} className={`text-xs font-bold tracking-wide ${r === "& Many More" ? "text-[var(--red-400)]" : "text-white/50"}`}>{r}</span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Info pills */}
+                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                  {[
+                    "New inventory every week",
+                    "Full manifests provided",
+                    "No license required",
+                    "Open to everyone",
+                  ].map((item) => (
+                    <span key={item} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-white/60 font-medium">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--red-500)]" aria-hidden />
+                      {item}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="mt-10 flex flex-wrap justify-center gap-3">
+                  <Button variant="primary" size="lg" asChild>
+                    <Link href="/contact">Get Notified <ArrowRight size={16} aria-hidden /></Link>
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="border-white/30 text-white hover:bg-white/10 hover:text-white hover:border-white/50"
+                    asChild
+                  >
+                    <Link href="/contact">Contact Pallet Sales</Link>
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* How it works strip */}
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {[
+                { icon: ClipboardList, title: "Full Manifest Included", text: "Every pallet comes with a detailed itemized list of all products inside." },
+                { icon: BadgeDollarSign, title: "50–80% Off Retail", text: "Deep wholesale pricing. The more you buy, the more you save." },
+                { icon: Users, title: "No License Required", text: "Open to everyone — individuals, resellers, and businesses alike." },
+              ].map(({ icon: Icon, title, text }) => (
+                <div key={title} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-5 flex items-start gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)]/10">
+                    <Icon size={18} className="text-[var(--accent)]" aria-hidden />
+                  </div>
+                  <div>
+                    <p className="font-bold text-[var(--foreground)]">{title}</p>
+                    <p className="mt-0.5 text-sm text-[var(--muted-foreground)]">{text}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
