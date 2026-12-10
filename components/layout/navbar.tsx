@@ -46,8 +46,8 @@ export function Navbar({ phone, logoSrc }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--navy-900)] shadow-[0_2px_8px_rgba(0,0,0,0.3)]">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
+    <header className="sticky top-0 z-40 bg-[var(--navy-900)] shadow-[0_2px_8px_rgba(0,0,0,0.3)] overflow-hidden">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 sm:px-6 py-2">
 
         {/* Logo */}
         <div className="bg-white rounded px-2 py-0.5 flex items-center shrink-0">
