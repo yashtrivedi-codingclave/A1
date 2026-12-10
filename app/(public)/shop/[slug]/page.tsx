@@ -11,6 +11,7 @@ import { ConditionBadge } from "@/components/brand/condition-badge";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { MapPin, Phone, Package } from "lucide-react";
+import { ReserveButton } from "@/components/product/reserve-button";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -168,23 +169,21 @@ export default async function ProductPage({ params }: Props) {
 
           {/* CTA */}
           <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-4 flex flex-col gap-3">
-            <p className="flex items-center gap-2 text-sm font-medium">
-              <Package size={15} className="text-[var(--accent)]" aria-hidden />
-              In-store purchase only. Visit us in Montgomery, AL.
-            </p>
-            <p className="flex items-center gap-2 text-sm text-[var(--muted-foreground)]">
-              <MapPin size={14} aria-hidden />
-              2807 Lower Wetumpka Rd, Montgomery, AL 36110
-            </p>
-            <Button variant="primary" size="lg" asChild>
-              <Link href="/visit">Get Directions</Link>
-            </Button>
+            <ReserveButton
+              productId={product.id}
+              productTitle={product.title}
+              isFeatured={product.isFeatured}
+            />
             <Button variant="outline" size="md" asChild>
               <Link href="/contact">
                 <Phone size={15} aria-hidden />
                 Ask About This Item
               </Link>
             </Button>
+            <p className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+              <MapPin size={12} aria-hidden />
+              2807 Lower Wetumpka Rd, Montgomery, AL 36110 · Pay in store on pickup
+            </p>
           </div>
         </div>
       </div>

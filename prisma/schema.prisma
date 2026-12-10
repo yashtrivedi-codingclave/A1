@@ -118,6 +118,7 @@ model Product {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
   images        ProductImage[]
+  reservations  Reservation[]
   dealProducts  DealProduct[]
   leads         Lead[]
 
@@ -338,4 +339,36 @@ model MediaAsset {
   alt       String?
   tags      String[]
   createdAt DateTime @default(now())
+}
+
+enum ReservationStatus {
+  PENDING    // waiting for customer to come & pay
+  FULFILLED  // customer came, paid, picked up
+  CANCELLED  // cancelled by admin
+  EXPIRED    // 24hr passed, auto-released
+}
+
+model Reservation {
+  id          String            @id @default(cuid())
+  productId   String
+  product     Product           @relation(fields: [productId], references: [id])
+
+  // Customer info
+  name        String
+  email       String
+  phone       String
+  notes       String?
+
+  // Status & timing
+  status      ReservationStatus @default(PENDING)
+  expiresAt   DateTime          // createdAt + 24hr
+  fulfilledAt DateTime?
+  cancelledAt DateTime?
+
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@index([productId])
+  @@index([status])
+  @@index([expiresAt])
 }
