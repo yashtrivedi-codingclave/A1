@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AdminSidebar } from "./admin-sidebar";
+import { PushToggle } from "./push-toggle";
 import type { Metadata } from "next";
 
 export const instant = false;
@@ -27,6 +28,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             A1 Liquidation · Admin
           </h1>
           <div className="flex items-center gap-3">
+            <PushToggle />
             <span className="text-xs text-[var(--muted-foreground)] hidden sm:inline">
               {session.user.email}
             </span>

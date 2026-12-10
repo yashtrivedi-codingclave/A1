@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { sendPushToAll } from "@/lib/push";
 
 const schema = z.object({
   productId: z.string().min(1),
@@ -46,6 +47,12 @@ export async function POST(req: Request) {
     data: { productId, name, email, phone, notes: notes ?? null, expiresAt },
     include: { product: { select: { title: true } } },
   });
+
+  sendPushToAll(
+    "🛒 New Reservation",
+    `${name} reserved "${product.title}" — expires in 24hr`,
+    "/admin/reservations"
+  ).catch(() => {});
 
   return NextResponse.json({ reservation }, { status: 201 });
 }

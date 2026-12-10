@@ -372,3 +372,11 @@ model Reservation {
   @@index([status])
   @@index([expiresAt])
 }
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+}

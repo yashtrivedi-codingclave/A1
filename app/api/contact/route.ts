@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { getResend, FROM_EMAIL, NOTIFY_EMAIL, contactEmailHtml } from "@/lib/email";
+import { sendPushToAll } from "@/lib/push";
 
 const schema = z.object({
   name:    z.string().min(2).max(100),
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
     },
   });
 
-  // Fire-and-forget email notification — never fail the request if email fails
+  // Fire-and-forget email + push — never fail the request
   if (NOTIFY_EMAIL && process.env.RESEND_API_KEY) {
     getResend().emails
       .send({
@@ -52,6 +53,12 @@ export async function POST(req: Request) {
       })
       .catch((err) => console.error("[Resend] Failed to send contact notification:", err));
   }
+
+  sendPushToAll(
+    "📩 New Contact Message",
+    `${name}: ${subject}`,
+    "/admin"
+  ).catch(() => {});
 
   return NextResponse.json({ ok: true });
 }
