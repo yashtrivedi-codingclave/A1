@@ -56,9 +56,7 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-[var(--navy-900)]" aria-label="Hero">
-        {/* Red left-edge accent bar */}
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-[var(--red-600)]" aria-hidden />
+      <section className="relative overflow-hidden bg-[var(--navy-950)]" aria-label="Hero">
         {/* Subtle dot-grid texture */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.03]"
@@ -68,8 +66,8 @@ export default async function HomePage() {
             backgroundSize: "28px 28px",
           }}
         />
-        {/* Bottom fade */}
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-[var(--navy-900)] to-transparent" aria-hidden />
+        {/* Bottom fade into page */}
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-[var(--navy-950)] to-transparent" aria-hidden />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-16 sm:pt-10 sm:pb-24 md:pt-14 md:pb-32">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-8 items-center">
@@ -157,7 +155,7 @@ export default async function HomePage() {
             {/* ── Right: savings showcase ── */}
             <div className="relative flex flex-col gap-4 lg:pl-8" aria-hidden>
               {/* Big savings number */}
-              <div className="rounded-2xl border border-[var(--navy-700)] bg-[var(--navy-800)] p-6">
+              <div className="rounded-2xl border border-[var(--navy-800)] bg-[var(--navy-900)] p-6">
                 <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-1">Average savings</p>
                 <p className="font-display font-black text-white leading-none" style={{ fontSize: "clamp(3.5rem, 7vw, 5.5rem)" }}>
                   50–80<span className="text-[var(--red-500)]">%</span>
@@ -174,7 +172,7 @@ export default async function HomePage() {
                 ].map(({ value, label }) => (
                   <div
                     key={value}
-                    className="rounded-xl border border-[var(--navy-700)] bg-[var(--navy-800)] p-4 text-center"
+                    className="rounded-xl border border-[var(--navy-800)] bg-[var(--navy-900)] p-4 text-center"
                   >
                     <p className="font-display text-2xl font-black text-white leading-none">{value}</p>
                     <p className="mt-1.5 text-[11px] text-white/45 leading-snug whitespace-pre-line">{label}</p>
@@ -183,7 +181,7 @@ export default async function HomePage() {
               </div>
 
               {/* Source retailer logos strip */}
-              <div className="rounded-xl border border-[var(--navy-700)] bg-[var(--navy-800)] px-5 py-4">
+              <div className="rounded-xl border border-[var(--navy-800)] bg-[var(--navy-900)] px-5 py-4">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-white/35 mb-3">Sourced from major retailers</p>
                 <div className="flex items-center gap-4 flex-wrap">
                   {["Home Depot", "Costco", "Target", "Amazon"].map((r) => (
