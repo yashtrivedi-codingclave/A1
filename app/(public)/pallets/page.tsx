@@ -75,52 +75,56 @@ export default async function PalletsPage() {
           <div>
             {/* Coming Soon hero card */}
             <div className="rounded-[var(--radius-xl)] bg-[var(--navy-900)] overflow-hidden">
-              <div className="p-8 sm:p-12 text-center">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-5 py-2 text-sm font-bold uppercase tracking-widest text-white mb-6">
+              <div className="p-10 sm:p-16 text-center">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-5 py-2 text-sm font-bold uppercase tracking-widest text-white mb-8">
                   Coming Soon
                 </span>
-                <h2 className="font-display text-3xl sm:text-4xl font-black text-white">
+                <h2 className="font-display text-3xl sm:text-5xl font-black text-white">
                   Pallet Sales Launching Soon
                 </h2>
-                <p className="mt-4 text-white/60 text-lg max-w-xl mx-auto">
+                <p className="mt-5 text-white/60 text-lg max-w-xl mx-auto leading-relaxed">
                   New inventory arrives every week. Be the first to know when pallets go on sale.
                 </p>
 
-                {/* Discount badge */}
-                <div className="mt-8 inline-block rounded-2xl border border-white/10 bg-white/5 px-8 py-5">
-                  <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-1">Wholesale savings</p>
-                  <p className="font-display font-black text-white leading-none" style={{ fontSize: "clamp(2.5rem,6vw,4rem)" }}>
-                    50–80<span className="text-[var(--red-500)]">%</span>
-                  </p>
-                  <p className="text-sm text-white/50 mt-1">off original retail price</p>
-                </div>
+                {/* Discount + Retailers — side by side */}
+                <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl mx-auto">
+                  {/* Discount badge */}
+                  <div className="rounded-2xl border border-white/10 bg-white/5 px-8 py-8 text-left">
+                    <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">Wholesale savings</p>
+                    <p className="font-display font-black text-white leading-none" style={{ fontSize: "clamp(2.5rem,6vw,4rem)" }}>
+                      50–80<span className="text-[var(--red-500)]">%</span>
+                    </p>
+                    <p className="text-sm text-white/50 mt-2">off original retail price</p>
+                  </div>
 
-                {/* Retailers */}
-                <div className="mt-8 rounded-xl border border-white/10 bg-white/5 px-6 py-4 inline-block">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-white/35 mb-3">Sourced from major retailers</p>
-                  <div className="flex items-center justify-center gap-5 flex-wrap">
-                    {["Home Depot", "Costco", "Target", "Amazon", "& Many More"].map((r) => (
-                      <span key={r} className={`text-xs font-bold tracking-wide ${r === "& Many More" ? "text-[var(--red-400)]" : "text-white/50"}`}>{r}</span>
-                    ))}
+                  {/* Retailers */}
+                  <div className="rounded-2xl border border-white/10 bg-white/5 px-8 py-8 text-left">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-white/35 mb-4">Sourced from major retailers</p>
+                    <div className="flex flex-col gap-2">
+                      {["Home Depot", "Costco", "Target", "Amazon"].map((r) => (
+                        <span key={r} className="text-sm font-bold tracking-wide text-white/60">{r}</span>
+                      ))}
+                      <span className="text-sm font-bold tracking-wide text-[var(--red-400)]">& Many More</span>
+                    </div>
                   </div>
                 </div>
 
                 {/* Info pills */}
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
+                <div className="mt-10 flex flex-wrap justify-center gap-3">
                   {[
                     "New inventory every week",
                     "Full manifests provided",
                     "No license required",
                     "Open to everyone",
                   ].map((item) => (
-                    <span key={item} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-white/60 font-medium">
+                    <span key={item} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs text-white/60 font-medium">
                       <span className="h-1.5 w-1.5 rounded-full bg-[var(--red-500)]" aria-hidden />
                       {item}
                     </span>
                   ))}
                 </div>
 
-                <div className="mt-10 flex flex-wrap justify-center gap-3">
+                <div className="mt-12 flex flex-wrap justify-center gap-4">
                   <Button variant="primary" size="lg" asChild>
                     <Link href="/contact">Get Notified <ArrowRight size={16} aria-hidden /></Link>
                   </Button>
