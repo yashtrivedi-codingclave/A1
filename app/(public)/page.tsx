@@ -56,26 +56,20 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-[var(--navy-950)]" aria-label="Hero">
-        {/* Diagonal red slash accent */}
-        <div
-          className="pointer-events-none absolute inset-y-0 right-0 w-1/2 origin-top-right"
-          aria-hidden
-          style={{
-            background: "linear-gradient(135deg, transparent 40%, rgba(193,18,31,0.18) 40%)",
-          }}
-        />
+      <section className="relative overflow-hidden bg-[var(--navy-900)]" aria-label="Hero">
+        {/* Red left-edge accent bar */}
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-[var(--red-600)]" aria-hidden />
         {/* Subtle dot-grid texture */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          className="pointer-events-none absolute inset-0 opacity-[0.03]"
           aria-hidden
           style={{
             backgroundImage: "radial-gradient(circle, white 1px, transparent 1px)",
             backgroundSize: "28px 28px",
           }}
         />
-        {/* Bottom fade into page */}
-        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[var(--navy-950)] to-transparent" aria-hidden />
+        {/* Bottom fade */}
+        <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-[var(--navy-900)] to-transparent" aria-hidden />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-16 sm:pt-10 sm:pb-24 md:pt-14 md:pb-32">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-8 items-center">
@@ -163,16 +157,12 @@ export default async function HomePage() {
             {/* ── Right: savings showcase ── */}
             <div className="relative flex flex-col gap-4 lg:pl-8" aria-hidden>
               {/* Big savings number */}
-              <div className="relative rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 overflow-hidden">
-                <div
-                  className="absolute inset-0 opacity-10"
-                  style={{ background: "linear-gradient(135deg, var(--red-600), transparent 60%)" }}
-                />
-                <p className="relative text-xs font-bold uppercase tracking-widest text-white/50 mb-1">Average savings</p>
-                <p className="relative font-display font-black text-white leading-none" style={{ fontSize: "clamp(3.5rem, 7vw, 5.5rem)" }}>
-                  50–80<span className="text-[var(--red-400)]">%</span>
+              <div className="rounded-2xl border border-[var(--navy-700)] bg-[var(--navy-800)] p-6">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-1">Average savings</p>
+                <p className="font-display font-black text-white leading-none" style={{ fontSize: "clamp(3.5rem, 7vw, 5.5rem)" }}>
+                  50–80<span className="text-[var(--red-500)]">%</span>
                 </p>
-                <p className="relative mt-1 text-sm text-white/50">off original retail price</p>
+                <p className="mt-1 text-sm text-white/50">off original retail price</p>
               </div>
 
               {/* Three stat cards */}
@@ -184,7 +174,7 @@ export default async function HomePage() {
                 ].map(({ value, label }) => (
                   <div
                     key={value}
-                    className="rounded-xl border border-white/10 bg-white/5 p-4 text-center"
+                    className="rounded-xl border border-[var(--navy-700)] bg-[var(--navy-800)] p-4 text-center"
                   >
                     <p className="font-display text-2xl font-black text-white leading-none">{value}</p>
                     <p className="mt-1.5 text-[11px] text-white/45 leading-snug whitespace-pre-line">{label}</p>
@@ -193,7 +183,7 @@ export default async function HomePage() {
               </div>
 
               {/* Source retailer logos strip */}
-              <div className="rounded-xl border border-white/10 bg-white/5 px-5 py-4">
+              <div className="rounded-xl border border-[var(--navy-700)] bg-[var(--navy-800)] px-5 py-4">
                 <p className="text-[11px] font-semibold uppercase tracking-widest text-white/35 mb-3">Sourced from major retailers</p>
                 <div className="flex items-center gap-4 flex-wrap">
                   {["Home Depot", "Costco", "Target", "Amazon"].map((r) => (
