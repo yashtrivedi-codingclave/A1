@@ -144,10 +144,12 @@ export function reservationReminderHtml(data: {
   storePhone: string;
 }): string {
   const expiry = data.expiresAt.toLocaleString("en-US", {
+    timeZone: "America/Chicago",
+    timeZoneName: "short",
     weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit",
   });
   return `<!doctype html><html lang="en"><body style="font-family:Arial,sans-serif;color:#172033;line-height:1.6">
-    <h1>Your item hold expires soon</h1>
+    <h1>Your item is still on hold</h1>
     <p>Hi ${escHtml(data.name)},</p>
     <p>Your hold for <strong>${escHtml(data.productTitle)}</strong> expires at <strong>${escHtml(expiry)}</strong>.</p>
     <p>Please visit ${escHtml(data.storeAddress)} before then and tell us your name or phone number.</p>

@@ -18,7 +18,7 @@ function isAuthorized(request: Request, secret: string) {
   return expectedBytes.length === providedBytes.length && timingSafeEqual(expectedBytes, providedBytes);
 }
 
-/** Call from an hourly scheduler with Authorization: Bearer $CRON_SECRET. */
+/** Call from a daily scheduler with Authorization: Bearer $CRON_SECRET. */
 export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) return NextResponse.json({ error: "Cron is not configured" }, { status: 503 });
@@ -27,12 +27,13 @@ export async function GET(request: Request) {
 
   const now = new Date();
   const expired = await expirePendingReservations(now).catch(() => 0);
-  const windowStart = new Date(now.getTime() + 3 * 60 * 60 * 1000);
-  const windowEnd = new Date(now.getTime() + 4 * 60 * 60 * 1000);
+  // Hobby permits this job to run once per day, so catch all active holds due
+  // before the next daily run and state the exact expiry time in the email.
+  const windowEnd = new Date(now.getTime() + 24 * 60 * 60 * 1000);
   const due = await prisma.reservation.findMany({
     where: {
       status: "PENDING",
-      expiresAt: { gt: windowStart, lte: windowEnd },
+      expiresAt: { gt: now, lte: windowEnd },
     },
     include: { product: { select: { title: true } } },
     orderBy: { expiresAt: "asc" },
@@ -54,7 +55,7 @@ export async function GET(request: Request) {
       const result = await getResend().emails.send({
         from: FROM_EMAIL,
         to: reservation.email,
-        subject: `Your hold expires soon: ${reservation.product.title}`,
+        subject: `Reminder: your item is on hold — ${reservation.product.title}`,
         html: reservationReminderHtml({
           name: reservation.name,
           productTitle: reservation.product.title,
