@@ -1,6 +1,9 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CategoryImageUpload } from "./category-image-upload";
+import { Eye } from "lucide-react";
+import Link from "next/link";
 
 export const instant = false;
 
@@ -23,6 +26,7 @@ export default async function AdminCategoriesPage() {
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Slug</th>
               <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">Products</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
+              <th className="px-4 py-3"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
@@ -42,6 +46,13 @@ export default async function AdminCategoriesPage() {
                   <Badge variant={cat.isActive ? "success" : "default"} size="sm">
                     {cat.isActive ? "Active" : "Inactive"}
                   </Badge>
+                </td>
+                <td className="px-4 py-3">
+                  <Button variant="ghost" size="icon" asChild>
+                    <Link href={`/shop?category=${cat.slug}`} target="_blank" aria-label={`View ${cat.name} on site`}>
+                      <Eye size={14} aria-hidden />
+                    </Link>
+                  </Button>
                 </td>
               </tr>
             ))}

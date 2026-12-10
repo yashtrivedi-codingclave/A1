@@ -1,5 +1,8 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Eye } from "lucide-react";
+import Link from "next/link";
 
 export const instant = false;
 
@@ -19,6 +22,7 @@ export default async function AdminDealsPage() {
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Type</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Ends At</th>
+              <th className="px-4 py-3"></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
@@ -38,6 +42,13 @@ export default async function AdminDealsPage() {
                     {d.endsAt
                       ? new Date(d.endsAt).toLocaleDateString()
                       : "No expiry"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <Button variant="ghost" size="icon" asChild>
+                      <Link href="/deals" target="_blank" aria-label="View deals page">
+                        <Eye size={14} aria-hidden />
+                      </Link>
+                    </Button>
                   </td>
                 </tr>
               ))

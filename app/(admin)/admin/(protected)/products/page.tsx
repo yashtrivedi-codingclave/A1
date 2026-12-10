@@ -4,7 +4,7 @@ import { ConditionBadge } from "@/components/brand/condition-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { Plus, Edit } from "lucide-react";
+import { Plus, Edit, Eye } from "lucide-react";
 
 export const instant = false;
 
@@ -110,11 +110,18 @@ export default async function AdminProductsPage({ searchParams }: Props) {
                     </Badge>
                   </td>
                   <td className="px-4 py-3">
-                    <Button variant="ghost" size="icon" asChild>
-                      <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.title}`}>
-                        <Edit size={14} aria-hidden />
-                      </Link>
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link href={`/shop/${p.slug}`} target="_blank" aria-label={`View ${p.title} on site`}>
+                          <Eye size={14} aria-hidden />
+                        </Link>
+                      </Button>
+                      <Button variant="ghost" size="icon" asChild>
+                        <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.title}`}>
+                          <Edit size={14} aria-hidden />
+                        </Link>
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))
