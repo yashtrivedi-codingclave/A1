@@ -5,7 +5,6 @@ import { ProductCard } from "@/components/product/product-card";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Tag, Flame, CalendarDays, Package, Star,
   ArrowRight, Bell, ShoppingBag, Boxes, Clock,
@@ -150,56 +149,72 @@ export default async function DealsPage() {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 space-y-16">
 
-        {/* Featured deals from DB */}
-        {deals.length > 0 && (
-          <section aria-label="Featured deals">
-            <SectionHeading eyebrow="This Week" title="Featured Deals" align="left" className="mb-6" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {deals.map((deal) => (
-                <div
-                  key={deal.id}
-                  className="rounded-[var(--radius-lg)] border-2 border-[var(--red-600)] bg-[var(--card)] p-5"
-                >
-                  <span className="inline-block rounded bg-[var(--red-600)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
+        {/* Featured deals from DB — one section per deal */}
+        {deals.map((deal) => {
+          const activeProducts = deal.products.filter(
+            ({ product }) => product.status === "ACTIVE" && !product.deletedAt
+          );
+          if (activeProducts.length === 0) return null;
+
+          const TYPE_COLORS: Record<string, string> = {
+            DEAL_OF_DAY: "bg-[var(--red-600)]",
+            WEEKLY:      "bg-[var(--red-600)]",
+            WEEKEND:     "bg-purple-600",
+            BUNDLE:      "bg-[var(--silver-600)]",
+            LIMITED:     "bg-orange-500",
+            CLEARANCE:   "bg-amber-500",
+          };
+          const badgeBg = TYPE_COLORS[deal.type] ?? "bg-[var(--red-600)]";
+
+          return (
+            <section key={deal.id} aria-label={deal.title}>
+              {/* Deal header */}
+              <div className="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+                <div>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-black uppercase tracking-widest text-white mb-3 ${badgeBg}`}>
+                    <Flame size={11} aria-hidden />
                     {deal.type.replace(/_/g, " ")}
                   </span>
-                  <h3 className="mt-2 font-display font-bold text-xl">{deal.title}</h3>
+                  <h2 className="font-display text-2xl font-black sm:text-3xl">{deal.title}</h2>
                   {deal.description && (
-                    <p className="mt-1 text-sm text-[var(--muted-foreground)]">{deal.description}</p>
+                    <p className="mt-1 text-[var(--muted-foreground)] max-w-xl">{deal.description}</p>
                   )}
                   {deal.bannerText && (
-                    <p className="mt-3 font-black text-2xl text-[var(--accent)]">{deal.bannerText}</p>
-                  )}
-                  {deal.products.some(({ product }) => product.status === "ACTIVE" && !product.deletedAt) && (
-                    <div className="mt-4 border-t border-[var(--border)] pt-3">
-                      <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Products in this deal</p>
-                      <ul className="flex flex-col gap-2">
-                        {deal.products
-                          .filter(({ product }) => product.status === "ACTIVE" && !product.deletedAt)
-                          .map(({ id, product, dealPrice }) => (
-                            <li key={id}>
-                              <Link href={`/shop/${product.slug}`} className="flex items-center gap-2 rounded-lg p-1.5 hover:bg-[var(--muted)]">
-                                <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded bg-[var(--silver-100)]">
-                                  {product.images[0] && <Image src={product.images[0].url} alt={product.images[0].alt ?? product.title} fill sizes="40px" className="object-cover" />}
-                                </span>
-                                <span className="min-w-0 flex-1 truncate text-sm font-medium">{product.title}</span>
-                                <span className="shrink-0 text-sm font-bold">${Number(dealPrice ?? product.a1Price).toFixed(2)}</span>
-                              </Link>
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-                  )}
-                  {deal.endsAt && (
-                    <p className="mt-2 text-xs text-[var(--muted-foreground)]">
-                      Valid until {new Date(deal.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                    </p>
+                    <p className="mt-2 font-black text-3xl text-[var(--accent)]">{deal.bannerText}</p>
                   )}
                 </div>
-              ))}
-            </div>
-          </section>
-        )}
+                {deal.endsAt && (
+                  <span className="inline-flex items-center gap-1.5 shrink-0 rounded-full border border-[var(--border)] bg-[var(--muted)] px-4 py-2 text-xs font-semibold text-[var(--muted-foreground)]">
+                    <Clock size={12} aria-hidden />
+                    Ends {new Date(deal.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                  </span>
+                )}
+              </div>
+
+              {/* Product cards grid */}
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                {activeProducts.map(({ id, product, dealPrice }) => {
+                  const cardProduct = {
+                    ...product,
+                    // show deal price as the sale price; original a1Price becomes the "retail" so the % off badge shows
+                    a1Price: dealPrice ?? product.a1Price,
+                    retailPrice: dealPrice ? product.a1Price : product.retailPrice,
+                  };
+                  return (
+                    <div key={id} className="relative">
+                      {dealPrice && (
+                        <span className="absolute top-2 left-2 z-10 rounded-full bg-[var(--red-600)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white shadow">
+                          Deal Price
+                        </span>
+                      )}
+                      <ProductCard product={cardProduct as unknown as ProductCardData} />
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        })}
 
         {/* How deals work */}
         <section aria-label="Deal types" className="space-y-10">
