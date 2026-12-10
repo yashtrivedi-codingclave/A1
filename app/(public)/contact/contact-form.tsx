@@ -68,7 +68,13 @@ export function ContactForm() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="name">Name *</Label>
-          <Input id="name" placeholder="Your name" autoComplete="name" {...register("name")} />
+          <Input
+            id="name"
+            placeholder="Your name"
+            autoComplete="name"
+            onKeyDown={(e) => { if (!/^[a-zA-Z\s]$/.test(e.key) && e.key.length === 1) e.preventDefault(); }}
+            {...register("name")}
+          />
           {errors.name && <p className="text-xs text-[var(--destructive)]">{errors.name.message}</p>}
         </div>
         <div className="flex flex-col gap-1.5">
@@ -81,7 +87,14 @@ export function ContactForm() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="phone">Phone (optional)</Label>
-          <Input id="phone" type="tel" placeholder="(000) 000-0000" autoComplete="tel" {...register("phone")} />
+          <Input
+            id="phone"
+            type="tel"
+            placeholder="(000) 000-0000"
+            autoComplete="tel"
+            onKeyDown={(e) => { if (!/^[0-9]$/.test(e.key) && e.key.length === 1) e.preventDefault(); }}
+            {...register("phone")}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="subject">Subject *</Label>

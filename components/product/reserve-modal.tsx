@@ -110,7 +110,15 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
               <Label htmlFor="r-name">Full Name *</Label>
               <div className="relative">
                 <User size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
-                <Input id="r-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="John Smith" required className="pl-9" />
+                <Input
+                  id="r-name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => { if (!/^[a-zA-Z\s]$/.test(e.key) && e.key.length === 1) e.preventDefault(); }}
+                  placeholder="John Smith"
+                  required
+                  className="pl-9"
+                />
               </div>
             </div>
 
@@ -118,7 +126,16 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
               <Label htmlFor="r-phone">Phone Number *</Label>
               <div className="relative">
                 <Phone size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted-foreground)]" />
-                <Input id="r-phone" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="(334) 000-0000" required className="pl-9" />
+                <Input
+                  id="r-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  onKeyDown={(e) => { if (!/^[0-9]$/.test(e.key) && e.key.length === 1) e.preventDefault(); }}
+                  placeholder="(334) 000-0000"
+                  required
+                  className="pl-9"
+                />
               </div>
             </div>
 
