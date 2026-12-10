@@ -29,20 +29,22 @@ export function PriceTag({
 
   if (layout === "inline") {
     return (
-      <div className={cn("flex items-baseline gap-2", className)}>
-        <span className={cn("font-black text-[var(--red-600)]", s.a1)} aria-label={`A1 price: ${a1}`}>
+      <div className={cn("flex flex-col gap-0.5", className)}>
+        <span className={cn("font-black text-[var(--red-600)] leading-none", s.a1)} aria-label={`A1 price: ${a1}`}>
           {a1}
         </span>
-        {retail && (
-          <span className={cn("line-through text-[var(--muted-foreground)]", s.retail)} aria-label={`Retail price: ${retail}`}>
-            {retail}
-          </span>
-        )}
-        {savings && savings.pct > 0 && (
-          <span className="text-green-700 font-semibold text-xs">
-            Save {savings.pct}%
-          </span>
-        )}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {retail && (
+            <span className={cn("line-through text-[var(--muted-foreground)]", s.retail)} aria-label={`Retail: ${retail}`}>
+              {retail}
+            </span>
+          )}
+          {savings && savings.pct > 0 && (
+            <span className="text-green-700 font-semibold text-[10px]">
+              Save {savings.pct}%
+            </span>
+          )}
+        </div>
       </div>
     );
   }

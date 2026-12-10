@@ -146,7 +146,7 @@ export default async function HomePage() {
               </div>
 
               {/* Trust row */}
-              <div className="mt-10 flex flex-wrap gap-x-6 gap-y-3">
+              <div className="mt-10 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-3">
                 {[
                   { icon: Package,       label: "Fresh stock every Tuesday" },
                   { icon: DoorOpen,      label: "Easy walk-in, no hassle" },

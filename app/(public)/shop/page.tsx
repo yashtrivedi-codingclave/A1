@@ -107,43 +107,45 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-8">
-        {/* Category filter chips */}
+        {/* Category filter chips — horizontal scroll on mobile */}
         {categories.length > 0 && (
-          <div className="mb-6 flex flex-wrap gap-2">
-            <Link href={search ? `/shop?q=${encodeURIComponent(search)}` : "/shop"}>
-              <Badge variant={!category ? "navy" : "outline"} size="lg" className="cursor-pointer hover:opacity-80">All</Badge>
+          <div className="mb-6 -mx-4 sm:mx-0">
+            <div className="flex gap-2 overflow-x-auto px-4 sm:px-0 sm:flex-wrap pb-1 scrollbar-none">
+            <Link href={search ? `/shop?q=${encodeURIComponent(search)}` : "/shop"} className="shrink-0">
+              <Badge variant={!category ? "navy" : "outline"} size="lg" className="cursor-pointer hover:opacity-80 whitespace-nowrap">All</Badge>
             </Link>
             {categories.map((cat) => {
               const p = new URLSearchParams({ category: cat.slug });
               if (sort !== "newest") p.set("sort", sort);
               if (search) p.set("q", search);
               return (
-                <Link key={cat.id} href={`/shop?${p.toString()}`}>
-                  <Badge variant={category === cat.slug ? "navy" : "outline"} size="lg" className="cursor-pointer hover:opacity-80">
+                <Link key={cat.id} href={`/shop?${p.toString()}`} className="shrink-0">
+                  <Badge variant={category === cat.slug ? "navy" : "outline"} size="lg" className="cursor-pointer hover:opacity-80 whitespace-nowrap">
                     {cat.name}
                   </Badge>
                 </Link>
               );
             })}
+            </div>
           </div>
         )}
 
         {/* Sort bar */}
-        <div className="mb-6 flex items-center justify-between gap-4">
+        <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <p className="text-sm text-[var(--muted-foreground)]">
             {total} product{total !== 1 ? "s" : ""}
           </p>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-[var(--muted-foreground)] hidden sm:inline">Sort:</span>
-            <div className="flex flex-wrap gap-1">
+          <div className="-mx-4 sm:mx-0">
+            <div className="flex gap-1 overflow-x-auto px-4 sm:px-0 pb-1 scrollbar-none">
+              <span className="text-xs text-[var(--muted-foreground)] shrink-0 self-center pr-1 hidden sm:inline">Sort:</span>
               {SORT_OPTIONS.map((opt) => {
                 const params = new URLSearchParams();
                 if (category) params.set("category", category);
                 if (search) params.set("q", search);
                 params.set("sort", opt.value);
                 return (
-                  <Link key={opt.value} href={`/shop?${params.toString()}`}>
-                    <Badge variant={sort === opt.value ? "navy" : "outline"} size="sm" className="cursor-pointer hover:opacity-80">
+                  <Link key={opt.value} href={`/shop?${params.toString()}`} className="shrink-0">
+                    <Badge variant={sort === opt.value ? "navy" : "outline"} size="sm" className="cursor-pointer hover:opacity-80 whitespace-nowrap">
                       {opt.label}
                     </Badge>
                   </Link>
