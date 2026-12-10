@@ -8,7 +8,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Tag, Flame, CalendarDays, Package, Star,
-  ArrowRight, Bell, ShoppingBag,
+  ArrowRight, Bell, ShoppingBag, Boxes, Clock,
 } from "lucide-react";
 import type { ProductCardData } from "@/components/product/product-card";
 
@@ -25,22 +25,14 @@ const BIN_TIERS = [
   { range: "$10 – $15", label: "Premium Bin", desc: "Higher-value items — electronics, tools, and more.",        color: "from-[var(--navy-600)]/30 to-[var(--navy-600)]/5", accent: "text-[var(--navy-200)]",   border: "border-[var(--navy-500)]/40" },
 ];
 
-const DEAL_TYPES = [
+const REGULAR_DEALS = [
   {
     icon: Flame,
-    label: "Deal of the Tuesday",
-    day: "Every Tuesday",
-    description: "One special item, one day only — every Tuesday. Come in on a Tuesday and grab it before it's gone. First come, first served.",
+    label: "Weekly Hot Deal",
+    day: "Every Week",
+    description: "One special item, deeply discounted — every week. Come in early and grab it before it's gone. First come, first served.",
     color: "text-[var(--red-600)]",
     bg: "bg-[var(--red-50)] border-[var(--red-200)]",
-  },
-  {
-    icon: CalendarDays,
-    label: "Friday Pallet Specials",
-    day: "Every Friday",
-    description: "Fresh pallet deals drop every Friday. Handpicked items straight off the pallet at seriously low prices.",
-    color: "text-[var(--navy-600)]",
-    bg: "bg-[var(--navy-50)] border-[var(--navy-200)]",
   },
   {
     icon: Package,
@@ -50,13 +42,28 @@ const DEAL_TYPES = [
     color: "text-[var(--silver-600)]",
     bg: "bg-[var(--silver-100)] border-[var(--silver-300)]",
   },
+];
+
+const CLEARANCE_DEALS = [
   {
     icon: Tag,
     label: "Friday Clearance",
     day: "Every Friday",
-    description: "Whatever didn't sell from this week's pallet goes clearance next Friday. Last chance prices — once it's gone, it's gone.",
-    color: "text-[var(--accent)]",
-    bg: "bg-[var(--red-50)] border-[var(--red-200)]",
+    description: "Whatever didn't sell this week goes clearance on Friday. Last chance prices — once it's gone, it's gone forever.",
+    color: "text-amber-600",
+    bg: "bg-amber-50 border-amber-200",
+    badge: "Last Chance",
+    badgeColor: "bg-amber-500",
+  },
+  {
+    icon: CalendarDays,
+    label: "End-of-Week Markdowns",
+    day: "Every Friday",
+    description: "Items marked down at the end of each week to make room for new stock. Fresh deals every Friday.",
+    color: "text-orange-600",
+    bg: "bg-orange-50 border-orange-200",
+    badge: "Price Drop",
+    badgeColor: "bg-orange-500",
   },
 ];
 
@@ -195,27 +202,110 @@ export default async function DealsPage() {
         )}
 
         {/* How deals work */}
-        <section aria-label="Deal types">
+        <section aria-label="Deal types" className="space-y-10">
           <SectionHeading
             eyebrow="How It Works"
             title="Types of Deals We Offer"
-            subtitle="From weekly deals to Friday clearance — there's always a reason to come back."
+            subtitle="From weekly hot deals to clearance — there's always a reason to come back."
             align="center"
-            className="mb-8"
+            className="mb-2"
           />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {DEAL_TYPES.map(({ icon: Icon, label, day, description, color, bg }) => (
-              <div key={label} className={`rounded-[var(--radius-lg)] border p-5 flex flex-col gap-3 ${bg}`}>
-                <div className="flex items-start justify-between gap-2">
-                  <Icon size={24} className={color} aria-hidden />
-                  <span className={`text-[10px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 ${color} bg-white/60 border border-current/20 whitespace-nowrap`}>
-                    {day}
-                  </span>
+
+          {/* Regular Deals */}
+          <div>
+            <div className="flex items-center gap-3 mb-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--red-600)] px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                <Flame size={11} aria-hidden /> Live Now
+              </span>
+              <h3 className="font-bold text-[var(--foreground)]">Regular Deals</h3>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {REGULAR_DEALS.map(({ icon: Icon, label, day, description, color, bg }) => (
+                <div key={label} className={`rounded-[var(--radius-lg)] border p-5 flex flex-col gap-3 ${bg}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <Icon size={24} className={color} aria-hidden />
+                    <span className={`text-[10px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 ${color} bg-white/60 border border-current/20 whitespace-nowrap`}>
+                      {day}
+                    </span>
+                  </div>
+                  <h3 className="font-bold text-base">{label}</h3>
+                  <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{description}</p>
                 </div>
-                <h3 className="font-bold text-base">{label}</h3>
-                <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{description}</p>
+              ))}
+            </div>
+          </div>
+
+          {/* Clearance */}
+          <div>
+            <div className="flex items-center gap-3 mb-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-3 py-1 text-xs font-bold uppercase tracking-widest text-white">
+                <Tag size={11} aria-hidden /> Clearance
+              </span>
+              <h3 className="font-bold text-[var(--foreground)]">Last Chance Prices</h3>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {CLEARANCE_DEALS.map(({ icon: Icon, label, day, description, color, bg, badge, badgeColor }) => (
+                <div key={label} className={`rounded-[var(--radius-lg)] border p-5 flex flex-col gap-3 ${bg}`}>
+                  <div className="flex items-start justify-between gap-2">
+                    <Icon size={24} className={color} aria-hidden />
+                    <div className="flex gap-2">
+                      <span className={`text-[10px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 text-white ${badgeColor} whitespace-nowrap`}>
+                        {badge}
+                      </span>
+                      <span className={`text-[10px] font-black uppercase tracking-wider rounded-full px-2.5 py-1 ${color} bg-white/60 border border-current/20 whitespace-nowrap`}>
+                        {day}
+                      </span>
+                    </div>
+                  </div>
+                  <h3 className="font-bold text-base">{label}</h3>
+                  <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">{description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Pallet Sales — Coming Soon */}
+          <div>
+            <div className="flex items-center gap-3 mb-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--navy-700)] px-3 py-1 text-xs font-bold uppercase tracking-widest text-white animate-pulse">
+                <Boxes size={11} aria-hidden /> Coming Soon
+              </span>
+              <h3 className="font-bold text-[var(--foreground)]">Pallet Sales</h3>
+            </div>
+            <div className="rounded-[var(--radius-lg)] border border-[var(--navy-200)] bg-[var(--navy-900)] p-6 flex flex-col sm:flex-row gap-6 items-start">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10">
+                <Boxes size={24} className="text-white/70" aria-hidden />
               </div>
-            ))}
+              <div className="flex-1">
+                <div className="flex flex-wrap items-center gap-3 mb-2">
+                  <h3 className="font-bold text-lg text-white">Wholesale Pallet Deals</h3>
+                  <span className="rounded-full bg-[var(--red-600)] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Coming Soon</span>
+                </div>
+                <p className="text-sm text-white/60 leading-relaxed max-w-lg">
+                  Buy full pallets from Home Depot, Costco, Target & Amazon and many more — 50–80% off retail.
+                  New pallet inventory arrives every week. Perfect for resellers and bulk buyers.
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {["50–80% off retail", "New inventory every week", "Full manifests", "No license required"].map((tag) => (
+                    <span key={tag} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/50 font-medium">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <div className="mt-5">
+                  <Button variant="primary" size="sm" asChild>
+                    <Link href="/pallets">Learn More <ArrowRight size={13} aria-hidden /></Link>
+                  </Button>
+                </div>
+              </div>
+              <div className="shrink-0 text-right hidden sm:block">
+                <p className="text-xs font-bold uppercase tracking-widest text-white/30 mb-1">Wholesale savings</p>
+                <p className="font-display font-black text-white leading-none text-5xl">
+                  50–80<span className="text-[var(--red-500)]">%</span>
+                </p>
+                <p className="text-xs text-white/40 mt-1">off retail</p>
+              </div>
+            </div>
           </div>
         </section>
 

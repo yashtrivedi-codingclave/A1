@@ -119,7 +119,11 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg">
-                Shop liquidation deals from Home Depot, Costco, Target & Amazon and many more — 50–80% off retail. New inventory arrives every week.
+                Shop liquidation deals from Home Depot, Costco, Target & Amazon and many more.{" "}
+                <span className="font-black text-white">
+                  50–80% discounted
+                </span>{" "}
+                prices. New inventory arrives every week.
               </p>
 
               {/* CTAs */}
