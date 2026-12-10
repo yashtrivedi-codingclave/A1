@@ -41,14 +41,14 @@ export default async function VisitPage() {
               className={cn(
                 "flex items-center gap-3 rounded-[var(--radius)] px-4 py-3 text-sm font-medium",
                 storeStatus.open
-                  ? "bg-green-50 border border-green-200 text-green-800"
-                  : "bg-red-50 border border-red-200 text-red-800"
+                  ? "bg-[var(--navy-50)] border border-[var(--navy-200)] text-[var(--navy-800)]"
+                  : "bg-[var(--red-50)] border border-[var(--red-200)] text-[var(--red-800)]"
               )}
             >
               <span
                 className={cn(
                   "h-3 w-3 rounded-full",
-                  storeStatus.open ? "bg-green-500" : "bg-red-500"
+                  storeStatus.open ? "bg-[var(--navy-500)]" : "bg-[var(--red-500)]"
                 )}
                 aria-hidden
               />

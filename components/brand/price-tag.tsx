@@ -40,7 +40,7 @@ export function PriceTag({
             </span>
           )}
           {savings && savings.pct > 0 && (
-            <span className="text-green-700 font-semibold text-[10px]">
+            <span className="text-[var(--navy-600)] font-semibold text-[10px]">
               Save {savings.pct}%
             </span>
           )}

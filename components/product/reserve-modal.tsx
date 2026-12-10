@@ -75,22 +75,22 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
 
         {step === "success" ? (
           <div className="flex flex-col items-center gap-5 px-5 py-8 text-center">
-            <div className="rounded-full bg-green-100 p-4">
-              <CheckCircle size={36} className="text-green-600" />
+            <div className="rounded-full bg-[var(--navy-50)] p-4">
+              <CheckCircle size={36} className="text-[var(--navy-700)]" />
             </div>
             <div>
               <p className="font-semibold text-[var(--foreground)]">Your item is held for you!</p>
               <p className="mt-1 text-sm text-[var(--muted-foreground)] line-clamp-1">{productTitle}</p>
             </div>
-            <div className="w-full rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm">
-              <p className="flex items-center justify-center gap-2 font-semibold text-orange-800">
+            <div className="w-full rounded-xl border border-[var(--red-200)] bg-[var(--red-50)] px-4 py-3 text-sm">
+              <p className="flex items-center justify-center gap-2 font-semibold text-[var(--red-700)]">
                 <Clock size={15} />
                 Pick up by: {expiresAt}
               </p>
               {isFeatured ? (
-                <p className="mt-1 text-orange-700 text-xs">This is a popular item — hold expires strictly at 24 hours.</p>
+                <p className="mt-1 text-[var(--red-700)] text-xs">This is a popular item — hold expires strictly at 24 hours.</p>
               ) : (
-                <p className="mt-1 text-orange-700 text-xs">Item is held for 24 hours only — come in before it expires.</p>
+                <p className="mt-1 text-[var(--red-700)] text-xs">Item is held for 24 hours only — come in before it expires.</p>
               )}
             </div>
             <div className="w-full rounded-xl border border-[var(--border)] bg-[var(--muted)] px-4 py-3 text-sm text-left space-y-1">

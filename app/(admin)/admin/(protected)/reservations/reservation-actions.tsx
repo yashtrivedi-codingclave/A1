@@ -33,7 +33,7 @@ export function ReservationActions({ reservationId, status }: Props) {
         size="sm"
         disabled={!!loading}
         onClick={() => act("fulfill")}
-        className="text-green-700 border-green-200 hover:bg-green-50"
+        className="text-[var(--navy-700)] border-[var(--navy-200)] hover:bg-[var(--navy-50)]"
         title="Mark as picked up & paid"
       >
         {loading === "fulfill" ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle size={12} />}

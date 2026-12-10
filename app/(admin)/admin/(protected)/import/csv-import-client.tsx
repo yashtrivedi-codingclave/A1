@@ -119,7 +119,7 @@ export function CsvImportClient() {
                   <span>{totals.unitCount} units</span>
                   <span>Retail: {formatPrice(totals.totalRetail)}</span>
                   <span className="font-bold text-[var(--accent)]">A1: {formatPrice(totals.totalA1)}</span>
-                  <span className="text-green-700">Save {totals.savingsPct}%</span>
+                  <span className="text-[var(--navy-600)]">Save {totals.savingsPct}%</span>
                 </div>
               );
             })}
@@ -129,13 +129,13 @@ export function CsvImportClient() {
 
       {/* Result */}
       {result && (
-        <div className="flex items-center gap-3 rounded-[var(--radius)] bg-green-50 border border-green-200 p-4">
-          <CheckCircle size={20} className="text-green-600 shrink-0" aria-hidden />
+        <div className="flex items-center gap-3 rounded-[var(--radius)] bg-[var(--navy-50)] border border-[var(--navy-200)] p-4">
+          <CheckCircle size={20} className="text-[var(--navy-700)] shrink-0" aria-hidden />
           <div>
-            <p className="font-semibold text-green-800">Import complete!</p>
-            <p className="text-sm text-green-700">{result.imported} pallets imported.</p>
+            <p className="font-semibold text-[var(--navy-800)]">Import complete!</p>
+            <p className="text-sm text-[var(--navy-700)]">{result.imported} pallets imported.</p>
             {result.errors.length > 0 && (
-              <p className="text-xs text-amber-700 mt-1">{result.errors.length} skipped (already exist).</p>
+              <p className="text-xs text-[var(--red-700)] mt-1">{result.errors.length} skipped (already exist).</p>
             )}
           </div>
         </div>

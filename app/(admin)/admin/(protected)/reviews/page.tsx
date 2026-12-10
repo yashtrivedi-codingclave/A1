@@ -32,7 +32,7 @@ export default async function AdminReviewsPage() {
                         key={i}
                         size={13}
                         fill={i < r.rating ? "currentColor" : "none"}
-                        className={i < r.rating ? "text-[var(--yellow-400)]" : "text-[var(--border)]"}
+                        className={i < r.rating ? "text-[var(--red-500)]" : "text-[var(--border)]"}
                       />
                     ))}
                   </div>

@@ -5,21 +5,21 @@ const conditionMap: Record<
   { label: string; dot: string; className: string }
 > = {
   // Human-readable (legacy / admin-entered)
-  "New":          { label: "New",       dot: "bg-blue-400",   className: "bg-blue-50 text-blue-700 border border-blue-200" },
-  "Like New":     { label: "Like New",  dot: "bg-teal-400",   className: "bg-teal-50 text-teal-700 border border-teal-200" },
-  "Open Box":     { label: "Open Box",  dot: "bg-purple-400", className: "bg-purple-50 text-purple-700 border border-purple-200" },
-  "Used - Good":  { label: "Good",      dot: "bg-amber-400",  className: "bg-amber-50 text-amber-700 border border-amber-200" },
-  "Used - Fair":  { label: "Fair",      dot: "bg-orange-400", className: "bg-orange-50 text-orange-700 border border-orange-200" },
-  "Parts/Repair": { label: "Parts",     dot: "bg-red-400",    className: "bg-red-50 text-red-700 border border-red-200" },
+  "New":          { label: "New",       dot: "bg-[var(--navy-500)]",   className: "bg-[var(--navy-50)] text-[var(--navy-700)] border border-[var(--navy-200)]" },
+  "Like New":     { label: "Like New",  dot: "bg-[var(--navy-400)]",   className: "bg-[var(--navy-50)] text-[var(--navy-700)] border border-[var(--navy-200)]" },
+  "Open Box":     { label: "Open Box",  dot: "bg-[var(--silver-500)]", className: "bg-[var(--silver-100)] text-[var(--silver-800)] border border-[var(--silver-300)]" },
+  "Used - Good":  { label: "Good",      dot: "bg-[var(--silver-400)]", className: "bg-[var(--silver-100)] text-[var(--silver-800)] border border-[var(--silver-300)]" },
+  "Used - Fair":  { label: "Fair",      dot: "bg-[var(--silver-400)]", className: "bg-[var(--silver-100)] text-[var(--silver-700)] border border-[var(--silver-300)]" },
+  "Parts/Repair": { label: "Parts",     dot: "bg-[var(--red-500)]",    className: "bg-[var(--red-50)] text-[var(--red-700)] border border-[var(--red-200)]" },
   // Raw CSV / DB enum values
-  "NEW":          { label: "New",       dot: "bg-blue-400",   className: "bg-blue-50 text-blue-700 border border-blue-200" },
-  "LIKE_NEW":     { label: "Like New",  dot: "bg-teal-400",   className: "bg-teal-50 text-teal-700 border border-teal-200" },
-  "OPEN_BOX":     { label: "Open Box",  dot: "bg-purple-400", className: "bg-purple-50 text-purple-700 border border-purple-200" },
-  "USED_GOOD":    { label: "Good",      dot: "bg-amber-400",  className: "bg-amber-50 text-amber-700 border border-amber-200" },
-  "USED_FAIR":    { label: "Fair",      dot: "bg-orange-400", className: "bg-orange-50 text-orange-700 border border-orange-200" },
-  "GOOD":         { label: "Good",      dot: "bg-amber-400",  className: "bg-amber-50 text-amber-700 border border-amber-200" },
-  "FAIR":         { label: "Fair",      dot: "bg-orange-400", className: "bg-orange-50 text-orange-700 border border-orange-200" },
-  "PARTS":        { label: "Parts",     dot: "bg-red-400",    className: "bg-red-50 text-red-700 border border-red-200" },
+  "NEW":          { label: "New",       dot: "bg-[var(--navy-500)]",   className: "bg-[var(--navy-50)] text-[var(--navy-700)] border border-[var(--navy-200)]" },
+  "LIKE_NEW":     { label: "Like New",  dot: "bg-[var(--navy-400)]",   className: "bg-[var(--navy-50)] text-[var(--navy-700)] border border-[var(--navy-200)]" },
+  "OPEN_BOX":     { label: "Open Box",  dot: "bg-[var(--silver-500)]", className: "bg-[var(--silver-100)] text-[var(--silver-800)] border border-[var(--silver-300)]" },
+  "USED_GOOD":    { label: "Good",      dot: "bg-[var(--silver-400)]", className: "bg-[var(--silver-100)] text-[var(--silver-800)] border border-[var(--silver-300)]" },
+  "USED_FAIR":    { label: "Fair",      dot: "bg-[var(--silver-400)]", className: "bg-[var(--silver-100)] text-[var(--silver-700)] border border-[var(--silver-300)]" },
+  "GOOD":         { label: "Good",      dot: "bg-[var(--silver-400)]", className: "bg-[var(--silver-100)] text-[var(--silver-800)] border border-[var(--silver-300)]" },
+  "FAIR":         { label: "Fair",      dot: "bg-[var(--silver-400)]", className: "bg-[var(--silver-100)] text-[var(--silver-700)] border border-[var(--silver-300)]" },
+  "PARTS":        { label: "Parts",     dot: "bg-[var(--red-500)]",    className: "bg-[var(--red-50)] text-[var(--red-700)] border border-[var(--red-200)]" },
 };
 
 interface ConditionBadgeProps {

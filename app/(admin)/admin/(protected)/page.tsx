@@ -18,10 +18,10 @@ export default async function AdminDashboard() {
     ]);
 
   const stats = [
-    { label: "Active Products", value: productCount, Icon: Package,       color: "text-blue-600" },
-    { label: "Available Pallets", value: palletCount, Icon: Archive,       color: "text-green-600" },
-    { label: "Unread Leads",     value: pendingLeads, Icon: MessageSquare, color: "text-orange-600" },
-    { label: "Pending Reviews",  value: pendingReviews, Icon: Star,        color: "text-yellow-600" },
+    { label: "Active Products", value: productCount, Icon: Package,       color: "text-[var(--navy-600)]" },
+    { label: "Available Pallets", value: palletCount, Icon: Archive,       color: "text-[var(--navy-500)]" },
+    { label: "Unread Leads",     value: pendingLeads, Icon: MessageSquare, color: "text-[var(--red-600)]" },
+    { label: "Pending Reviews",  value: pendingReviews, Icon: Star,        color: "text-[var(--silver-500)]" },
   ];
 
   return (

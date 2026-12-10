@@ -199,7 +199,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
           {saving ? "Saving…" : "Save Settings"}
         </Button>
         {saved && (
-          <span className="flex items-center gap-1.5 text-sm text-green-700 font-medium">
+          <span className="flex items-center gap-1.5 text-sm text-[var(--navy-700)] font-medium">
             <CheckCircle size={15} aria-hidden /> Saved
           </span>
         )}

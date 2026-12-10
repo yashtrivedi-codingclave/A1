@@ -43,10 +43,10 @@
   --silver-900: #2e2e2e;
   --silver-950: #1a1a1a;
 
-  /* Yellow — clearance / deals ONLY, never large surfaces */
-  --yellow-300: #ffe066;
-  --yellow-400: #ffc83d;
-  --yellow-500: #f59e0b;
+  /* Yellow remapped to red — clearance accents now use brand red */
+  --yellow-300: var(--red-400);
+  --yellow-400: var(--red-600);
+  --yellow-500: var(--red-700);
 
   /* Semantic tokens */
   --background:         #ffffff;
@@ -85,8 +85,8 @@
   /* Price display */
   --price-a1:         #B80F1A;      /* Brand red — sale prices */
   --price-retail:     #8A8A8A;      /* Grey — retail strike-through */
-  --price-badge-bg:   var(--yellow-400);
-  --price-badge-text: var(--navy-900);
+  --price-badge-bg:   var(--red-600);
+  --price-badge-text: #ffffff;
 }
 
 /* ─── Tailwind v4 theme wiring ──────────────────────────────────────────────── */

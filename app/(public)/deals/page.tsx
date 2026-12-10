@@ -18,9 +18,9 @@ export const metadata: Metadata = {
 };
 
 const BIN_TIERS = [
-  { range: "$0 – $5",   label: "Value Bin",   desc: "Everyday essentials and small finds at the lowest price.",  color: "from-emerald-500/20 to-emerald-500/5", accent: "text-emerald-400", border: "border-emerald-500/30" },
-  { range: "$5 – $10",  label: "Deal Bin",    desc: "Kitchen, home, and general merchandise at a sweet spot.",   color: "from-amber-500/20 to-amber-500/5",    accent: "text-amber-400",   border: "border-amber-500/30"   },
-  { range: "$10 – $15", label: "Premium Bin", desc: "Higher-value items — electronics, tools, and more.",        color: "from-sky-500/20 to-sky-500/5",        accent: "text-sky-400",     border: "border-sky-500/30"     },
+  { range: "$0 – $5",   label: "Value Bin",   desc: "Everyday essentials and small finds at the lowest price.",  color: "from-[var(--navy-800)]/30 to-[var(--navy-800)]/5", accent: "text-[var(--silver-300)]", border: "border-[var(--navy-700)]/40" },
+  { range: "$5 – $10",  label: "Deal Bin",    desc: "Kitchen, home, and general merchandise at a sweet spot.",   color: "from-[var(--red-700)]/30 to-[var(--red-700)]/5",   accent: "text-[var(--red-300)]",    border: "border-[var(--red-600)]/40"  },
+  { range: "$10 – $15", label: "Premium Bin", desc: "Higher-value items — electronics, tools, and more.",        color: "from-[var(--navy-600)]/30 to-[var(--navy-600)]/5", accent: "text-[var(--navy-200)]",   border: "border-[var(--navy-500)]/40" },
 ];
 
 const DEAL_TYPES = [
@@ -29,24 +29,24 @@ const DEAL_TYPES = [
     label: "Deal of the Tuesday",
     day: "Every Tuesday",
     description: "One special item, one day only — every Tuesday. Come in on a Tuesday and grab it before it's gone. First come, first served.",
-    color: "text-orange-500",
-    bg: "bg-orange-50 border-orange-200",
+    color: "text-[var(--red-600)]",
+    bg: "bg-[var(--red-50)] border-[var(--red-200)]",
   },
   {
     icon: CalendarDays,
     label: "Friday Pallet Specials",
     day: "Every Friday",
     description: "Fresh pallet deals drop every Friday. Handpicked items straight off the pallet at seriously low prices.",
-    color: "text-blue-600",
-    bg: "bg-blue-50 border-blue-200",
+    color: "text-[var(--navy-600)]",
+    bg: "bg-[var(--navy-50)] border-[var(--navy-200)]",
   },
   {
     icon: Package,
     label: "Bundle Deals",
     day: "Ongoing",
     description: "Buy more, save more. Grab matching sets or curated bundles at a steep discount.",
-    color: "text-purple-600",
-    bg: "bg-purple-50 border-purple-200",
+    color: "text-[var(--silver-600)]",
+    bg: "bg-[var(--silver-100)] border-[var(--silver-300)]",
   },
   {
     icon: Tag,
@@ -54,7 +54,7 @@ const DEAL_TYPES = [
     day: "Every Friday",
     description: "Whatever didn't sell from this week's pallet goes clearance next Friday. Last chance prices — once it's gone, it's gone.",
     color: "text-[var(--accent)]",
-    bg: "bg-red-50 border-red-200",
+    bg: "bg-[var(--red-50)] border-[var(--red-200)]",
   },
 ];
 
@@ -139,9 +139,9 @@ export default async function DealsPage() {
               {deals.map((deal) => (
                 <div
                   key={deal.id}
-                  className="rounded-[var(--radius-lg)] border-2 border-[var(--yellow-400)] bg-[var(--card)] p-5"
+                  className="rounded-[var(--radius-lg)] border-2 border-[var(--red-600)] bg-[var(--card)] p-5"
                 >
-                  <span className="inline-block rounded bg-[var(--yellow-400)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-[var(--navy-900)]">
+                  <span className="inline-block rounded bg-[var(--red-600)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white">
                     {deal.type.replace(/_/g, " ")}
                   </span>
                   <h3 className="mt-2 font-display font-bold text-xl">{deal.title}</h3>
@@ -196,7 +196,7 @@ export default async function DealsPage() {
               { icon: Bell,       stat: "Open To All",    label: "Everyone is welcome" },
             ].map(({ icon: Icon, stat, label }) => (
               <div key={label} className="flex flex-col items-center gap-2">
-                <Icon size={28} className="text-[var(--yellow-400)]" aria-hidden />
+                <Icon size={28} className="text-[var(--red-400)]" aria-hidden />
                 <p className="font-display font-black text-3xl">{stat}</p>
                 <p className="text-sm text-white/70">{label}</p>
               </div>

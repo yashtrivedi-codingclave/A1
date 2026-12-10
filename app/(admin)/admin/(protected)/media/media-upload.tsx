@@ -82,7 +82,7 @@ export function MediaUpload() {
         {status === "uploading" ? (
           <Loader2 size={32} className="text-[var(--navy-700)] animate-spin" aria-hidden />
         ) : status === "done" ? (
-          <CheckCircle size={32} className="text-green-500" aria-hidden />
+          <CheckCircle size={32} className="text-[var(--navy-700)]" aria-hidden />
         ) : status === "error" ? (
           <AlertCircle size={32} className="text-[var(--destructive)]" aria-hidden />
         ) : (

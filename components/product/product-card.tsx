@@ -70,7 +70,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
             </span>
           )}
           {product.isClearance && (
-            <span className="rounded-md bg-[var(--yellow-400)] px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-[var(--navy-900)] shadow-sm">
+            <span className="rounded-md bg-[var(--red-600)] px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm">
               Clearance
             </span>
           )}

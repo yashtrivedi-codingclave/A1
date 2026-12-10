@@ -76,8 +76,8 @@ export function PushToggle() {
 
   if (status === "subscribed") {
     return (
-      <Button variant="outline" size="sm" onClick={unsubscribe} className="text-green-700 border-green-300 hover:bg-green-50">
-        <Bell size={14} className="mr-2 text-green-600" />
+      <Button variant="outline" size="sm" onClick={unsubscribe} className="text-[var(--navy-700)] border-[var(--navy-300)] hover:bg-[var(--navy-50)]">
+        <Bell size={14} className="mr-2 text-[var(--navy-600)]" />
         Push Notifications ON
       </Button>
     );

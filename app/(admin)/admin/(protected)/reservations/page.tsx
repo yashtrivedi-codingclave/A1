@@ -160,7 +160,7 @@ export default async function AdminReservationsPage({
                         {r.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })}{" "}
                         {r.expiresAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}
                       </div>
-                      {left && <div className="text-orange-600 text-[10px] font-medium">{left}</div>}
+                      {left && <div className="text-[var(--red-600)] text-[10px] font-medium">{left}</div>}
                     </td>
                     <td className="px-4 py-3">
                       <Badge variant={statusVariant(r.status, expired)} size="sm">

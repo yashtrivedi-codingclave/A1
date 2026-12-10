@@ -14,7 +14,7 @@ export function SavingsBadge({ retail, a1, className }: SavingsBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 rounded bg-[var(--yellow-400)] px-2 py-1 text-[11px] font-black uppercase tracking-wide text-[var(--navy-900)] leading-none",
+        "inline-flex items-center gap-0.5 rounded bg-[var(--red-600)] px-2 py-1 text-[11px] font-black uppercase tracking-wide text-white leading-none",
         className
       )}
       aria-label={`Save ${pct}%`}
@@ -34,7 +34,7 @@ export function SavingsAmountBadge({ amount, className }: SavingsAmountBadgeProp
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded bg-green-100 px-2 py-0.5 text-xs font-bold text-green-800",
+        "inline-flex items-center rounded bg-[var(--navy-50)] px-2 py-0.5 text-xs font-bold text-[var(--navy-800)]",
         className
       )}
     >

@@ -92,14 +92,14 @@ export default async function HomePage() {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold",
                     storeStatus.open
-                      ? "border-green-400/40 bg-green-400/10 text-green-300"
+                      ? "border-white/30 bg-white/10 text-white"
                       : "border-white/20 bg-white/5 text-white/60"
                   )}
                 >
                   <span
                     className={cn(
                       "inline-block h-1.5 w-1.5 rounded-full",
-                      storeStatus.open ? "bg-green-400" : "bg-white/40"
+                      storeStatus.open ? "bg-white" : "bg-white/40"
                     )}
                     aria-hidden
                   />

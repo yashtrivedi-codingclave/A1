@@ -51,7 +51,7 @@ export function ContactForm() {
   if (submitted) {
     return (
       <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <CheckCircle size={48} className="text-green-500" aria-hidden />
+        <CheckCircle size={48} className="text-[var(--navy-700)]" aria-hidden />
         <h3 className="font-bold text-xl">Message Sent!</h3>
         <p className="text-[var(--muted-foreground)]">
           Thanks for reaching out. We&apos;ll get back to you as soon as possible.
