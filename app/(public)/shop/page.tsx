@@ -178,7 +178,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         {products.length === 0 ? (
           <div className="py-20 text-center">
             <p className="text-[var(--muted-foreground)] text-lg">No products found.</p>
-            <p className="text-sm text-[var(--muted-foreground)] mt-2">Check back soon — inventory refreshes every Tuesday!</p>
+            <p className="text-sm text-[var(--muted-foreground)] mt-2">Check back soon — new inventory arrives every week from Home Depot, Costco, Target & Amazon and many more!</p>
             <Button variant="primary" size="md" className="mt-6" asChild>
               <Link href="/shop">View All Products</Link>
             </Button>

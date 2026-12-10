@@ -119,7 +119,7 @@ export default async function HomePage() {
               </h1>
 
               <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg">
-                Shop liquidation deals from Home Depot, Costco, Target & Amazon — 50–80% off retail every time. New inventory arrives every Tuesday.
+                Shop liquidation deals from Home Depot, Costco, Target & Amazon and many more — 50–80% off retail. New inventory arrives every week.
               </p>
 
               {/* CTAs */}
@@ -142,7 +142,7 @@ export default async function HomePage() {
               {/* Trust row */}
               <div className="mt-10 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-x-6 sm:gap-y-3">
                 {[
-                  { icon: Package,       label: "Fresh stock every Tuesday" },
+                  { icon: Package,       label: "Fresh stock every week" },
                   { icon: DoorOpen,      label: "Easy walk-in, no hassle" },
                   { icon: Zap,           label: "Fast checkout" },
                 ].map(({ icon: Icon, label }) => (
@@ -363,8 +363,8 @@ export default async function HomePage() {
               {
                 Icon: RefreshCw,
                 step: "01",
-                title: "Fresh Inventory Every Tuesday",
-                body: "New merchandise arrives regularly from Home Depot, Costco, Target, Amazon and other major retailers — something new every Tuesday.",
+                title: "Fresh Inventory Every Week",
+                body: "New merchandise arrives every week from Home Depot, Costco, Target & Amazon and many more — 50–80% off retail, something new every week.",
                 iconBg: "bg-red-50",
                 iconColor: "text-[var(--red-600)]",
                 stepColor: "text-[var(--red-600)]",

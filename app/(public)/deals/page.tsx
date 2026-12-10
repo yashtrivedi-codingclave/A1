@@ -16,7 +16,7 @@ export const instant = false;
 
 export const metadata: Metadata = {
   title: "Deals & Specials",
-  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. Fresh inventory every week — come early for the best selection.",
+  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. New inventory arrives every week from Home Depot, Costco, Target & Amazon and many more — 50–80% off retail.",
 };
 
 const BIN_TIERS = [
@@ -199,7 +199,7 @@ export default async function DealsPage() {
           <SectionHeading
             eyebrow="How It Works"
             title="Types of Deals We Offer"
-            subtitle="From Tuesday deals to Friday clearance — there's always a reason to come back."
+            subtitle="From weekly deals to Friday clearance — there's always a reason to come back."
             align="center"
             className="mb-8"
           />
@@ -223,8 +223,8 @@ export default async function DealsPage() {
         <section className="rounded-[var(--radius-xl)] bg-[var(--navy-900)] text-white px-6 py-10 sm:px-10">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 text-center">
             {[
-              { icon: Star,       stat: "40–70%",         label: "Off retail prices" },
-              { icon: ShoppingBag, stat: "Every Tuesday", label: "Fresh inventory arrives" },
+              { icon: Star,       stat: "50–80%",         label: "Off retail prices" },
+              { icon: ShoppingBag, stat: "Every Week",    label: "Fresh inventory arrives" },
               { icon: Bell,       stat: "Open To All",    label: "Everyone is welcome" },
             ].map(({ icon: Icon, stat, label }) => (
               <div key={label} className="flex flex-col items-center gap-2">
