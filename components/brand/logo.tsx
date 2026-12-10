@@ -17,7 +17,7 @@ const sizes = {
 
 export function Logo({ size = "md", href = "/", className, src }: LogoProps) {
   const { width, height } = sizes[size];
-  const imgSrc = src ?? process.env.NEXT_PUBLIC_LOGO_URL ?? "/logo.jpg";
+  const imgSrc = src || process.env.NEXT_PUBLIC_LOGO_URL || "/logo.jpg";
 
   const inner = (
     <Image

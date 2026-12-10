@@ -77,7 +77,7 @@ export default async function HomePage() {
         {/* Bottom fade into page */}
         <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[var(--navy-950)] to-transparent" aria-hidden />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 py-16 sm:py-24 md:py-32">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 pt-8 pb-16 sm:pt-10 sm:pb-24 md:pt-14 md:pb-32">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-8 items-center">
 
             {/* ── Left: copy ── */}
