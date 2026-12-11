@@ -38,15 +38,20 @@ export async function POST(req: Request) {
   }
 
   // Upsert each setting
-  await Promise.all(
-    Object.entries(parsed.data).map(([key, value]) =>
-      prisma.setting.upsert({
-        where: { key },
-        update: { value },
-        create: { key, value },
-      })
-    )
-  );
+  try {
+    await Promise.all(
+      Object.entries(parsed.data).map(([key, value]) =>
+        prisma.setting.upsert({
+          where: { key },
+          update: { value },
+          create: { key, value },
+        })
+      )
+    );
+  } catch (error) {
+    console.error("[admin/settings] Failed to save settings:", error);
+    return NextResponse.json({ error: "Could not save settings to database." }, { status: 500 });
+  }
 
   if (Object.hasOwn(parsed.data, "theme.config")) {
     revalidateTag("theme-config", { expire: 0 });

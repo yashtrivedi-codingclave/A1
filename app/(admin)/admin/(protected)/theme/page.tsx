@@ -14,10 +14,20 @@ export default async function AdminThemePage() {
   let library: CustomTheme[] = [];
 
   if (configSetting) {
-    try { activeConfig = JSON.parse(configSetting.value) as ThemeConfig; } catch {}
+    try {
+      const parsed = JSON.parse(configSetting.value) as unknown;
+      if (parsed && typeof parsed === "object" && "preset" in parsed) {
+        activeConfig = parsed as ThemeConfig;
+      }
+    } catch {}
   }
   if (librarySetting) {
-    try { library = JSON.parse(librarySetting.value) as CustomTheme[]; } catch {}
+    try {
+      const parsed = JSON.parse(librarySetting.value) as unknown;
+      if (Array.isArray(parsed)) {
+        library = parsed as CustomTheme[];
+      }
+    } catch {}
   }
 
   return (

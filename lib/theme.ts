@@ -91,15 +91,17 @@ export function generateThemeCSS(config: ThemeConfig): string {
   if (config.preset === "classic") return "";
 
   if (config.preset === "custom") {
-    const p = config.primaryColor ?? "#0b1b3f";
-    const a = config.accentColor ?? "#c1121f";
-    const bg = config.bgColor;
+    const isHex = (v: string | undefined): v is string =>
+      typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v);
+    const p = isHex(config.primaryColor) ? config.primaryColor : "#0b1b3f";
+    const a = isHex(config.accentColor) ? config.accentColor : "#c1121f";
+    const bg = isHex(config.bgColor) ? config.bgColor : undefined;
     const parts = [
       `--navy-900:${p}`, `--navy-800:${p}`, `--navy-700:${p}`,
       `--primary:${p}`, `--red-600:${a}`, `--accent:${a}`,
       `--ring:${a}`, `--price-a1:${a}`,
     ];
-    if (bg && bg !== "#ffffff") parts.push(`--background:${bg}`);
+    if (bg && bg.toLowerCase() !== "#ffffff") parts.push(`--background:${bg}`);
     return parts.join(";");
   }
 

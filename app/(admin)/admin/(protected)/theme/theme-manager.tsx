@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Trash2, Plus, X, Palette, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,7 @@ function LivePreview({ primary, accent, bg }: { primary: string; accent: string;
           <p className="text-sm text-gray-500">Home Depot, Costco, Target & Amazon — 50–80% off retail.</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
-          <button className="px-5 py-2 rounded-lg text-white text-sm font-semibold" style={{ background: "var(--a)" }}>
+          <button type="button" className="px-5 py-2 rounded-lg text-white text-sm font-semibold" style={{ background: "var(--a)" }}>
             Shop Now
           </button>
           <span className="text-xl font-black tabular-nums" style={{ color: "var(--a)" }}>$24.99</span>
@@ -53,13 +54,14 @@ function LivePreview({ primary, accent, bg }: { primary: string; accent: string;
 }
 
 function ColorField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
+  const safePickerValue = /^#[0-9a-f]{6}$/i.test(value) ? value : "#000000";
   return (
     <div className="flex flex-col gap-1.5">
       <Label className="text-xs text-[var(--muted-foreground)]">{label}</Label>
       <div className="flex items-center gap-2">
         <input
           type="color"
-          value={value}
+          value={safePickerValue}
           onChange={(e) => onChange(e.target.value)}
           className="w-10 h-10 rounded-lg border border-[var(--border)] cursor-pointer p-0.5 bg-white shrink-0"
         />
@@ -75,9 +77,19 @@ function ColorField({ label, value, onChange }: { label: string; value: string; 
   );
 }
 
+function createThemeId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `theme-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
+  const router = useRouter();
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [active, setActive] = useState<ThemeConfig>(activeConfig);
-  const [library, setLibrary] = useState<CustomTheme[]>(initialLibrary);
+  const [library, setLibrary] = useState<CustomTheme[]>(Array.isArray(initialLibrary) ? initialLibrary : []);
 
   // create form state
   const [creating, setCreating] = useState(false);
@@ -85,10 +97,18 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
   const [formPrimary, setFormPrimary] = useState("#0b1b3f");
   const [formAccent, setFormAccent] = useState("#c1121f");
   const [formBg, setFormBg] = useState("#ffffff");
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [creatingAction, setCreatingAction] = useState<"apply" | "save" | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [saveSettings, { isLoading: busy }] = useSaveAdminSettingsMutation();
+
+  useEffect(() => {
+    if (creating) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      nameInputRef.current?.focus();
+    }
+  }, [creating]);
 
   function showFlash(msg: string, type: "success" | "error" = "success") {
     setFlash(msg);
@@ -102,7 +122,9 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       await saveSettings(payload).unwrap();
       return true;
     } catch (cause) {
-      showFlash(getApiErrorMessage(cause, "Could not save settings. Please try again."), "error");
+      const msg = getApiErrorMessage(cause, "Could not save settings. Please try again.");
+      setFormError(msg);
+      showFlash(msg, "error");
       return false;
     }
   }
@@ -110,7 +132,11 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
   async function applyPreset(key: string) {
     const config: ThemeConfig = { preset: key as ThemeConfig["preset"] };
     const ok = await postSettings({ "theme.config": JSON.stringify(config) });
-    if (ok) { setActive(config); showFlash("Theme applied!"); }
+    if (ok) {
+      setActive(config);
+      showFlash("Theme applied!");
+      router.refresh();
+    }
   }
 
   async function applyCustom(theme: CustomTheme) {
@@ -122,24 +148,41 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       customId: theme.id,
     };
     const ok = await postSettings({ "theme.config": JSON.stringify(config) });
-    if (ok) { setActive(config); showFlash("Theme applied!"); }
+    if (ok) {
+      setActive(config);
+      showFlash("Theme applied!");
+      router.refresh();
+    }
   }
 
   async function saveTheme(apply: boolean) {
-    if (!formName.trim()) { showFlash("Please enter a theme name.", "error"); return; }
+    setFormError(null);
+    const trimmedName = formName.trim();
+    if (!trimmedName) {
+      const msg = "Please enter a theme name.";
+      setFormError(msg);
+      showFlash(msg, "error");
+      nameInputRef.current?.focus();
+      return;
+    }
+    const primary = formPrimary.trim();
+    const accent = formAccent.trim();
+    const bg = formBg.trim();
     const validColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
-    if (![formPrimary, formAccent, formBg].every(validColor)) {
-      showFlash("Enter valid 6-digit hex colours.", "error");
+    if (![primary, accent, bg].every(validColor)) {
+      const msg = "Enter valid 6-digit hex colours (e.g. #0b1b3f).";
+      setFormError(msg);
+      showFlash(msg, "error");
       return;
     }
     setCreatingAction(apply ? "apply" : "save");
 
     const newTheme: CustomTheme = {
-      id: crypto.randomUUID(),
-      name: formName.trim(),
-      primaryColor: formPrimary,
-      accentColor: formAccent,
-      bgColor: formBg,
+      id: createThemeId(),
+      name: trimmedName,
+      primaryColor: primary,
+      accentColor: accent,
+      bgColor: bg,
       createdAt: new Date().toISOString(),
     };
     const newLibrary = [...library, newTheme];
@@ -168,7 +211,9 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       setFormPrimary("#0b1b3f");
       setFormAccent("#c1121f");
       setFormBg("#ffffff");
+      setFormError(null);
       showFlash(apply ? "Theme created and applied!" : "Theme saved to library.");
+      router.refresh();
     }
     setCreatingAction(null);
   }
@@ -185,6 +230,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
         setActive(config);
       }
       showFlash("Theme deleted.");
+      router.refresh();
     }
   }
 
@@ -193,6 +239,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
     setFormPrimary("#0b1b3f");
     setFormAccent("#c1121f");
     setFormBg("#ffffff");
+    setFormError(null);
     setCreating(true);
   }
 
@@ -259,10 +306,10 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
         <div className="flex items-center justify-between gap-4">
           <div>
             <h2 className="font-semibold text-base">My Custom Themes</h2>
-            <p className="text-sm text-[var(--muted-foreground)]">Themes you've created. Apply or delete any time.</p>
+            <p className="text-sm text-[var(--muted-foreground)]">Themes you&apos;ve created. Apply or delete any time.</p>
           </div>
           {!creating && (
-            <Button variant="outline" size="sm" onClick={openCreate} className="shrink-0 gap-1.5">
+            <Button type="button" variant="outline" size="sm" onClick={openCreate} className="shrink-0 gap-1.5">
               <Plus size={14} /> Create Theme
             </Button>
           )}
@@ -275,7 +322,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
               <p className="font-medium text-sm">No custom themes yet</p>
               <p className="text-xs text-[var(--muted-foreground)] mt-0.5">Create your own colour scheme below.</p>
             </div>
-            <Button variant="outline" size="sm" onClick={openCreate} className="gap-1.5">
+            <Button type="button" variant="outline" size="sm" onClick={openCreate} className="gap-1.5">
               <Plus size={14} /> Create Theme
             </Button>
           </div>
@@ -336,10 +383,17 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
 
         {/* ── Create form ──────────────────────────────────── */}
         {creating && (
-          <div className="rounded-xl border border-[var(--border)] bg-white p-6 flex flex-col gap-6">
+          <form
+            ref={formRef}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void saveTheme(true);
+            }}
+            className="rounded-xl border border-[var(--border)] bg-white p-6 flex flex-col gap-6"
+          >
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-sm">New Theme</h3>
-              <button disabled={busy} onClick={() => setCreating(false)} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50">
+              <button type="button" disabled={busy} onClick={() => setCreating(false)} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50">
                 <X size={16} />
               </button>
             </div>
@@ -347,12 +401,18 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
             {/* Name */}
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="theme-name">Theme Name</Label>
-              <Input
+              <input
+                ref={nameInputRef}
                 id="theme-name"
                 value={formName}
-                onChange={(e) => setFormName(e.target.value)}
+                onChange={(e) => {
+                  setFormName(e.target.value);
+                  if (formError) setFormError(null);
+                }}
                 placeholder="e.g. Summer Sale, Dark Mode, Brand 2025…"
                 maxLength={40}
+                disabled={busy}
+                className="flex h-11 w-full rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-4 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] transition-colors focus:outline-none focus:ring-2 focus:ring-[var(--ring)] focus:border-transparent disabled:cursor-not-allowed disabled:opacity-50"
               />
             </div>
 
@@ -369,23 +429,29 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
               <LivePreview primary={formPrimary} accent={formAccent} bg={formBg} />
             </div>
 
+            {formError && (
+              <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+                {formError}
+              </p>
+            )}
+
             {/* Actions */}
             <div className="flex items-center gap-2 flex-wrap">
-              <Button variant="primary" size="md" disabled={busy} onClick={() => saveTheme(true)}>
+              <Button type="submit" variant="primary" size="md" disabled={busy}>
                 {busy && creatingAction === "apply" ? (
                   <><Loader2 size={14} className="animate-spin" /> Creating…</>
                 ) : "Save & Apply"}
               </Button>
-              <Button variant="outline" size="md" disabled={busy} onClick={() => saveTheme(false)}>
+              <Button type="button" variant="outline" size="md" disabled={busy} onClick={() => saveTheme(false)}>
                 {busy && creatingAction === "save" ? (
                   <><Loader2 size={14} className="animate-spin" /> Creating…</>
                 ) : "Save Only"}
               </Button>
-              <Button variant="outline" size="md" disabled={busy} onClick={() => setCreating(false)}>
+              <Button type="button" variant="outline" size="md" disabled={busy} onClick={() => setCreating(false)}>
                 Cancel
               </Button>
             </div>
-          </div>
+          </form>
         )}
       </section>
     </div>
