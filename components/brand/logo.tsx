@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { isCloudinaryImageUrl, storefrontImages } from "@/lib/storefront-images";
+import { isCloudinaryImageUrl, resolveBrandLogo } from "@/lib/storefront-images";
 
 interface LogoProps {
   size?: "sm" | "md" | "lg";
@@ -18,7 +18,9 @@ const sizes = {
 
 export function Logo({ size = "md", href = "/", className, src }: LogoProps) {
   const { width, height } = sizes[size];
-  const imgSrc = [src, process.env.NEXT_PUBLIC_LOGO_URL].find(isCloudinaryImageUrl) ?? storefrontImages.logo;
+  const imgSrc = isCloudinaryImageUrl(src)
+    ? src
+    : resolveBrandLogo(process.env.NEXT_PUBLIC_LOGO_URL);
 
   const inner = (
     <Image

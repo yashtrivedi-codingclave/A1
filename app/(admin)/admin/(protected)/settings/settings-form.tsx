@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
+import { cloudinaryFaviconUrl, storefrontImages } from "@/lib/storefront-images";
 
 interface SettingsFormProps {
   initialData: Record<string, string>;
@@ -18,10 +19,10 @@ const FIELDS = [
   { key: "address",        label: "Address",              type: "text" },
   { key: "domain",         label: "Site Domain",          type: "text", placeholder: "https://a1liquidation.example" },
   { key: "googleReviewUrl",label: "Google Review URL",    type: "url" },
-  { key: "socialFacebook", label: "Facebook URL",         type: "url" },
-  { key: "socialInstagram",label: "Instagram URL",        type: "url" },
-  { key: "socialYouTube",  label: "YouTube URL",          type: "url" },
-  { key: "socialTikTok",   label: "TikTok URL",           type: "url" },
+  { key: "socialFacebook", label: "Facebook URL",         type: "url", placeholder: "https://facebook.com/your-page" },
+  { key: "socialInstagram",label: "Instagram URL",        type: "url", placeholder: "https://instagram.com/your-page" },
+  { key: "socialYouTube",  label: "YouTube URL",          type: "url", placeholder: "https://youtube.com/@your-channel" },
+  { key: "socialTikTok",   label: "TikTok URL",           type: "url", placeholder: "https://tiktok.com/@your-page" },
 ];
 
 export function SettingsForm({ initialData }: SettingsFormProps) {
@@ -53,7 +54,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
       setLogoError(json.error ?? "Upload failed");
       return;
     }
-    setData((d) => ({ ...d, logoUrl: json.asset!.url }));
+    setData((d) => ({ ...d, logoUrl: json.asset!.url, faviconUrl: json.asset!.url }));
   }
 
   async function handleFaviconUpload(files: FileList | null) {
@@ -104,11 +105,12 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         <Label>Store Logo</Label>
         <div className="flex items-center gap-4">
           <div className="relative h-14 w-40 rounded-lg border border-[var(--border)] bg-[var(--muted)] overflow-hidden flex items-center justify-center">
-            {data.logoUrl ? (
-              <Image src={data.logoUrl} alt="Logo preview" fill className="object-contain p-1" />
-            ) : (
-              <span className="text-xs text-[var(--muted-foreground)]">No logo</span>
-            )}
+            <Image
+              src={data.logoUrl || storefrontImages.logo}
+              alt="Logo preview"
+              fill
+              className="object-contain p-1"
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <input
@@ -132,7 +134,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
               )}
             </Button>
             {logoError && <p className="text-xs text-red-600">{logoError}</p>}
-            <p className="text-xs text-[var(--muted-foreground)]">JPEG, PNG, WebP · max 10 MB</p>
+            <p className="text-xs text-[var(--muted-foreground)]">Uploads to Cloudinary · also used as the favicon</p>
           </div>
         </div>
       </div>
@@ -142,11 +144,12 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         <Label>Favicon</Label>
         <div className="flex items-center gap-4">
           <div className="relative h-10 w-10 rounded-lg border border-[var(--border)] bg-[var(--muted)] overflow-hidden flex items-center justify-center">
-            {data.faviconUrl ? (
-              <Image src={data.faviconUrl} alt="Favicon preview" fill className="object-contain p-1" />
-            ) : (
-              <span className="text-[10px] text-[var(--muted-foreground)]">None</span>
-            )}
+            <Image
+              src={cloudinaryFaviconUrl(data.faviconUrl || data.logoUrl || storefrontImages.favicon, 64)}
+              alt="Favicon preview"
+              fill
+              className="object-contain p-1"
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <input
@@ -170,7 +173,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
               )}
             </Button>
             {faviconError && <p className="text-xs text-red-600">{faviconError}</p>}
-            <p className="text-xs text-[var(--muted-foreground)]">PNG, ICO, SVG · recommended 32×32 or 64×64</p>
+            <p className="text-xs text-[var(--muted-foreground)]">Cloudinary · defaults to the store logo</p>
           </div>
         </div>
       </div>

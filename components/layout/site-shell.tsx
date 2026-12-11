@@ -39,6 +39,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         phone={s.phone}
         email={s.email}
         address={s.address}
+        logoSrc={s.logoUrl}
         social={{
           facebook:  s.socialFacebook  || undefined,
           instagram: s.socialInstagram || undefined,

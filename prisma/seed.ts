@@ -61,6 +61,8 @@ const SETTINGS: Record<string, unknown> = {
   socialTikTok:    "",
   socialYouTube:   "",
   socialThreads:   "",
+  logoUrl:         "https://res.cloudinary.com/pjszdkk9/image/upload/v1796983870/a1liquidation/storefront/logo.jpg",
+  faviconUrl:      "https://res.cloudinary.com/pjszdkk9/image/upload/v1796992621/a1liquidation/storefront/favicon-from-logo.png",
   googleReviewUrl: "",
   domain:          "",
   showSampleReviews: false,

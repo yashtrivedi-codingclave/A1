@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
@@ -39,6 +40,9 @@ export async function POST(req: Request) {
       })
     )
   );
+
+  revalidateTag("favicon", { expire: 0 });
+  revalidatePath("/", "layout");
 
   return NextResponse.json({ ok: true });
 }

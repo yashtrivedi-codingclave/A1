@@ -1,7 +1,33 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { MapPin, Phone, Clock, Mail, CreditCard } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { Facebook, Instagram, Youtube } from "lucide-react";
+
+function FacebookIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M14 8.5V6.8c0-.7.5-1.3 1.2-1.3H17V3h-2.3C12.6 3 11 4.6 11 6.7v1.8H9v2.7h2V21h3v-9.8h2.3l.4-2.7H14Z" />
+    </svg>
+  );
+}
+
+function InstagramIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="17" height="17" rx="4.5" />
+      <circle cx="12" cy="12" r="3.6" />
+      <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function YoutubeIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M22.5 7.2a3 3 0 0 0-2.1-2.1C18.7 4.6 12 4.6 12 4.6s-6.7 0-8.4.5A3 3 0 0 0 1.5 7.2 31 31 0 0 0 1 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.7.5 8.4.5 8.4.5s6.7 0 8.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 23 12a31 31 0 0 0-.5-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z" />
+    </svg>
+  );
+}
 
 function TikTokIcon({ size = 16 }: { size?: number }) {
   return (
@@ -43,11 +69,48 @@ interface FooterProps {
   email?: string;
   address?: string;
   hours?: string;
+  logoSrc?: string | null;
   social?: SocialLinks;
 }
 
-export function Footer({ phone, email, address, hours, social }: FooterProps) {
-  const hasSocial = social && Object.values(social).some(Boolean);
+function socialHref(value?: string) {
+  const url = value?.trim();
+  if (!url) return undefined;
+  if (/^https?:\/\//i.test(url)) return url;
+  return `https://${url}`;
+}
+
+function SocialIcon({
+  href,
+  label,
+  children,
+}: {
+  href?: string;
+  label: string;
+  children: ReactNode;
+}) {
+  const className = "text-white/50 hover:text-white transition-colors";
+  if (!href) {
+    return (
+      <span className={className} aria-label={label} title={label}>
+        {children}
+      </span>
+    );
+  }
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={className}
+      aria-label={label}
+    >
+      {children}
+    </a>
+  );
+}
+
+export function Footer({ phone, email, address, hours, logoSrc, social }: FooterProps) {
   return (
     <footer className="bg-[var(--navy-900)] text-white/80">
       {/* Main footer */}
@@ -56,7 +119,7 @@ export function Footer({ phone, email, address, hours, social }: FooterProps) {
           {/* Brand column */}
           <div className="flex flex-col gap-4">
             <div className="inline-block bg-white rounded-md px-2 py-1 self-start">
-              <Logo size="sm" href="/" />
+              <Logo size="sm" href="/" src={logoSrc} />
             </div>
             <p className="text-sm leading-relaxed">
               Big savings on household goods, electronics, and more.
@@ -87,35 +150,21 @@ export function Footer({ phone, email, address, hours, social }: FooterProps) {
                 </li>
               )}
             </ul>
-            {/* Social icons */}
-            {hasSocial && (
-              <div className="flex items-center gap-3 mt-1" aria-label="Social media">
-                {social!.facebook && (
-                  <a href={social!.facebook} target="_blank" rel="noopener noreferrer"
-                    className="text-white/50 hover:text-white transition-colors" aria-label="Facebook">
-                    <Facebook size={18} />
-                  </a>
-                )}
-                {social!.instagram && (
-                  <a href={social!.instagram} target="_blank" rel="noopener noreferrer"
-                    className="text-white/50 hover:text-white transition-colors" aria-label="Instagram">
-                    <Instagram size={18} />
-                  </a>
-                )}
-                {social!.youtube && (
-                  <a href={social!.youtube} target="_blank" rel="noopener noreferrer"
-                    className="text-white/50 hover:text-white transition-colors" aria-label="YouTube">
-                    <Youtube size={18} />
-                  </a>
-                )}
-                {social!.tiktok && (
-                  <a href={social!.tiktok} target="_blank" rel="noopener noreferrer"
-                    className="text-white/50 hover:text-white transition-colors" aria-label="TikTok">
-                    <TikTokIcon size={18} />
-                  </a>
-                )}
-              </div>
-            )}
+            {/* Social icons — URLs come from Admin → Settings */}
+            <div className="flex items-center gap-3 mt-1" aria-label="Social media">
+              <SocialIcon href={socialHref(social?.facebook)} label="Facebook">
+                <FacebookIcon size={18} />
+              </SocialIcon>
+              <SocialIcon href={socialHref(social?.instagram)} label="Instagram">
+                <InstagramIcon size={18} />
+              </SocialIcon>
+              <SocialIcon href={socialHref(social?.youtube)} label="YouTube">
+                <YoutubeIcon size={18} />
+              </SocialIcon>
+              <SocialIcon href={socialHref(social?.tiktok)} label="TikTok">
+                <TikTokIcon size={18} />
+              </SocialIcon>
+            </div>
           </div>
 
           {/* Shop */}

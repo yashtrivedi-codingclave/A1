@@ -7,7 +7,11 @@ import { ThemeInjector } from "@/components/theme-injector";
 import { GoogleAnalytics, GoogleTagManager, MetaPixel } from "@/components/analytics";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { prisma } from "@/lib/prisma";
-import { isCloudinaryImageUrl, storefrontImages } from "@/lib/storefront-images";
+import {
+  cloudinaryFaviconUrl,
+  resolveBrandFavicon,
+  storefrontImages,
+} from "@/lib/storefront-images";
 
 function validAnalyticsId(value: string | undefined, pattern: RegExp) {
   const id = value?.trim();
@@ -34,16 +38,21 @@ const inter = Inter({
   preload: true,
 });
 
-const getFavicon = unstable_cache(
-  () => prisma.setting.findUnique({ where: { key: "faviconUrl" } }).catch(() => null),
+const getBrandIcons = unstable_cache(
+  () =>
+    prisma.setting
+      .findMany({ where: { key: { in: ["faviconUrl", "logoUrl"] } } })
+      .catch(() => []),
   ["favicon"],
-  { revalidate: 3600 }
+  { revalidate: 3600, tags: ["favicon"] }
 );
 
 export async function generateMetadata(): Promise<Metadata> {
-  const favicon = await getFavicon();
-  const customIcon = isCloudinaryImageUrl(favicon?.value) ? favicon.value : undefined;
-  const icon = customIcon ?? storefrontImages.favicon;
+  const rows = await getBrandIcons();
+  const settings = Object.fromEntries(rows.map((row) => [row.key, row.value]));
+  const source = resolveBrandFavicon(settings.logoUrl, settings.faviconUrl);
+  const icon = cloudinaryFaviconUrl(source, 64);
+  const apple = cloudinaryFaviconUrl(source, 180);
 
   return {
     metadataBase: new URL(
@@ -79,7 +88,14 @@ export async function generateMetadata(): Promise<Metadata> {
       images: [storefrontImages.social],
     },
     robots: { index: true, follow: true },
-    icons: { icon, shortcut: icon, apple: customIcon },
+    icons: {
+      icon: [
+        { url: icon, type: "image/png", sizes: "64x64" },
+        { url: cloudinaryFaviconUrl(source, 32), type: "image/png", sizes: "32x32" },
+      ],
+      shortcut: icon,
+      apple: { url: apple, type: "image/png", sizes: "180x180" },
+    },
   };
 }
 
