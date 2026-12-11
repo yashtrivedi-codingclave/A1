@@ -3,6 +3,7 @@ config({ path: ".env.local" });
 import { PrismaClient } from "../app/generated/prisma/client";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { isCloudinaryImageUrl } from "../lib/storefront-images";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
 const adapter = new PrismaPg(pool);
@@ -14,8 +15,12 @@ async function main() {
   const altText = process.argv[4] ?? "";
 
   if (!slug || !imageUrl) {
-    console.error("Usage: npx tsx scripts/save-hd-image.ts <slug-pattern> <imageUrl> [altText]");
+    console.error("Usage: npx tsx scripts/save-hd-image.ts <slug-pattern> <cloudinaryImageUrl> [altText]");
     process.exit(1);
+  }
+
+  if (!isCloudinaryImageUrl(imageUrl)) {
+    throw new Error("Upload the product image to Cloudinary first.");
   }
 
   const product = await prisma.product.findFirst({

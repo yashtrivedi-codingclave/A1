@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { z } from "zod";
 
 const schema = z.object({
@@ -17,7 +18,10 @@ const schema = z.object({
   isFeatured:  z.boolean().default(false),
   isNewArrival:z.boolean().default(false),
   isClearance: z.boolean().default(false),
-  images:      z.array(z.object({ url: z.string().url(), alt: z.string().optional().nullable() })).default([]),
+  images:      z.array(z.object({
+    url: z.string().refine(isCloudinaryImageUrl, "Upload the product image to Cloudinary"),
+    alt: z.string().optional().nullable(),
+  })).default([]),
 });
 
 export async function POST(req: Request) {

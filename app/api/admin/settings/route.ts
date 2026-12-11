@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { z } from "zod";
 
 const schema = z.record(z.string(), z.string().max(2000));
@@ -21,6 +22,11 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Validation failed" }, { status: 422 });
+  }
+
+  const { logoUrl, faviconUrl } = parsed.data;
+  if ([logoUrl, faviconUrl].some((value) => value && !isCloudinaryImageUrl(value))) {
+    return NextResponse.json({ error: "Upload the logo and favicon to Cloudinary" }, { status: 422 });
   }
 
   // Upsert each setting

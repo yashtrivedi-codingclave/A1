@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { storefrontImages } from "@/lib/storefront-images";
 import { PriceTag } from "@/components/brand/price-tag";
 import { ConditionBadge } from "@/components/brand/condition-badge";
 import { WishlistToggle } from "@/components/product/wishlist-toggle";
@@ -83,7 +84,7 @@ export function ProductCard({ product, className, imagePriority = false }: Produ
             />
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
-              <img src="/placeholder-product.svg" alt="" className="w-16 h-16 opacity-30" />
+              <Image src={storefrontImages.placeholder} alt="" width={64} height={64} unoptimized className="w-16 h-16 opacity-30" />
             </div>
           )}
 

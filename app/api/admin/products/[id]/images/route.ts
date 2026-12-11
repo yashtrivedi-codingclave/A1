@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { z } from "zod";
 
 const addSchema = z.object({
-  url: z.string().url(),
+  url: z.string().refine(isCloudinaryImageUrl, "Upload the product image to Cloudinary"),
   alt: z.string().optional().nullable(),
 });
 

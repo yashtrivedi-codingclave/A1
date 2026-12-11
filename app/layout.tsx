@@ -7,6 +7,7 @@ import { ThemeInjector } from "@/components/theme-injector";
 import { GoogleAnalytics, GoogleTagManager, MetaPixel } from "@/components/analytics";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
 import { prisma } from "@/lib/prisma";
+import { isCloudinaryImageUrl, storefrontImages } from "@/lib/storefront-images";
 
 function validAnalyticsId(value: string | undefined, pattern: RegExp) {
   const id = value?.trim();
@@ -41,6 +42,8 @@ const getFavicon = unstable_cache(
 
 export async function generateMetadata(): Promise<Metadata> {
   const favicon = await getFavicon();
+  const customIcon = isCloudinaryImageUrl(favicon?.value) ? favicon.value : undefined;
+  const icon = customIcon ?? storefrontImages.favicon;
 
   return {
     metadataBase: new URL(
@@ -67,22 +70,16 @@ export async function generateMetadata(): Promise<Metadata> {
       title: "A1 Liquidation & Bargain Outlet | Shop More. Spend Less.",
       description:
         "Big savings on everyday essentials, electronics & more in Montgomery, AL.",
-      images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "A1 Liquidation & Bargain Outlet" }],
+      images: [{ url: storefrontImages.social, width: 1200, height: 630, alt: "A1 Liquidation & Bargain Outlet" }],
     },
     twitter: {
       card: "summary_large_image",
       title: "A1 Liquidation & Bargain Outlet",
       description: "Say No To Retail Prices. Shop smart. Save more.",
-      images: ["/og-default.png"],
+      images: [storefrontImages.social],
     },
     robots: { index: true, follow: true },
-    ...(favicon?.value && {
-      icons: {
-        icon:     favicon.value,
-        shortcut: favicon.value,
-        apple:    favicon.value,
-      },
-    }),
+    icons: { icon, shortcut: icon, apple: customIcon },
   };
 }
 

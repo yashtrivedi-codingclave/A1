@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { storefrontImages } from "@/lib/storefront-images";
 import { getCachedProduct, getCachedRelatedProducts, getCachedProductReviews } from "@/lib/cached";
 import { PriceTag } from "@/components/brand/price-tag";
 import { SavingsBadge } from "@/components/brand/savings-badge";
@@ -121,7 +122,7 @@ export default async function ProductPage({ params }: Props) {
               />
             ) : (
               <div className="absolute inset-0 flex items-center justify-center">
-                <img src="/placeholder-product.svg" alt="" className="w-24 h-24 opacity-20" />
+                <Image src={storefrontImages.placeholder} alt="" width={96} height={96} unoptimized className="w-24 h-24 opacity-20" />
               </div>
             )}
             {product.isNewArrival && (

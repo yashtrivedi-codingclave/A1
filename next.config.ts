@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { storefrontImages } from "./lib/storefront-images";
 
 const securityHeaders = [
   { key: "X-DNS-Prefetch-Control",    value: "on" },
@@ -15,6 +16,15 @@ const staticAssetHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [
+      { source: "/logo.jpg", destination: storefrontImages.logo, permanent: false },
+      { source: "/placeholder-product.svg", destination: storefrontImages.placeholder, permanent: false },
+      { source: "/og-default.png", destination: storefrontImages.social, permanent: false },
+      { source: "/og-default.svg", destination: storefrontImages.social, permanent: false },
+      { source: "/favicon.ico", destination: storefrontImages.favicon, permanent: false },
+    ];
+  },
 
   async headers() {
     return [
@@ -46,13 +56,11 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    loader: "custom",
+    loaderFile: "./lib/cloudinary-image-loader.ts",
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
     ],
-    // Serve modern WebP/AVIF automatically
-    formats: ["image/avif", "image/webp"],
-    // Cache optimised images for 7 days on the CDN edge
-    minimumCacheTTL: 604800,
   },
 
   turbopack: {

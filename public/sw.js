@@ -1,11 +1,13 @@
+const notificationIcon = "https://res.cloudinary.com/pjszdkk9/image/upload/v1796983870/a1liquidation/storefront/logo.jpg";
+
 self.addEventListener("push", (event) => {
   if (!event.data) return;
   const { title, body, url } = event.data.json();
   event.waitUntil(
     self.registration.showNotification(title, {
       body,
-      icon: "/logo.jpg",
-      badge: "/logo.jpg",
+      icon: notificationIcon,
+      badge: notificationIcon,
       data: { url },
       requireInteraction: true,
     })

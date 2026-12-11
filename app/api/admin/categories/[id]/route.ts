@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { z } from "zod";
 
 const schema = z.object({
-  image: z.string().url().nullable().optional(),
+  image: z.string().refine(isCloudinaryImageUrl, "Upload the category image to Cloudinary").nullable().optional(),
   name:  z.string().min(1).max(100).optional(),
   isActive: z.boolean().optional(),
 });
