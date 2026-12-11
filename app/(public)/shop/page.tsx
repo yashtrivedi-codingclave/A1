@@ -75,7 +75,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       : prisma.product.findMany({
           where: baseWhere,
           include: { images: { take: 1 } },
-          orderBy,
+          orderBy: [orderBy, { slug: "asc" }],
           take,
           skip,
         }).catch(() => []),
@@ -92,7 +92,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           };
           return savings(b) - savings(a)
             || Number(b.isClearance) - Number(a.isClearance)
-            || b.createdAt.getTime() - a.createdAt.getTime();
+            || b.createdAt.getTime() - a.createdAt.getTime()
+            || a.slug.localeCompare(b.slug);
         })
         .slice(skip, skip + take)
     : pagedProducts ?? [];
