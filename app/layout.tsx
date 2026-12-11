@@ -117,7 +117,7 @@ export default function RootLayout({
         {GA_ID  && <Suspense fallback={null}><GoogleAnalytics gaId={GA_ID} /></Suspense>}
         {GTM_ID && <Suspense fallback={null}><GoogleTagManager gtmId={GTM_ID} /></Suspense>}
         {META_PIXEL_ID && <Suspense fallback={null}><MetaPixel pixelId={META_PIXEL_ID} /></Suspense>}
-        <ScrollToTop />
+        <Suspense fallback={null}><ScrollToTop /></Suspense>
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>

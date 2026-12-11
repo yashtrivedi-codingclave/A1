@@ -42,7 +42,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
       <AdminNavProvider>
         <div className="flex min-h-svh bg-[var(--muted)]">
-        <Suspense fallback={<AdminSidebar />}>
+        <Suspense
+          fallback={
+            <aside className="hidden lg:flex w-56 shrink-0 flex-col border-r border-[var(--border)] bg-white" />
+          }
+        >
           <AdminSidebarWithBadges />
         </Suspense>
         <div className="flex flex-1 flex-col min-w-0">
