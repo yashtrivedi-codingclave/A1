@@ -7,8 +7,23 @@ import { ABOUT_PAGE_TITLE, parseAboutContent } from "@/lib/about-content";
 
 export const instant = false;
 
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+function fmt12(time: string) {
+  const [h, m] = time.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const hour = h % 12 || 12;
+  return m === 0 ? `${hour} ${ampm}` : `${hour}:${m.toString().padStart(2, "0")} ${ampm}`;
+}
+
 async function getAboutPage() {
   return prisma.page.findUnique({ where: { slug: "about" } }).catch(() => null);
+}
+
+async function getBusinessHours() {
+  return prisma.businessHours
+    .findMany({ orderBy: { dayOfWeek: "asc" } })
+    .catch(() => [] as never[]);
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +35,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const page = await getAboutPage();
+  const [page, dbHours] = await Promise.all([getAboutPage(), getBusinessHours()]);
   const content = parseAboutContent(page?.richText);
   const storyParagraphs = content.story.split(/\n\s*\n/).filter(Boolean);
 
@@ -73,12 +88,29 @@ export default async function AboutPage() {
           </section>
         )}
 
-        {content.storeHours && (
-          <section className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6">
-            <h2 className="font-display text-2xl font-black mb-3">Store Hours</h2>
+        <section className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-6">
+          <h2 className="font-display text-2xl font-black mb-4">Store Hours</h2>
+          {dbHours.length > 0 ? (
+            <ul className="space-y-1.5">
+              {dbHours.map((h: { dayOfWeek: number; isClosed: boolean; openTime: string | null; closeTime: string | null }) => (
+                <li key={h.dayOfWeek} className="flex justify-between text-sm">
+                  <span className="font-medium">{DAY_NAMES[h.dayOfWeek]}</span>
+                  <span className={h.isClosed ? "text-[var(--red-600)]" : "text-[var(--muted-foreground)]"}>
+                    {h.isClosed
+                      ? "Closed"
+                      : h.openTime && h.closeTime
+                      ? `${fmt12(h.openTime)} – ${fmt12(h.closeTime)}`
+                      : "Open"}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : content.storeHours ? (
             <p className="whitespace-pre-line text-sm text-[var(--muted-foreground)] leading-relaxed">{content.storeHours}</p>
-          </section>
-        )}
+          ) : (
+            <p className="text-sm text-[var(--muted-foreground)]">Call us at (334) 239-7069 for current hours.</p>
+          )}
+        </section>
 
         <section className="rounded-[var(--radius-lg)] bg-[var(--muted)] p-6">
           <h3 className="font-bold mb-2">A Note on Inventory</h3>
