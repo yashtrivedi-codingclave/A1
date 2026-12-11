@@ -243,7 +243,7 @@ export function Footer({ phone, email, address, hours, logoSrc, social }: Footer
               © A1 Liquidation &amp; Bargain Outlet. All rights reserved.
             </p>
             <p className="text-xs text-white/30">
-              No returns or exchanges · Exchanges on manager approval only · All sales final
+              No Returns.Exchange on Manager Approval Only · All sales final
             </p>
             <p className="text-xs text-white/40">
               Website by{" "}

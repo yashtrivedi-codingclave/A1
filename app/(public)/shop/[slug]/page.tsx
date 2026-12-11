@@ -247,7 +247,7 @@ export default async function ProductPage({ params }: Props) {
             <div className="flex items-center gap-2 rounded-lg border border-[var(--red-600)]/30 bg-[var(--red-600)]/5 px-3 py-2.5">
               <AlertTriangle size={13} className="shrink-0 text-[var(--red-600)]" aria-hidden />
               <p className="text-xs font-semibold text-[var(--red-600)]">
-                No returns or exchanges · Exchanges on manager approval only
+                No Returns.Exchange on Manager Approval Only
               </p>
             </div>
           </div>
