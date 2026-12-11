@@ -6,7 +6,7 @@ export default function PublicLoading() {
       <span className="sr-only">Loading page content…</span>
 
       {/* Hero / Page Header skeleton */}
-      <div className="bg-[var(--navy-950)] py-12">
+      <div className="bg-[var(--hero-bg,var(--navy-950))] py-12">
         <div className="mx-auto max-w-7xl space-y-4 px-4 sm:px-6 lg:px-8">
           <Skeleton className="h-4 w-32 bg-white/15" />
           <Skeleton className="h-9 w-72 bg-white/20 sm:w-96" />

@@ -16,6 +16,7 @@
   --navy-800: #122047;
   --navy-900: #0b1b3f;   /* primary — logo wordmark */
   --navy-950: #060e22;
+  --hero-bg:  var(--navy-950);
 
   /* Red scale (CTA, promo, arc) */
   --red-50:  #fdf1f1;

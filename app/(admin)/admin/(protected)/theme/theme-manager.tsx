@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, Trash2, Plus, X, Palette, Loader2 } from "lucide-react";
+import { CheckCircle2, Trash2, Plus, X, Palette, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,8 +10,12 @@ import { cn } from "@/lib/utils";
 import { useSaveAdminSettingsMutation } from "@/lib/services/api";
 import { getApiErrorMessage } from "@/lib/api-error";
 import {
-  PRESETS, PRESET_ORDER,
-  type ThemeConfig, type CustomTheme,
+  PRESETS,
+  PRESET_ORDER,
+  getDefaultHeroBg,
+  getEffectiveHeroBg,
+  type ThemeConfig,
+  type CustomTheme,
 } from "@/lib/theme";
 
 interface Props {
@@ -19,34 +23,50 @@ interface Props {
   library: CustomTheme[];
 }
 
-function LivePreview({ primary, accent, bg }: { primary: string; accent: string; bg: string }) {
+function LivePreview({
+  primary,
+  accent,
+  bg,
+  heroBg,
+}: {
+  primary: string;
+  accent: string;
+  bg: string;
+  heroBg: string;
+}) {
   return (
     <div
       className="rounded-xl border border-[var(--border)] overflow-hidden shadow-sm"
-      style={{ "--p": primary, "--a": accent, "--b": bg } as React.CSSProperties}
+      style={{ "--p": primary, "--a": accent, "--b": bg, "--h": heroBg } as React.CSSProperties}
     >
-      <div className="flex items-center gap-3 px-4 py-3" style={{ background: "var(--p)" }}>
-        <span className="text-white font-black text-lg tracking-tight">A1</span>
-        <span className="text-white/60 text-sm">Liquidation</span>
-        <div className="ml-auto flex gap-3 text-white/70 text-xs">
-          <span>Shop</span><span>About</span><span>Visit</span>
+      {/* Navbar preview */}
+      <div className="flex items-center gap-3 px-4 py-2.5" style={{ background: "var(--p)" }}>
+        <span className="text-white font-black text-base tracking-tight">A1</span>
+        <span className="text-white/60 text-xs">Liquidation</span>
+        <div className="ml-auto flex gap-3 text-white/70 text-[11px]">
+          <span>Shop</span><span>Deals</span><span>Visit</span>
         </div>
       </div>
-      <div className="p-5 flex flex-col gap-4" style={{ background: "var(--b)" }}>
-        <div>
-          <h3 className="font-bold text-lg" style={{ color: "var(--p)" }}>Big Savings. Every Day.</h3>
-          <p className="text-sm text-gray-500">Home Depot, Costco, Target & Amazon — 50% to 80% off retail.</p>
-        </div>
+      {/* Hero section preview */}
+      <div className="px-5 py-5 text-white flex flex-col gap-2" style={{ background: "var(--h)" }}>
+        <span className="w-fit rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white" style={{ background: "var(--a)" }}>
+          Hero Section
+        </span>
+        <h3 className="font-bold text-lg text-white leading-tight">Say NO to Retail Prices.</h3>
+        <p className="text-xs text-white/70">50% to 80% discounted inventory arrives every week.</p>
+      </div>
+      {/* Page body preview */}
+      <div className="p-4 flex flex-col gap-3" style={{ background: "var(--b)" }}>
         <div className="flex items-center gap-3 flex-wrap">
-          <button type="button" className="px-5 py-2 rounded-lg text-white text-sm font-semibold" style={{ background: "var(--a)" }}>
+          <button type="button" className="px-4 py-1.5 rounded-lg text-white text-xs font-semibold" style={{ background: "var(--a)" }}>
             Shop Now
           </button>
-          <span className="text-xl font-black tabular-nums" style={{ color: "var(--a)" }}>$24.99</span>
-          <span className="text-sm text-gray-400 line-through">$89.99</span>
+          <span className="text-lg font-black tabular-nums" style={{ color: "var(--a)" }}>$24.99</span>
+          <span className="text-xs text-gray-400 line-through">$89.99</span>
         </div>
         <div className="flex gap-2">
-          <span className="text-xs font-bold px-2 py-1 rounded text-white" style={{ background: "var(--p)" }}>Deal of the Day</span>
-          <span className="text-xs font-bold px-2 py-1 rounded text-white" style={{ background: "var(--a)" }}>From $1</span>
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded text-white" style={{ background: "var(--p)" }}>Deal of the Day</span>
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded text-white" style={{ background: "var(--a)" }}>A1LB Price</span>
         </div>
       </div>
     </div>
@@ -90,16 +110,19 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const [active, setActive] = useState<ThemeConfig>(activeConfig);
   const [library, setLibrary] = useState<CustomTheme[]>(Array.isArray(initialLibrary) ? initialLibrary : []);
+  const [heroInput, setHeroInput] = useState<string>(() => getEffectiveHeroBg(activeConfig));
 
   // create form state
   const [creating, setCreating] = useState(false);
   const [formName, setFormName] = useState("");
   const [formPrimary, setFormPrimary] = useState("#0b1b3f");
   const [formAccent, setFormAccent] = useState("#c1121f");
+  const [formHeroBg, setFormHeroBg] = useState("#060e22");
   const [formBg, setFormBg] = useState("#ffffff");
   const [formError, setFormError] = useState<string | null>(null);
 
   const [creatingAction, setCreatingAction] = useState<"apply" | "save" | null>(null);
+  const [heroAction, setHeroAction] = useState<"save" | "reset" | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
   const [saveSettings, { isLoading: busy }] = useSaveAdminSettingsMutation();
 
@@ -134,6 +157,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
     const ok = await postSettings({ "theme.config": JSON.stringify(config) });
     if (ok) {
       setActive(config);
+      setHeroInput(getEffectiveHeroBg(config));
       showFlash("Theme applied!");
       router.refresh();
     }
@@ -145,14 +169,52 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       primaryColor: theme.primaryColor,
       accentColor: theme.accentColor,
       bgColor: theme.bgColor,
+      heroBg: theme.heroBg ?? theme.primaryColor,
       customId: theme.id,
     };
     const ok = await postSettings({ "theme.config": JSON.stringify(config) });
     if (ok) {
       setActive(config);
+      setHeroInput(getEffectiveHeroBg(config));
       showFlash("Theme applied!");
       router.refresh();
     }
+  }
+
+  async function updateActiveHeroBg(nextHex: string | null) {
+    if (nextHex !== null && !/^#[0-9a-f]{6}$/i.test(nextHex.trim())) {
+      showFlash("Enter a valid 6-digit hex colour (e.g. #060e22).", "error");
+      return;
+    }
+
+    setHeroAction(nextHex === null ? "reset" : "save");
+    const cleanHex = nextHex ? nextHex.trim() : undefined;
+    const nextConfig: ThemeConfig = { ...active };
+    if (cleanHex) nextConfig.heroBg = cleanHex;
+    else delete nextConfig.heroBg;
+
+    const payload: Record<string, string> = {
+      "theme.config": JSON.stringify(nextConfig),
+    };
+
+    // Keep the active custom theme entry in library synced if editing its hero background
+    let updatedLibrary = library;
+    if (active.preset === "custom" && active.customId) {
+      updatedLibrary = library.map((t) =>
+        t.id === active.customId ? { ...t, heroBg: cleanHex ?? t.primaryColor } : t,
+      );
+      payload["theme.library"] = JSON.stringify(updatedLibrary);
+    }
+
+    const ok = await postSettings(payload);
+    if (ok) {
+      setActive(nextConfig);
+      setLibrary(updatedLibrary);
+      setHeroInput(getEffectiveHeroBg(nextConfig));
+      showFlash(nextHex === null ? "Hero background reset to theme default." : "Hero section background updated!");
+      router.refresh();
+    }
+    setHeroAction(null);
   }
 
   async function saveTheme(apply: boolean) {
@@ -168,8 +230,9 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
     const primary = formPrimary.trim();
     const accent = formAccent.trim();
     const bg = formBg.trim();
+    const heroBg = formHeroBg.trim();
     const validColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
-    if (![primary, accent, bg].every(validColor)) {
+    if (![primary, accent, bg, heroBg].every(validColor)) {
       const msg = "Enter valid 6-digit hex colours (e.g. #0b1b3f).";
       setFormError(msg);
       showFlash(msg, "error");
@@ -183,6 +246,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       primaryColor: primary,
       accentColor: accent,
       bgColor: bg,
+      heroBg,
       createdAt: new Date().toISOString(),
     };
     const newLibrary = [...library, newTheme];
@@ -193,23 +257,28 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
 
     const configToApply: ThemeConfig | null = apply
       ? {
-        preset: "custom",
-        primaryColor: newTheme.primaryColor,
-        accentColor: newTheme.accentColor,
-        bgColor: newTheme.bgColor,
-        customId: newTheme.id,
-      }
+          preset: "custom",
+          primaryColor: newTheme.primaryColor,
+          accentColor: newTheme.accentColor,
+          bgColor: newTheme.bgColor,
+          heroBg: newTheme.heroBg,
+          customId: newTheme.id,
+        }
       : null;
     if (configToApply) payload["theme.config"] = JSON.stringify(configToApply);
 
     const ok = await postSettings(payload);
     if (ok) {
       setLibrary(newLibrary);
-      if (configToApply) setActive(configToApply);
+      if (configToApply) {
+        setActive(configToApply);
+        setHeroInput(getEffectiveHeroBg(configToApply));
+      }
       setCreating(false);
       setFormName("");
       setFormPrimary("#0b1b3f");
       setFormAccent("#c1121f");
+      setFormHeroBg("#060e22");
       setFormBg("#ffffff");
       setFormError(null);
       showFlash(apply ? "Theme created and applied!" : "Theme saved to library.");
@@ -223,11 +292,11 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
     const ok = await postSettings({ "theme.library": JSON.stringify(updated) });
     if (ok) {
       setLibrary(updated);
-      // if deleted theme was active, reset to classic
       if (active.customId === id) {
         const config: ThemeConfig = { preset: "classic" };
         await postSettings({ "theme.config": JSON.stringify(config) });
         setActive(config);
+        setHeroInput(getEffectiveHeroBg(config));
       }
       showFlash("Theme deleted.");
       router.refresh();
@@ -238,10 +307,15 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
     setFormName("");
     setFormPrimary("#0b1b3f");
     setFormAccent("#c1121f");
+    setFormHeroBg("#060e22");
     setFormBg("#ffffff");
     setFormError(null);
     setCreating(true);
   }
+
+  const defaultHeroForActive = getDefaultHeroBg(active);
+  const hasHeroOverride =
+    Boolean(active.heroBg) && active.heroBg?.toLowerCase() !== defaultHeroForActive.toLowerCase();
 
   return (
     <div className="flex flex-col gap-10 max-w-3xl">
@@ -301,6 +375,61 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
         </div>
       </section>
 
+      {/* ── Hero Section Background ────────────────────────── */}
+      <section className="rounded-xl border border-[var(--border)] bg-white p-5 flex flex-col gap-4">
+        <div>
+          <h2 className="font-semibold text-base">Hero Section Background</h2>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            Customize the homepage hero banner background colour for the active theme.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <ColorField label="Hero Background Colour" value={heroInput} onChange={setHeroInput} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="primary"
+              size="sm"
+              disabled={busy}
+              onClick={() => updateActiveHeroBg(heroInput)}
+            >
+              {busy && heroAction === "save" ? (
+                <><Loader2 size={14} className="animate-spin" /> Saving…</>
+              ) : (
+                "Update Hero Colour"
+              )}
+            </Button>
+            {hasHeroOverride && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => updateActiveHeroBg(null)}
+              >
+                {busy && heroAction === "reset" ? (
+                  <><Loader2 size={14} className="animate-spin" /> Resetting…</>
+                ) : (
+                  <><RotateCcw size={13} aria-hidden /> Reset Default</>
+                )}
+              </Button>
+            )}
+          </div>
+        </div>
+        <div
+          className="rounded-lg border border-[var(--border)] px-5 py-4 text-white flex items-center justify-between gap-3"
+          style={{ background: /^#[0-9a-f]{6}$/i.test(heroInput) ? heroInput : defaultHeroForActive }}
+        >
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-white/70">Homepage Hero Preview</p>
+            <p className="font-display font-black text-lg">Say NO to Retail Prices.</p>
+          </div>
+          <span className="font-mono text-xs rounded bg-black/25 px-2 py-1 text-white/90">
+            {heroInput.toUpperCase()}
+          </span>
+        </div>
+      </section>
+
       {/* ── My Custom Themes ──────────────────────────────── */}
       <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-4">
@@ -343,12 +472,13 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
                   )}
                 >
                   <div className="flex gap-1">
-                    <div className="w-5 h-9 rounded-l-full" style={{ background: theme.primaryColor }} />
-                    <div className="w-5 h-9 rounded-r-full" style={{ background: theme.accentColor }} />
+                    <div className="w-4 h-9 rounded-l-full" style={{ background: theme.heroBg ?? theme.primaryColor }} title="Hero" />
+                    <div className="w-4 h-9" style={{ background: theme.primaryColor }} title="Primary" />
+                    <div className="w-4 h-9 rounded-r-full" style={{ background: theme.accentColor }} title="Accent" />
                   </div>
                   <div className="text-center w-full">
                     <div className="text-xs font-semibold truncate">{theme.name}</div>
-                    <div className="text-[10px] text-[var(--muted-foreground)] font-mono mt-0.5">
+                    <div className="text-[10px] text-[var(--muted-foreground)] font-mono mt-0.5 truncate">
                       {theme.primaryColor} · {theme.accentColor}
                     </div>
                   </div>
@@ -417,16 +547,17 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
             </div>
 
             {/* Colour pickers */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <ColorField label="Primary (navbar, headings)" value={formPrimary} onChange={setFormPrimary} />
               <ColorField label="Accent (buttons, prices)" value={formAccent} onChange={setFormAccent} />
-              <ColorField label="Background" value={formBg} onChange={setFormBg} />
+              <ColorField label="Hero Background" value={formHeroBg} onChange={setFormHeroBg} />
+              <ColorField label="Page Background" value={formBg} onChange={setFormBg} />
             </div>
 
             {/* Live preview */}
             <div>
               <p className="text-xs font-medium text-[var(--muted-foreground)] mb-2">Live Preview</p>
-              <LivePreview primary={formPrimary} accent={formAccent} bg={formBg} />
+              <LivePreview primary={formPrimary} accent={formAccent} bg={formBg} heroBg={formHeroBg} />
             </div>
 
             {formError && (
