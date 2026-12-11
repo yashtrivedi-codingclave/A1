@@ -6,7 +6,7 @@
  * Keep server actions using revalidatePath() — cache entries expire naturally.
  */
 
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 
 // ─── Business Hours ───────────────────────────────────────────────────────────
@@ -28,6 +28,7 @@ export async function getCachedHolidayOverrides() {
 export async function getCachedCategories() {
   "use cache";
   cacheLife("hours");
+  cacheTag("categories");
   return prisma.category
     .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, take: 8 })
     .catch(() => []);
