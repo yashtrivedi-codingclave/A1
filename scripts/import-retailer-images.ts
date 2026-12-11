@@ -6,17 +6,22 @@ import { readFileSync } from "node:fs";
 import { uploadToCloudinary } from "../lib/cloudinary";
 import { prisma } from "../lib/prisma";
 
-type VerifiedMatch = { sku: string; productUrl: string; imageUrl: string };
+type VerifiedMatch = { sku: string; productUrl: string; imageUrl: string; manufacturerUrl?: string };
 type Retailer = "home-depot" | "costco" | "target";
 type ManifestIdentity = { retailer: Retailer; item: string; tcin?: string };
 
-function validateMatch(retailer: Retailer, { sku, productUrl, imageUrl }: VerifiedMatch) {
+function validateMatch(retailer: Retailer, { sku, productUrl, imageUrl, manufacturerUrl }: VerifiedMatch) {
   const page = new URL(productUrl);
   const image = new URL(imageUrl);
   if (retailer === "target") {
+    const isTargetPhoto = image.origin === "https://target.scene7.com" &&
+      image.pathname.startsWith("/is/image/Target/");
+    const isSimplehumanPhoto = manufacturerUrl && image.origin === "https://www.simplehuman.com" &&
+      image.pathname.startsWith("/cdn/shop/products/") &&
+      new URL(manufacturerUrl).origin === image.origin;
     return /^\d{8}$/.test(sku) && page.origin === "https://www.target.com" &&
       page.pathname.startsWith("/p/") && page.pathname.endsWith(`/A-${sku}`) &&
-      image.origin === "https://target.scene7.com" && image.pathname.startsWith("/is/image/Target/");
+      (isTargetPhoto || isSimplehumanPhoto);
   }
   if (retailer === "costco") {
     return /^\d{6,8}$/.test(sku) && page.origin === "https://www.costco.com" &&

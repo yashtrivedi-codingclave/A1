@@ -1,5 +1,10 @@
 [
   {
+    "sku": "1845024",
+    "productUrl": "https://www.costco.com/p/-/serenity-by-tempur-pedic-3-cooling-memory-foam-mattress-topper/4000304004",
+    "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:f3029ada-5695-427d-8897-66a862639774/as/4000304004-847__1.avif?width=1024&height=1024&fit=contain"
+  },
+  {
     "sku": "1860873",
     "productUrl": "https://www.costco.com/p/-/serenity-by-tempur-pedic-3--memory-foam-mattress-topper/4000310278",
     "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:4eb0184c-090a-4b10-87c4-5c7d602b8d24/as/4000310278-847__1.avif?width=1024&height=1024&fit=contain"
@@ -40,6 +45,16 @@
     "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn%3Aaaid%3Aaem%3Ac82d312d-bdac-4c0f-a27c-8a4abaab1100/as/4000424476-847__1.avif?fit=contain&height=1024&width=1024"
   },
   {
+    "sku": "2010303",
+    "productUrl": "https://www.costco.com/p/-/jennifer-adams-3-piece-yarn-dyed-comforter-set/4000437512",
+    "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:7432d160-d17d-45bf-b58b-d0f7bf563a87/as/4000437512-847_beige_1.avif?width=1024&height=1024&fit=contain"
+  },
+  {
+    "sku": "2010306",
+    "productUrl": "https://www.costco.com/p/-/jennifer-adams-3-piece-yarn-dyed-comforter-set/4000437512",
+    "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:c7c243ed-4779-4a96-850d-1bf8fc41ba8d/as/4000437512-847_blue_1.avif?width=1024&height=1024&fit=contain"
+  },
+  {
     "sku": "2015536",
     "productUrl": "https://www.costco.com/p/-/jennifer-adams-renew-hybrid-pillow/4000427317",
     "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn%3Aaaid%3Aaem%3A1d5a85ae-3e11-45ee-a5a3-2f0ca103be57/as/4000427317-847__1.avif?fit=contain&height=1024&width=1024"
@@ -50,6 +65,11 @@
     "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn%3Aaaid%3Aaem%3Ab2cd06e9-7197-416b-a26f-5d17d4734df3/as/4201012874-847_cream_1.avif?fit=contain&height=1024&width=1024"
   },
   {
+    "sku": "2047477",
+    "productUrl": "https://www.costco.com/p/-/frye-basketweave-texture-soft-faux-fur-comforter-set--3-piece/4201012874",
+    "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:0e3d99f7-0892-4a5d-8030-66f0b0679c2f/as/4201012874-847_gray_1.avif?width=1024&height=1024&fit=contain"
+  },
+  {
     "sku": "2048000",
     "productUrl": "https://www.costco.com/p/-/evergrace-textured-velvet-comforter-3-piece-set/4201010069",
     "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn%3Aaaid%3Aaem%3Ab480d91e-340e-488f-8687-ea0a01664553/as/4201010069-847_green_1.avif?fit=contain&height=1024&width=1024"
@@ -58,6 +78,21 @@
     "sku": "2055815",
     "productUrl": "https://www.costco.com/p/-/jennifer-adams-3-piece-comforter-set-canopy-botanical-printed-velvet/4201026246",
     "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn%3Aaaid%3Aaem%3Abf6af4de-3ee1-4d81-944e-fa4be2a92dad/as/4201026246-847__1.avif?fit=contain&height=1024&width=1024"
+  },
+  {
+    "sku": "2071257",
+    "productUrl": "https://www.costco.com/p/-/kirkland-signature-700-thread-count-supima-cotton-sheet-set/4201035824",
+    "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:9190fcc2-2e8e-4684-94b7-4ee16544bcb2/as/4201035824-847_blue_1.avif?width=1024&height=1024&fit=contain"
+  },
+  {
+    "sku": "2071258",
+    "productUrl": "https://www.costco.com/p/-/kirkland-signature-700-thread-count-supima-cotton-sheet-set/4201035824",
+    "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:71c80e38-33bc-41e3-bca0-7e91499ca161/as/4201035824-847_gray_1.avif?width=1024&height=1024&fit=contain"
+  },
+  {
+    "sku": "2071281",
+    "productUrl": "https://www.costco.com/p/-/kirkland-signature-700-thread-count-supima-cotton-sheet-set/4201035824",
+    "imageUrl": "https://gdx-assets.costco.com/adobe/assets/urn:aaid:aem:8eb1a9cb-2b8a-4b3e-8a80-4021a9aa1bb3/as/4201035824-847_white_1.avif?width=1024&height=1024&fit=contain"
   },
   {
     "sku": "2071282",
