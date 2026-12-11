@@ -35,7 +35,7 @@ function LivePreview({ primary, accent, bg }: { primary: string; accent: string;
       <div className="p-5 flex flex-col gap-4" style={{ background: "var(--b)" }}>
         <div>
           <h3 className="font-bold text-lg" style={{ color: "var(--p)" }}>Big Savings. Every Day.</h3>
-          <p className="text-sm text-gray-500">Home Depot, Costco, Target & Amazon — 50–80% off retail.</p>
+          <p className="text-sm text-gray-500">Home Depot, Costco, Target & Amazon — 50% to 80% off retail.</p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <button type="button" className="px-5 py-2 rounded-lg text-white text-sm font-semibold" style={{ background: "var(--a)" }}>

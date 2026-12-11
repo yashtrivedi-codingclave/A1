@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/product/product-card";
@@ -13,7 +13,7 @@ import type { ProductCardData } from "@/components/product/product-card";
 
 export const metadata: Metadata = {
   title: "Deals & Specials",
-  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. New inventory arrives every week from Home Depot, Costco, Target & Amazon and many more — 50–80% off retail.",
+  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. New inventory arrives every week from Home Depot, Costco, Target & Amazon and many more — 50% to 80% off retail.",
 };
 
 const BIN_TIERS = [
@@ -309,11 +309,11 @@ export default async function DealsPage() {
                   <span className="rounded-full bg-[var(--red-600)] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Coming Soon</span>
                 </div>
                 <p className="text-sm text-white/60 leading-relaxed max-w-lg">
-                  Buy full pallets from Home Depot, Costco, Target & Amazon and many more — 50–80% off retail.
+                  Buy full pallets from Home Depot, Costco, Target & Amazon and many more — 50% to 80% off retail.
                   New pallet inventory arrives every week. Perfect for resellers and bulk buyers.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {["50–80% off retail", "New inventory every week", "Full manifests", "No license required"].map((tag) => (
+                  {["50% to 80% off retail", "New inventory every week", "Full manifests", "No license required"].map((tag) => (
                     <span key={tag} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/50 font-medium">
                       {tag}
                     </span>
@@ -328,7 +328,7 @@ export default async function DealsPage() {
               <div className="shrink-0 text-right hidden sm:block">
                 <p className="text-xs font-bold uppercase tracking-widest text-white/30 mb-1">Wholesale savings</p>
                 <p className="font-display font-black text-white leading-none text-5xl">
-                  50–80<span className="text-[var(--red-500)]">%</span>
+                  50% to 80<span className="text-[var(--red-500)]">%</span>
                 </p>
                 <p className="text-xs text-white/40 mt-1">off retail</p>
               </div>
@@ -340,7 +340,7 @@ export default async function DealsPage() {
         <section className="rounded-[var(--radius-xl)] bg-[var(--navy-900)] text-white px-6 py-10 sm:px-10">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 text-center">
             {[
-              { icon: Star,       stat: "50–80%",         label: "Off retail prices" },
+              { icon: Star,       stat: "50% to 80%",         label: "Off retail prices" },
               { icon: ShoppingBag, stat: "Every Week",    label: "Fresh inventory arrives" },
               { icon: Bell,       stat: "Open To All",    label: "Everyone is welcome" },
             ].map(({ icon: Icon, stat, label }) => (

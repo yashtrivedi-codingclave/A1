@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, Clock, ArrowRight, Package, Star, Truck, RefreshCw, BadgePercent, ShoppingBag, DoorOpen, Zap, Eye, CheckCircle } from "lucide-react";
 import { cacheLife } from "next/cache";
@@ -107,7 +107,7 @@ export default async function HomePage() {
               <p className="mt-5 text-base sm:text-lg text-white/65 leading-relaxed max-w-lg">
                 Shop liquidation deals from Home Depot, Costco, Target & Amazon and many more.{" "}
                 <span className="font-black text-white">
-                  50–80% discounted
+                  50% to 80% discounted
                 </span>{" "}
                 prices. New inventory arrives every week.
               </p>
@@ -150,7 +150,7 @@ export default async function HomePage() {
               <div className="rounded-2xl border border-[var(--navy-800)] bg-[var(--navy-900)] p-6">
                 <p className="text-xs font-bold uppercase tracking-widest text-white/50 mb-1">Average savings</p>
                 <p className="font-display font-black text-white leading-none" style={{ fontSize: "clamp(3.5rem, 7vw, 5.5rem)" }}>
-                  50–80<span className="text-[var(--red-500)]">%</span>
+                  50% to 80<span className="text-[var(--red-500)]">%</span>
                 </p>
                 <p className="mt-1 text-sm text-white/50">off original retail price</p>
               </div>
@@ -283,7 +283,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow=""
             title="Pallet Sales"
-            subtitle="Buy in bulk from Home Depot, Costco, Target, Amazon and many more — 50–80% off retail. New inventory arrives every week."
+            subtitle="Buy in bulk from Home Depot, Costco, Target, Amazon and many more — 50% to 80% off retail. New inventory arrives every week."
             className="text-white [--foreground:white] [--muted-foreground:rgba(255,255,255,0.6)]"
           />
 
@@ -314,7 +314,7 @@ export default async function HomePage() {
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
               {[
                 { label: "New Inventory", value: "Every Week", sub: "Fresh pallets weekly" },
-                { label: "Wholesale Savings", value: "50–80%", sub: "Off original retail price" },
+                { label: "Wholesale Savings", value: "50% to 80%", sub: "Off original retail price" },
                 { label: "Sources", value: "Major Retailers", sub: "Home Depot, Costco, Target, Amazon & more" },
               ].map(({ label, value, sub }) => (
                 <div key={label} className="rounded-[var(--radius)] border border-white/10 bg-white/5 p-5 text-left">
@@ -355,7 +355,7 @@ export default async function HomePage() {
                 Icon: RefreshCw,
                 step: "01",
                 title: "Fresh Inventory Every Week",
-                body: "New merchandise arrives every week from Home Depot, Costco, Target & Amazon and many more — 50–80% off retail, something new every week.",
+                body: "New merchandise arrives every week from Home Depot, Costco, Target & Amazon and many more — 50% to 80% off retail, something new every week.",
                 iconBg: "bg-red-50",
                 iconColor: "text-[var(--red-600)]",
                 stepColor: "text-[var(--red-600)]",
@@ -365,7 +365,7 @@ export default async function HomePage() {
                 Icon: BadgePercent,
                 step: "02",
                 title: "Deep Discounts",
-                body: "Everything is priced 50–80% below retail. Open-box electronics, household goods, and more.",
+                body: "Everything is priced 50% to 80% below retail. Open-box electronics, household goods, and more.",
                 iconBg: "bg-amber-50",
                 iconColor: "text-amber-600",
                 stepColor: "text-amber-600",

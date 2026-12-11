@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -13,7 +13,7 @@ import { PalletNotifyForm } from "@/components/pallets/pallet-notify-form";
 export const metadata: Metadata = {
   title: "Pallet Sales — Coming Soon",
   description:
-    "Wholesale pallet lots from Home Depot, Costco, Target, Amazon and many more — 50–80% off retail. New inventory arrives every week.",
+    "Wholesale pallet lots from Home Depot, Costco, Target, Amazon and many more — 50% to 80% off retail. New inventory arrives every week.",
 };
 
 export default async function PalletsPage() {
@@ -45,7 +45,7 @@ export default async function PalletsPage() {
           </h1>
           <p className="mt-3 max-w-2xl mx-auto text-white/70 text-lg">
             Buy in bulk from Home Depot, Costco, Target, Amazon and many more —
-            50–80% off retail. New inventory arrives every week.
+            50% to 80% off retail. New inventory arrives every week.
           </p>
         </div>
       </div>
@@ -56,7 +56,7 @@ export default async function PalletsPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 text-sm">
             {([
               { icon: ClipboardList, title: "Full Manifest", text: "Every pallet comes with a detailed itemized list of all products." },
-              { icon: BadgeDollarSign, title: "Deep Discounts", text: "Save 50–80% off retail. The more you buy, the more you save." },
+              { icon: BadgeDollarSign, title: "Deep Discounts", text: "Save 50% to 80% off retail. The more you buy, the more you save." },
               { icon: Users, title: "No License Required", text: "Open to everyone — individuals, resellers, and businesses." },
             ] as { icon: LucideIcon; title: string; text: string }[]).map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex items-start gap-3">
@@ -94,7 +94,7 @@ export default async function PalletsPage() {
                   <div className="rounded-2xl border border-white/10 bg-white/5 px-8 py-8 text-left">
                     <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">Wholesale savings</p>
                     <p className="font-display font-black text-white leading-none" style={{ fontSize: "clamp(2.5rem,6vw,4rem)" }}>
-                      50–80<span className="text-[var(--red-500)]">%</span>
+                      50% to 80<span className="text-[var(--red-500)]">%</span>
                     </p>
                     <p className="text-sm text-white/50 mt-2">off original retail price</p>
                   </div>
@@ -146,7 +146,7 @@ export default async function PalletsPage() {
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
               {[
                 { icon: ClipboardList, title: "Full Manifest Included", text: "Every pallet comes with a detailed itemized list of all products inside." },
-                { icon: BadgeDollarSign, title: "50–80% Off Retail", text: "Deep wholesale pricing. The more you buy, the more you save." },
+                { icon: BadgeDollarSign, title: "50% to 80% Off Retail", text: "Deep wholesale pricing. The more you buy, the more you save." },
                 { icon: Users, title: "No License Required", text: "Open to everyone — individuals, resellers, and businesses alike." },
               ].map(({ icon: Icon, title, text }) => (
                 <div key={title} className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-5 flex items-start gap-4">
