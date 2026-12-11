@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils";
 import { signOut } from "next-auth/react";
 import { useAdminNav } from "./admin-nav-context";
+import { LinkPendingSpinner } from "@/components/ui/link-pending-spinner";
 
 const NAV = [
   { href: "/admin",              label: "Dashboard",     Icon: LayoutDashboard,  exact: true },
@@ -54,6 +55,7 @@ export function AdminSidebar({ badges }: { badges?: Badges }) {
         >
           <Icon size={15} aria-hidden />
           <span className="flex-1">{label}</span>
+          <LinkPendingSpinner size={13} />
           {count > 0 && (
             <span className={cn(
               "ml-auto rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none",

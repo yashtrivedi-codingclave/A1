@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { ShopSearch } from "@/components/shop/shop-search";
-import { getCachedCategories } from "@/lib/cached";
+import { getCachedCategories, getCachedShopCatalog } from "@/lib/cached";
 import type { ProductCardData } from "@/components/product/product-card";
 
 export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
@@ -65,38 +65,76 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     ...searchFilter,
   };
 
-  const [categories, savingsProducts, pagedProducts, total] = await Promise.all([
+  const [categories, catalog] = await Promise.all([
     getCachedCategories(),
-    sort === "savings"
-      ? prisma.product.findMany({ where: baseWhere, include: { images: { take: 1 } } }).catch(() => [])
-      : Promise.resolve(null),
-    sort === "savings"
-      ? Promise.resolve(null)
-      : prisma.product.findMany({
-          where: baseWhere,
-          include: { images: { take: 1 } },
-          orderBy: [orderBy, { slug: "asc" }],
-          take,
-          skip,
-        }).catch(() => []),
-    prisma.product.count({ where: baseWhere }).catch(() => 0),
+    !search
+      ? getCachedShopCatalog({ category, sort, pageNum, take })
+      : (async () => {
+          if (sort === "savings") {
+            const [candidates, total] = await Promise.all([
+              prisma.product
+                .findMany({
+                  where: baseWhere,
+                  select: {
+                    id: true,
+                    slug: true,
+                    retailPrice: true,
+                    a1Price: true,
+                    isClearance: true,
+                    createdAt: true,
+                  },
+                })
+                .catch(() => []),
+              prisma.product.count({ where: baseWhere }).catch(() => 0),
+            ]);
+
+            const sortedIds = candidates
+              .slice()
+              .sort((a, b) => {
+                const pct = (p: (typeof candidates)[number]) => {
+                  const r = Number(p.retailPrice);
+                  return r > 0 ? (r - Number(p.a1Price)) / r : -1;
+                };
+                return pct(b) - pct(a)
+                  || Number(b.isClearance) - Number(a.isClearance)
+                  || b.createdAt.getTime() - a.createdAt.getTime()
+                  || a.slug.localeCompare(b.slug);
+              })
+              .slice(skip, skip + take)
+              .map((p) => p.id);
+
+            if (sortedIds.length === 0) return { products: [], total };
+            const rows = await prisma.product
+              .findMany({
+                where: { id: { in: sortedIds } },
+                include: { images: { take: 1 } },
+              })
+              .catch(() => []);
+            const byId = new Map(rows.map((r) => [r.id, r]));
+            const products = sortedIds.flatMap((id) => {
+              const item = byId.get(id);
+              return item ? [item] : [];
+            });
+            return { products, total };
+          }
+
+          const [products, total] = await Promise.all([
+            prisma.product
+              .findMany({
+                where: baseWhere,
+                include: { images: { take: 1 } },
+                orderBy: [orderBy, { slug: "asc" }],
+                take,
+                skip,
+              })
+              .catch(() => []),
+            prisma.product.count({ where: baseWhere }).catch(() => 0),
+          ]);
+          return { products, total };
+        })(),
   ]);
 
-  const products = savingsProducts
-    ? savingsProducts
-        .slice()
-        .sort((a, b) => {
-          const savings = (product: (typeof savingsProducts)[number]) => {
-            const retail = Number(product.retailPrice);
-            return retail > 0 ? (retail - Number(product.a1Price)) / retail : -1;
-          };
-          return savings(b) - savings(a)
-            || Number(b.isClearance) - Number(a.isClearance)
-            || b.createdAt.getTime() - a.createdAt.getTime()
-            || a.slug.localeCompare(b.slug);
-        })
-        .slice(skip, skip + take)
-    : pagedProducts ?? [];
+  const { products, total } = catalog;
 
   const totalPages = Math.ceil(total / take);
   const activeCategory = categories.find((c) => c.slug === category);

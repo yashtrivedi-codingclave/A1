@@ -45,7 +45,7 @@ export function ProductsTableClient({ products, page, q }: { products: Product[]
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const { data: cachedPage } = useGetAdminProductsQuery(
     { page, q },
-    { refetchOnMountOrArgChange: 30, refetchOnReconnect: true }
+    { refetchOnMountOrArgChange: false, refetchOnReconnect: true }
   );
   const rows = cachedPage?.products ?? products;
 

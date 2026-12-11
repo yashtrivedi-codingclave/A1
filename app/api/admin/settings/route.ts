@@ -60,6 +60,7 @@ export async function POST(req: Request) {
     revalidatePath("/admin/theme");
   }
 
+  revalidateTag("site-settings", { expire: 0 });
   revalidateTag("favicon", { expire: 0 });
   revalidatePath("/", "layout");
 

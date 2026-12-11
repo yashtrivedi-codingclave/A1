@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
-import { cacheLife } from "next/cache";
-import { prisma } from "@/lib/prisma";
 import { cloudinarySrcOrNull, storefrontImages } from "@/lib/storefront-images";
 import { getCachedProduct, getCachedRelatedProducts, getCachedProductReviews } from "@/lib/cached";
 import { PriceTag } from "@/components/brand/price-tag";
@@ -58,7 +55,6 @@ export default async function ProductPage({ params }: Props) {
 
   const images = product.images.filter((img) => cloudinarySrcOrNull(img.url));
   const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://a1liquidation.com";
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -86,7 +82,6 @@ export default async function ProductPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        nonce={nonce}
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">

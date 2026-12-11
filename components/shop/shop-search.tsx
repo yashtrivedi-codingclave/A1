@@ -1,21 +1,25 @@
 "use client";
 
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useRef, useTransition, useState, useEffect } from "react";
+import { useRef, useTransition, useState } from "react";
 import { Search, X, Loader2 } from "lucide-react";
+import { triggerNavigationProgress } from "@/components/layout/navigation-progress";
 
 export function ShopSearch({ initialQ = "" }: { initialQ?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const urlQuery = searchParams.get("q") ?? "";
+  const [prevUrlQuery, setPrevUrlQuery] = useState(urlQuery);
   const [value, setValue] = useState(initialQ);
   const [isPending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout>>(null);
 
   // Keep in sync if URL changes externally
-  useEffect(() => {
-    setValue(searchParams.get("q") ?? "");
-  }, [searchParams]);
+  if (urlQuery !== prevUrlQuery) {
+    setPrevUrlQuery(urlQuery);
+    setValue(urlQuery);
+  }
 
   function navigate(q: string) {
     const params = new URLSearchParams(searchParams.toString());
@@ -25,6 +29,7 @@ export function ShopSearch({ initialQ = "" }: { initialQ?: string }) {
       params.delete("q");
     }
     params.delete("page");
+    triggerNavigationProgress();
     startTransition(() => {
       router.push(`${pathname}?${params.toString()}`);
     });

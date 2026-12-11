@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { Menu, X, Phone, Search } from "lucide-react";
+import { useState, useTransition } from "react";
+import { Menu, X, Phone, Search, Loader2 } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
-import { Button } from "@/components/ui/button";
+import { LinkPendingSpinner } from "@/components/ui/link-pending-spinner";
+import { triggerNavigationProgress } from "@/components/layout/navigation-progress";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -28,12 +29,16 @@ export function Navbar({ phone, logoSrc }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [q, setQ] = useState("");
   const [mobileQ, setMobileQ] = useState("");
+  const [isSearching, startSearch] = useTransition();
 
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const term = q.trim();
     if (!term) return;
-    router.push(`/shop?q=${encodeURIComponent(term)}`);
+    triggerNavigationProgress();
+    startSearch(() => {
+      router.push(`/shop?q=${encodeURIComponent(term)}`);
+    });
     setQ("");
   }
 
@@ -41,7 +46,10 @@ export function Navbar({ phone, logoSrc }: NavbarProps) {
     e.preventDefault();
     const term = mobileQ.trim();
     if (!term) return;
-    router.push(`/shop?q=${encodeURIComponent(term)}`);
+    triggerNavigationProgress();
+    startSearch(() => {
+      router.push(`/shop?q=${encodeURIComponent(term)}`);
+    });
     setMobileQ("");
     setMenuOpen(false);
   }
@@ -62,13 +70,14 @@ export function Navbar({ phone, logoSrc }: NavbarProps) {
               key={href}
               href={href}
               className={cn(
-                "px-3 py-2 rounded text-sm font-medium transition-colors whitespace-nowrap",
+                "inline-flex items-center gap-1.5 px-3 py-2 rounded text-sm font-medium transition-colors whitespace-nowrap",
                 pathname.startsWith(href)
                   ? "text-white bg-white/10"
                   : "text-white/80 hover:text-white hover:bg-white/10"
               )}
             >
-              {label}
+              <span>{label}</span>
+              <LinkPendingSpinner size={12} />
             </Link>
           ))}
         </nav>
@@ -79,11 +88,19 @@ export function Navbar({ phone, logoSrc }: NavbarProps) {
           className="hidden lg:flex flex-1 max-w-sm items-center"
         >
           <div className="relative w-full">
-            <Search
-              size={15}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
-              aria-hidden
-            />
+            {isSearching ? (
+              <Loader2
+                size={15}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-white/70 animate-spin pointer-events-none"
+                aria-hidden
+              />
+            ) : (
+              <Search
+                size={15}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-white/40 pointer-events-none"
+                aria-hidden
+              />
+            )}
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -155,14 +172,15 @@ export function Navbar({ phone, logoSrc }: NavbarProps) {
                 <Link
                   href={href}
                   className={cn(
-                    "block rounded px-3 py-2.5 text-base font-medium transition-colors",
+                    "flex items-center justify-between rounded px-3 py-2.5 text-base font-medium transition-colors",
                     pathname.startsWith(href)
                       ? "text-white bg-white/10"
                       : "text-white/80 hover:text-white hover:bg-white/10"
                   )}
                   onClick={() => setMenuOpen(false)}
                 >
-                  {label}
+                  <span>{label}</span>
+                  <LinkPendingSpinner size={14} />
                 </Link>
               </li>
             ))}

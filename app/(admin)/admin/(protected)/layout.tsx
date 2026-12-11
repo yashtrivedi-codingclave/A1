@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +14,23 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+async function AdminSidebarWithBadges() {
+  const [newLeads, pendingReservations, pendingReviews] = await Promise.all([
+    prisma.lead.count({ where: { status: "NEW" } }).catch(() => 0),
+    prisma.reservation.count({ where: { status: "PENDING" } }).catch(() => 0),
+    prisma.review.count({ where: { isApproved: false } }).catch(() => 0),
+  ]);
+  return (
+    <AdminSidebar
+      badges={{
+        leads: newLeads,
+        reservations: pendingReservations,
+        reviews: pendingReviews,
+      }}
+    />
+  );
+}
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
 
@@ -21,16 +39,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     redirect("/admin/login");
   }
 
-  const [newLeads, pendingReservations, pendingReviews] = await Promise.all([
-    prisma.lead.count({ where: { status: "NEW" } }).catch(() => 0),
-    prisma.reservation.count({ where: { status: "PENDING" } }).catch(() => 0),
-    prisma.review.count({ where: { isApproved: false } }).catch(() => 0),
-  ]);
-
   return (
       <AdminNavProvider>
         <div className="flex min-h-svh bg-[var(--muted)]">
-        <AdminSidebar badges={{ leads: newLeads, reservations: pendingReservations, reviews: pendingReviews }} />
+        <Suspense fallback={<AdminSidebar />}>
+          <AdminSidebarWithBadges />
+        </Suspense>
         <div className="flex flex-1 flex-col min-w-0">
           {/* Top bar */}
           <header className="sticky top-0 z-30 flex h-14 items-center gap-3 justify-between border-b border-[var(--border)] bg-white px-4 sm:px-6">

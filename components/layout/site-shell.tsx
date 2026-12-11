@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { getCachedSiteShellSettings } from "@/lib/cached";
 import { AnnouncementBar } from "./announcement-bar";
 import { Navbar } from "./navbar";
 import { Footer } from "./footer";
@@ -6,21 +6,9 @@ import { MobileBottomBar } from "./mobile-bottom-bar";
 import { MapsButton } from "./maps-button";
 import { safeJson } from "@/lib/utils";
 
-/** Fetches site settings and renders the full Announcement → Navbar → {children} → Footer → MobileBar shell. */
+/** Fetches cached site settings and renders the full Announcement → Navbar → {children} → Footer → MobileBar shell. */
 export async function SiteShell({ children }: { children: React.ReactNode }) {
-  // Fetch settings in one query
-  const rows = await prisma.setting
-    .findMany({
-      where: {
-        key: {
-          in: ["phone", "address", "email", "announcementBar", "logoUrl",
-               "socialFacebook", "socialInstagram", "socialYouTube", "socialTikTok"],
-        },
-      },
-    })
-    .catch(() => []);
-
-  const s = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const s = await getCachedSiteShellSettings();
   const bar = safeJson<{ text: string; link?: string; active: boolean }>(
     s.announcementBar ?? "{}",
     { text: "", active: false }

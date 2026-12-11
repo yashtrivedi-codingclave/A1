@@ -147,7 +147,130 @@ export async function getCachedFaqs() {
 export async function getCachedSetting(key: string) {
   "use cache";
   cacheLife("hours");
+  cacheTag("site-settings");
   return prisma.setting.findUnique({ where: { key } }).catch(() => null);
+}
+
+export async function getCachedSiteShellSettings() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("site-settings");
+  const rows = await prisma.setting
+    .findMany({
+      where: {
+        key: {
+          in: [
+            "phone", "address", "email", "announcementBar", "logoUrl",
+            "socialFacebook", "socialInstagram", "socialYouTube", "socialTikTok",
+          ],
+        },
+      },
+    })
+    .catch(() => []);
+  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+
+// ─── Shop Catalog ─────────────────────────────────────────────────────────────
+
+type ShopProductQueryResult = Awaited<
+  ReturnType<typeof prisma.product.findMany<{ include: { images: { take: 1 } } }>>
+>[number];
+type SerializedShopProduct = Omit<ShopProductQueryResult, "a1Price" | "retailPrice"> & {
+  a1Price: string;
+  retailPrice: string;
+};
+
+export async function getCachedShopCatalog({
+  category,
+  sort,
+  pageNum,
+  take,
+}: {
+  category?: string;
+  sort: string;
+  pageNum: number;
+  take: number;
+}): Promise<{ products: SerializedShopProduct[]; total: number }> {
+  "use cache";
+  cacheLife("minutes");
+  const skip = (pageNum - 1) * take;
+  const baseWhere = {
+    status: "ACTIVE" as const,
+    deletedAt: null,
+    ...(category ? { category: { slug: category } } : {}),
+  };
+
+  if (sort === "savings") {
+    const [candidates, total] = await Promise.all([
+      prisma.product
+        .findMany({
+          where: baseWhere,
+          select: {
+            id: true,
+            slug: true,
+            retailPrice: true,
+            a1Price: true,
+            isClearance: true,
+            createdAt: true,
+          },
+        })
+        .catch(() => []),
+      prisma.product.count({ where: baseWhere }).catch(() => 0),
+    ]);
+
+    const sortedIds = candidates
+      .slice()
+      .sort((a, b) => {
+        const pct = (p: (typeof candidates)[number]) => {
+          const r = Number(p.retailPrice);
+          return r > 0 ? (r - Number(p.a1Price)) / r : -1;
+        };
+        return pct(b) - pct(a)
+          || Number(b.isClearance) - Number(a.isClearance)
+          || b.createdAt.getTime() - a.createdAt.getTime()
+          || a.slug.localeCompare(b.slug);
+      })
+      .slice(skip, skip + take)
+      .map((p) => p.id);
+
+    if (sortedIds.length === 0) return { products: [], total };
+
+    const rows = await prisma.product
+      .findMany({
+        where: { id: { in: sortedIds } },
+        include: { images: { take: 1 } },
+      })
+      .catch((): ShopProductQueryResult[] => []);
+
+    const byId = new Map<string, SerializedShopProduct>(
+      rows.map((r) => [r.id, serializeProductPrices(r)])
+    );
+    const products = sortedIds.flatMap((id) => {
+      const item = byId.get(id);
+      return item ? [item] : [];
+    });
+    return { products, total };
+  }
+
+  const orderBy =
+    sort === "price-asc" ? { a1Price: "asc" as const } :
+    sort === "price-desc" ? { a1Price: "desc" as const } :
+    { createdAt: "desc" as const };
+
+  const [rows, total] = await Promise.all([
+    prisma.product
+      .findMany({
+        where: baseWhere,
+        include: { images: { take: 1 } },
+        orderBy: [orderBy, { slug: "asc" }],
+        take,
+        skip,
+      })
+      .catch((): ShopProductQueryResult[] => []),
+    prisma.product.count({ where: baseWhere }).catch(() => 0),
+  ]);
+
+  return { products: rows.map((r) => serializeProductPrices(r)), total };
 }
 
 // ─── Reviews / stats ──────────────────────────────────────────────────────────
