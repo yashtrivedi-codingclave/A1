@@ -216,8 +216,12 @@ export async function getCachedPublicPallets() {
 export async function getCachedFaqs() {
   "use cache";
   cacheLife("hours");
+  cacheTag("faqs");
   return prisma.fAQ
-    .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })
+    .findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    })
     .catch(() => []);
 }
 

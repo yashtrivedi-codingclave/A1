@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin",              label: "Dashboard",     Icon: LayoutDashboard,  exact: true },
   { href: "/admin/products",     label: "Products",      Icon: Package },
   { href: "/admin/categories",   label: "Categories",    Icon: Tags },
+  { href: "/admin/faq",          label: "FAQs",          Icon: MessageSquare },
   { href: "/admin/pallets",      label: "Pallets",       Icon: Archive },
   { href: "/admin/deals",        label: "Deals",         Icon: Tag },
   { href: "/admin/reservations", label: "Reservations",  Icon: CalendarCheck, badgeKey: "reservations" as const },
