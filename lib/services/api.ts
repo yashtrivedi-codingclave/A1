@@ -152,7 +152,7 @@ export const appApi = createApi({
     notifyPalletAvailability: build.mutation<unknown, { name: string; email: string; phone: string }>({
       query: (body) => ({ url: "pallet-notify", method: "POST", body }),
     }),
-    importCsv: build.mutation<{ imported: number; errors: string[] }, FormData>({
+    importCsv: build.mutation<{ imported: number; errors: string[] }, FormData | Record<string, unknown>>({
       query: (body) => ({ url: "admin/import-csv", method: "POST", body }),
     }),
     previewPalletSpreadsheet: build.mutation<
@@ -173,24 +173,27 @@ export const appApi = createApi({
     }),
     previewProductsImport: build.mutation<
       {
-        rows: ProductImportPreviewRow[];
-        newCategories: string[];
-        errors: string[];
-        totalRows: number;
+        rows?: ProductImportPreviewRow[];
+        newCategories?: string[];
+        errors?: string[];
+        totalRows?: number;
+        existingCategories?: Record<string, string>;
+        existingSlugs?: string[];
       },
-      FormData
+      FormData | Record<string, unknown>
     >({
       query: (body) => ({ url: "admin/products/import", method: "POST", body }),
     }),
     importProductsSpreadsheet: build.mutation<
       {
+        batchId?: string;
         imported: number;
         skipped: number;
         createdCategories: number;
         uploadedImages: number;
         errors: string[];
       },
-      FormData
+      FormData | Record<string, unknown>
     >({
       query: (body) => ({ url: "admin/products/import", method: "POST", body }),
       invalidatesTags: [{ type: "Products", id: "LIST" }, "Categories"],

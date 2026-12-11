@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { parsePalletCsv, palletTotals } from "@/lib/csv-parser";
+import { parsePalletCsv, palletTotals, type RawRow } from "@/lib/csv-parser";
 import {
   buildSampleCsvText,
   buildSampleWorkbookBuffer,
@@ -53,8 +53,78 @@ export async function POST(req: Request) {
   }
 
   const contentType = req.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    const body = (await req.json().catch(() => null)) as {
+      groups?: Array<{ palletId: string; rows: RawRow[] }>;
+      finalize?: boolean;
+    } | null;
+    if (!body || !Array.isArray(body.groups)) {
+      return NextResponse.json({ error: "Expected pallet groups payload." }, { status: 400 });
+    }
+
+    let imported = 0;
+    const skipped: string[] = [];
+
+    for (const group of body.groups) {
+      const existing = await prisma.pallet.findUnique({ where: { palletId: group.palletId } }).catch(() => null);
+      if (existing) {
+        skipped.push(group.palletId);
+        continue;
+      }
+
+      const totals = palletTotals(group.rows);
+      const lotId = group.rows[0]?.lotId ?? "";
+      const theme = group.rows[0]?.sellerCategory ?? "General";
+
+      const pallet = await prisma.pallet.create({
+        data: {
+          palletId: group.palletId,
+          lotId,
+          title: `${theme} Pallet — ${group.palletId}`,
+          theme,
+          status: "AVAILABLE",
+          unitCount: totals.unitCount,
+          totalRetail: totals.totalRetail,
+          a1Price: totals.totalA1,
+        },
+      });
+
+      await prisma.palletItem.createMany({
+        data: group.rows.map((r) => ({
+          palletId: pallet.id,
+          itemNumber: r.itemNumber,
+          description: r.description,
+          qty: r.qty,
+          retailPrice: r.retailPrice,
+          a1Price: r.a1Price,
+          brand: r.brand || null,
+          upc: r.upc || null,
+          tcin: r.tcin || null,
+          origin: r.origin || null,
+          category: r.category || null,
+          condition: r.condition || null,
+          productClass: r.productClass || null,
+          department: r.department || null,
+          subcategory: r.subcategory || null,
+          model: r.model || null,
+        })),
+      });
+
+      imported++;
+    }
+
+    if (body.finalize) {
+      revalidateTag("pallets", { expire: 0 });
+      revalidatePath("/admin/pallets");
+      revalidatePath("/pallets");
+      revalidatePath("/");
+    }
+
+    return NextResponse.json({ imported, errors: skipped });
+  }
+
   if (!contentType.includes("multipart/form-data")) {
-    return NextResponse.json({ error: "Expected multipart form data" }, { status: 400 });
+    return NextResponse.json({ error: "Expected multipart form data or JSON" }, { status: 400 });
   }
 
   let filename = "import.csv";

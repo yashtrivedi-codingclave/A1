@@ -7,15 +7,30 @@ import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { formatPrice } from "@/lib/utils";
+import {
+  MAX_IMAGES_PER_PRODUCT,
+  parseProductSpreadsheetRows,
+  slugifyText,
+  type ParsedProductRow,
+} from "@/lib/product-import";
+import {
+  getCloudinarySignature,
+  parseSpreadsheetClient,
+  uploadBlobDirectToCloudinary,
+  type EmbeddedClientImage,
+} from "@/lib/client-spreadsheet";
+import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { getApiErrorMessage } from "@/lib/api-error";
 import {
   useImportProductsSpreadsheetMutation,
   usePreviewProductsImportMutation,
 } from "@/lib/services/api";
-import type { ProductImportPreviewRow } from "@/app/api/admin/products/import/route";
+import type { JsonProductRowInput, ProductImportPreviewRow } from "@/app/api/admin/products/import/route";
 
 type PreviewState = {
   rows: ProductImportPreviewRow[];
+  parsedProducts: ParsedProductRow[];
+  embeddedImagesByRow: Map<number, EmbeddedClientImage[]>;
   newCategories: string[];
   errors: string[];
   totalRows: number;
@@ -39,29 +54,112 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
   const [preview, setPreview] = useState<PreviewState | null>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [progress, setProgress] = useState<{ label: string; pct: number } | null>(null);
+  const [previewImport] = usePreviewProductsImportMutation();
+  const [runImportBatch] = useImportProductsSpreadsheetMutation();
 
-  const [previewImport, { isLoading: previewing }] = usePreviewProductsImportMutation();
-  const [runImport, { isLoading: importing }] = useImportProductsSpreadsheetMutation();
-
-  async function runPreview(sheetFile: File, attachedImages: File[]) {
+  async function buildClientPreview(sheetFile: File, attachedImages: File[]) {
+    setPreviewing(true);
     setUploadError(null);
     setResult(null);
     setPreview(null);
 
-    const formData = new FormData();
-    formData.append("file", sheetFile);
-    formData.append("mode", "preview");
-    for (const img of attachedImages) {
-      formData.append("localImages", img);
-    }
-
     try {
-      const data = await previewImport(formData).unwrap();
-      setPreview(data);
+      const { rows: rawRows, embeddedImagesByRow, errors: sheetErrors } =
+        await parseSpreadsheetClient(sheetFile);
+
+      if (sheetErrors.length && rawRows.length === 0) {
+        setUploadError(sheetErrors[0]);
+        toast.error(sheetErrors[0]);
+        return;
+      }
+
+      const { products: parsedProducts, errors: parseErrors } = parseProductSpreadsheetRows(rawRows);
+      const allErrors = [...sheetErrors, ...parseErrors];
+
+      const localByName = new Map<string, File>();
+      for (const img of attachedImages) {
+        localByName.set(img.name.trim().toLowerCase(), img);
+      }
+
+      // Check existing categories & explicit slugs in one lightweight JSON request
+      const explicitSlugs = [...new Set(parsedProducts.map((p) => p.slug).filter((s): s is string => Boolean(s)))];
+      const checkJson = await previewImport({
+        mode: "preview",
+        slugs: explicitSlugs,
+      }).unwrap();
+
+      const existingCategoryMap = checkJson?.existingCategories ?? {};
+      const existingSlugSet = new Set(checkJson?.existingSlugs ?? []);
+      const newCategoryNames: string[] = [];
+      const seenNewCats = new Set<string>();
+
+      const previewRows: ProductImportPreviewRow[] = parsedProducts.map((item) => {
+        const catKey = item.category.trim().toLowerCase();
+        const existingCatName = existingCategoryMap[catKey];
+        const isNewCategory = !existingCatName;
+        if (isNewCategory && !seenNewCats.has(catKey)) {
+          seenNewCats.add(catKey);
+          newCategoryNames.push(item.category);
+        }
+
+        const urlImageCount = item.imageRefs.filter((r) => r.kind === "url").length;
+        const filenameRefs = item.imageRefs.filter((r) => r.kind === "filename");
+        const matchedLocal = filenameRefs.filter((r) => localByName.has(r.value.toLowerCase()));
+        const missingFilenames = filenameRefs
+          .filter((r) => !localByName.has(r.value.toLowerCase()))
+          .map((r) => r.value);
+        const embeddedImageCount = embeddedImagesByRow.get(item.rowNumber)?.length ?? 0;
+
+        if (missingFilenames.length > 0) {
+          allErrors.push(
+            `Row ${item.rowNumber} ("${item.title}"): local file(s) not attached yet: ${missingFilenames.join(", ")}`,
+          );
+        }
+
+        const explicitSlugTaken = Boolean(item.slug && existingSlugSet.has(item.slug.toLowerCase()));
+        const warning = explicitSlugTaken
+          ? `Slug "${item.slug}" already exists — skipped.`
+          : missingFilenames.length > 0
+            ? `Missing local photo(s): ${missingFilenames.join(", ")}`
+            : undefined;
+
+        return {
+          rowNumber: item.rowNumber,
+          title: item.title,
+          category: existingCatName ?? item.category,
+          isNewCategory,
+          retailPrice: item.retailPrice,
+          a1Price: item.a1Price,
+          qty: item.qty,
+          brand: item.brand,
+          condition: item.condition,
+          status: item.status,
+          imageCount: Math.min(MAX_IMAGES_PER_PRODUCT, urlImageCount + matchedLocal.length + embeddedImageCount),
+          urlImageCount,
+          localImageCount: matchedLocal.length,
+          embeddedImageCount,
+          willSkip: explicitSlugTaken,
+          warning,
+        };
+      });
+
+      setPreview({
+        rows: previewRows,
+        parsedProducts,
+        embeddedImagesByRow,
+        newCategories: newCategoryNames,
+        errors: allErrors,
+        totalRows: rawRows.length,
+      });
     } catch (cause) {
       const msg = getApiErrorMessage(cause, "Could not read spreadsheet.");
       setUploadError(msg);
       toast.error(msg);
+    } finally {
+      setPreviewing(false);
     }
   }
 
@@ -83,7 +181,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
     }
 
     setSelectedFile(file);
-    await runPreview(file, localImages);
+    await buildClientPreview(file, localImages);
   }
 
   async function handleLocalImages(e: React.ChangeEvent<HTMLInputElement>) {
@@ -91,25 +189,192 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
     if (!picked.length) return;
     setLocalImages(picked);
     if (selectedFile) {
-      await runPreview(selectedFile, picked);
+      await buildClientPreview(selectedFile, picked);
     }
   }
 
   async function handleImport() {
-    if (!selectedFile) return;
+    if (!selectedFile || !preview) return;
+    setImporting(true);
     setResult(null);
     setUploadError(null);
 
-    const formData = new FormData();
-    formData.append("file", selectedFile);
-    formData.append("mode", "import");
-    for (const img of localImages) {
-      formData.append("localImages", img);
-    }
-
     try {
-      const data = await runImport(formData).unwrap();
-      setResult(data);
+      const activeProducts = preview.parsedProducts.filter(
+        (item, idx) => !preview.rows[idx]?.willSkip,
+      );
+      if (activeProducts.length === 0) {
+        throw new Error("No valid non-duplicate products to import.");
+      }
+
+      const localByName = new Map<string, File>();
+      for (const img of localImages) {
+        localByName.set(img.name.trim().toLowerCase(), img);
+      }
+
+      // Collect any direct binary uploads (attached local photos + embedded Excel cell images)
+      type DirectUploadJob = {
+        key: string;
+        blob: Blob;
+        filename: string;
+      };
+      const directJobs = new Map<string, DirectUploadJob>();
+
+      for (const item of activeProducts) {
+        for (const ref of item.imageRefs) {
+          if (ref.kind === "filename") {
+            const lower = ref.value.toLowerCase();
+            const fileObj = localByName.get(lower);
+            if (fileObj && !directJobs.has(`local:${lower}`)) {
+              directJobs.set(`local:${lower}`, {
+                key: `local:${lower}`,
+                blob: fileObj,
+                filename: fileObj.name,
+              });
+            }
+          }
+        }
+        const embedded = preview.embeddedImagesByRow.get(item.rowNumber) ?? [];
+        embedded.forEach((emb, idx) => {
+          const embKey = `emb:${item.rowNumber}:${idx}`;
+          directJobs.set(embKey, {
+            key: embKey,
+            blob: emb.blob,
+            filename: `${slugifyText(item.title)}-${idx + 1}.${emb.extension}`,
+          });
+        });
+      }
+
+      const uploadedDirectUrls = new Map<string, string>();
+      const collectedErrors: string[] = [];
+      let totalUploadedImages = 0;
+
+      if (directJobs.size > 0) {
+        setProgress({ label: `Preparing ${directJobs.size} photo uploads…`, pct: 5 });
+        const signature = await getCloudinarySignature();
+        const jobs = Array.from(directJobs.values());
+        let doneJobs = 0;
+
+        for (let offset = 0; offset < jobs.length; offset += 4) {
+          const slice = jobs.slice(offset, offset + 4);
+          await Promise.all(
+            slice.map(async (job) => {
+              try {
+                const url = await uploadBlobDirectToCloudinary(job.blob, job.filename, signature);
+                uploadedDirectUrls.set(job.key, url);
+                totalUploadedImages++;
+              } catch (err) {
+                collectedErrors.push(err instanceof Error ? err.message : `Upload failed for ${job.filename}`);
+              } finally {
+                doneJobs++;
+                const pct = Math.max(5, Math.round((doneJobs / jobs.length) * 35));
+                setProgress({ label: `Uploading photos to Cloudinary (${doneJobs}/${jobs.length})…`, pct });
+              }
+            }),
+          );
+        }
+      }
+
+      // Build JSON rows ready for chunked submission
+      const jsonRows: JsonProductRowInput[] = activeProducts.map((item) => {
+        const imageUrls: string[] = [];
+
+        for (const ref of item.imageRefs) {
+          if (imageUrls.length >= MAX_IMAGES_PER_PRODUCT) break;
+          if (ref.kind === "url") {
+            imageUrls.push(ref.value);
+          } else {
+            const url = uploadedDirectUrls.get(`local:${ref.value.toLowerCase()}`);
+            if (url) imageUrls.push(url);
+            else collectedErrors.push(`Row ${item.rowNumber} ("${item.title}"): local image "${ref.value}" missing.`);
+          }
+        }
+
+        const embedded = preview.embeddedImagesByRow.get(item.rowNumber) ?? [];
+        for (let idx = 0; idx < embedded.length && imageUrls.length < MAX_IMAGES_PER_PRODUCT; idx++) {
+          const url = uploadedDirectUrls.get(`emb:${item.rowNumber}:${idx}`);
+          if (url) imageUrls.push(url);
+        }
+
+        return {
+          rowNumber: item.rowNumber,
+          title: item.title,
+          slug: item.slug,
+          category: item.category,
+          subcategory: item.subcategory,
+          retailPrice: item.retailPrice,
+          a1Price: item.a1Price,
+          qty: item.qty,
+          brand: item.brand,
+          model: item.model,
+          upc: item.upc,
+          tcin: item.tcin,
+          condition: item.condition,
+          status: item.status,
+          description: item.description,
+          isFeatured: item.isFeatured,
+          isNewArrival: item.isNewArrival,
+          isClearance: item.isClearance,
+          isDealOfDay: item.isDealOfDay,
+          seoTitle: item.seoTitle,
+          seoDesc: item.seoDesc,
+          imageUrls,
+        };
+      });
+
+      // Stream in compact chunks so Vercel neither hits 4.5 MB payload nor 60s timeout
+      const chunks: JsonProductRowInput[][] = [];
+      let cursor = 0;
+      while (cursor < jsonRows.length) {
+        const probeSlice = jsonRows.slice(cursor, cursor + 20);
+        const hasExternalUrls = probeSlice.some((r) =>
+          r.imageUrls.some((u) => !isCloudinaryImageUrl(u)),
+        );
+        const step = hasExternalUrls ? 20 : 150;
+        chunks.push(jsonRows.slice(cursor, cursor + step));
+        cursor += step;
+      }
+
+      let batchId: string | null = null;
+      let totalImported = 0;
+      let totalSkipped = 0;
+      let totalCreatedCategories = 0;
+      const basePct = directJobs.size > 0 ? 35 : 0;
+
+      for (let i = 0; i < chunks.length; i++) {
+        const chunk = chunks[i];
+        const isLast = i === chunks.length - 1;
+        const pct = basePct + Math.round(((i + 0.5) / chunks.length) * (100 - basePct));
+        setProgress({
+          label: `Importing batch ${i + 1}/${chunks.length} (${totalImported}/${jsonRows.length} products)…`,
+          pct,
+        });
+
+        const data = await runImportBatch({
+          mode: "import",
+          filename: selectedFile.name,
+          totalRows: preview.totalRows,
+          batchId,
+          finalize: isLast,
+          rows: chunk,
+        }).unwrap();
+
+        if (data.batchId) batchId = data.batchId;
+        totalImported += data.imported ?? 0;
+        totalSkipped += data.skipped ?? 0;
+        totalCreatedCategories += data.createdCategories ?? 0;
+        totalUploadedImages += data.uploadedImages ?? 0;
+        if (Array.isArray(data.errors)) collectedErrors.push(...data.errors);
+      }
+
+      setProgress(null);
+      setResult({
+        imported: totalImported,
+        skipped: totalSkipped,
+        createdCategories: totalCreatedCategories,
+        uploadedImages: totalUploadedImages,
+        errors: collectedErrors,
+      });
       setPreview(null);
       setSelectedFile(null);
       setLocalImages([]);
@@ -117,8 +382,8 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
       if (imagesInputRef.current) imagesInputRef.current.value = "";
       router.refresh();
       toast.success(
-        `Imported ${data.imported} ${data.imported === 1 ? "product" : "products"}` +
-          (data.uploadedImages ? ` with ${data.uploadedImages} Cloudinary image${data.uploadedImages === 1 ? "" : "s"}` : "") +
+        `Imported ${totalImported} ${totalImported === 1 ? "product" : "products"}` +
+          (totalUploadedImages ? ` with ${totalUploadedImages} Cloudinary image${totalUploadedImages === 1 ? "" : "s"}` : "") +
           "!",
       );
       onImported?.();
@@ -126,6 +391,9 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
       const msg = getApiErrorMessage(cause, "Import failed. Please try again.");
       setUploadError(msg);
       toast.error(msg);
+    } finally {
+      setImporting(false);
+      setProgress(null);
     }
   }
 
@@ -207,7 +475,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
               <strong className="text-[var(--foreground)]">Image Formats:</strong> JPG, PNG, WebP, AVIF, GIF · max 10 MB/image · up to 10/product
             </li>
             <li>
-              <strong className="text-[var(--foreground)]">Sheet Limits:</strong> Max 50 MB file size · up to 5,000 rows per import
+              <strong className="text-[var(--foreground)]">Sheet Limits:</strong> Max 50 MB file size · up to 5,000 rows (auto-chunked)
             </li>
           </ul>
         </div>
@@ -279,6 +547,25 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
         <p className="text-xs font-medium text-[var(--destructive)]">{uploadError}</p>
       )}
 
+      {/* Progress bar during direct Cloudinary upload & chunked batch import */}
+      {progress && (
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white p-4 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span className="flex items-center gap-2">
+              <Loader2 size={14} className="animate-spin text-[var(--navy-700)]" />
+              {progress.label}
+            </span>
+            <span>{progress.pct}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--muted)]">
+            <div
+              className="h-full bg-[var(--accent)] transition-all duration-200"
+              style={{ width: `${progress.pct}%` }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Preview table */}
       {preview && (
         <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-white p-4">
@@ -299,7 +586,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
               disabled={importing || preview.rows.filter((r) => !r.willSkip).length === 0}
             >
               {importing ? (
-                <><Loader2 size={14} className="animate-spin" /> Uploading &amp; Importing…</>
+                <><Loader2 size={14} className="animate-spin" /> Importing…</>
               ) : (
                 `Import ${preview.rows.filter((r) => !r.willSkip).length} Products`
               )}
@@ -414,7 +701,7 @@ export function ProductImportButton({ initialOpen = false }: { initialOpen?: boo
             <div>
               <h3 className="font-bold text-sm sm:text-base">Import Products from Excel / CSV</h3>
               <p className="text-xs text-[var(--muted-foreground)]">
-                Upload your spreadsheet with comma-separated image links — images auto-upload to Cloudinary.
+                Upload your spreadsheet (up to 50 MB / 5,000 rows) with comma-separated image links.
               </p>
             </div>
             <button

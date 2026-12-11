@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { uploadImageUrlToCloudinary, uploadToCloudinary } from "@/lib/cloudinary";
+import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import {
   buildSampleCsvText,
   buildSampleWorkbookBuffer,
@@ -39,6 +40,31 @@ export type ProductImportPreviewRow = {
   warning?: string;
 };
 
+export type JsonProductRowInput = {
+  rowNumber: number;
+  title: string;
+  slug?: string;
+  category: string;
+  subcategory: string | null;
+  retailPrice: number;
+  a1Price: number;
+  qty: number;
+  brand: string | null;
+  model: string | null;
+  upc: string | null;
+  tcin: string | null;
+  condition: string | null;
+  status: "ACTIVE" | "DRAFT" | "SOLD_OUT" | "ARCHIVED";
+  description: string | null;
+  isFeatured: boolean;
+  isNewArrival: boolean;
+  isClearance: boolean;
+  isDealOfDay: boolean;
+  seoTitle: string | null;
+  seoDesc: string | null;
+  imageUrls: string[];
+};
+
 const LOCAL_IMAGE_FORMATS = ["jpg", "jpeg", "png", "webp", "avif", "gif"];
 const MAX_LOCAL_IMAGE_BYTES = 10 * 1024 * 1024;
 
@@ -73,6 +99,267 @@ export async function GET(req: Request) {
   });
 }
 
+async function resolveCategoryMapAndCreateMissing(categoryNames: string[]) {
+  const existingCategories = await prisma.category.findMany({
+    select: { id: true, name: true, slug: true },
+  });
+
+  const categoryByKey = new Map<string, { id: string; name: string }>();
+  const usedCategorySlugs = new Set<string>();
+  for (const cat of existingCategories) {
+    categoryByKey.set(cat.name.trim().toLowerCase(), cat);
+    categoryByKey.set(cat.slug.trim().toLowerCase(), cat);
+    usedCategorySlugs.add(cat.slug.toLowerCase());
+  }
+
+  let createdCategories = 0;
+  for (const rawName of categoryNames) {
+    const cleanName = rawName.trim() || "General";
+    const key = cleanName.toLowerCase();
+    if (categoryByKey.has(key)) continue;
+
+    const baseSlug = slugifyText(cleanName);
+    let slug = baseSlug;
+    let suffix = 2;
+    while (usedCategorySlugs.has(slug)) {
+      slug = `${baseSlug}-${suffix++}`;
+    }
+    usedCategorySlugs.add(slug);
+
+    const created = await prisma.category.create({
+      data: { name: cleanName, slug, isActive: true },
+      select: { id: true, name: true, slug: true },
+    });
+    categoryByKey.set(key, created);
+    categoryByKey.set(slug, created);
+    createdCategories++;
+  }
+
+  return { categoryByKey, createdCategories };
+}
+
+async function handleJsonImport(
+  req: Request,
+  userId?: string,
+) {
+  const body = (await req.json().catch(() => null)) as {
+    mode?: string;
+    categories?: string[];
+    slugs?: string[];
+    filename?: string;
+    totalRows?: number;
+    batchId?: string | null;
+    finalize?: boolean;
+    rows?: JsonProductRowInput[];
+  } | null;
+
+  if (!body) {
+    return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
+  }
+
+  if (body.mode === "preview") {
+    const [existingCategories, existingProducts] = await Promise.all([
+      prisma.category.findMany({ select: { name: true, slug: true } }),
+      body.slugs?.length
+        ? prisma.product.findMany({
+            where: { slug: { in: body.slugs } },
+            select: { slug: true },
+          })
+        : Promise.resolve([]),
+    ]);
+
+    const categoryMap: Record<string, string> = {};
+    for (const cat of existingCategories) {
+      categoryMap[cat.name.trim().toLowerCase()] = cat.name;
+      categoryMap[cat.slug.trim().toLowerCase()] = cat.name;
+    }
+
+    return NextResponse.json({
+      existingCategories: categoryMap,
+      existingSlugs: existingProducts.map((p) => p.slug.toLowerCase()),
+    });
+  }
+
+  const chunkRows = Array.isArray(body.rows) ? body.rows : [];
+  if (chunkRows.length === 0 && !body.finalize) {
+    return NextResponse.json({ error: "No product rows in import batch." }, { status: 400 });
+  }
+  if ((body.totalRows ?? chunkRows.length) > MAX_SPREADSHEET_ROWS) {
+    return NextResponse.json(
+      { error: `Maximum ${MAX_SPREADSHEET_ROWS.toLocaleString()} rows are allowed per import.` },
+      { status: 400 },
+    );
+  }
+
+  let batchId = body.batchId ?? null;
+  if (!batchId) {
+    const batch = await prisma.importBatch.create({
+      data: {
+        filename: (body.filename || "import.xlsx").slice(0, 255),
+        rowCount: body.totalRows ?? chunkRows.length,
+        itemCount: 0,
+        status: "PROCESSING",
+        createdById: userId ?? null,
+      },
+      select: { id: true },
+    });
+    batchId = batch.id;
+  }
+
+  const categoryNames = [...new Set(chunkRows.map((r) => r.category?.trim() || "General"))];
+  const { categoryByKey, createdCategories } = await resolveCategoryMapAndCreateMissing(categoryNames);
+
+  const existingProducts = await prisma.product.findMany({ select: { slug: true } });
+  const usedProductSlugs = new Set(existingProducts.map((p) => p.slug.toLowerCase()));
+
+  const allErrors: string[] = [];
+  let imported = 0;
+  let skipped = 0;
+  let uploadedImagesCount = 0;
+  const urlUploadCache = new Map<string, Promise<string | null>>();
+
+  function resolveUrlUpload(url: string, rowNumber: number, title: string): Promise<string | null> {
+    if (isCloudinaryImageUrl(url)) {
+      return Promise.resolve(url);
+    }
+    const existing = urlUploadCache.get(url);
+    if (existing) return existing;
+
+    const task = uploadImageUrlToCloudinary(url, {
+      folder: "a1liquidation/products",
+      filenameHint: slugifyText(title),
+    })
+      .then((cloudinaryUrl) => {
+        uploadedImagesCount++;
+        return cloudinaryUrl;
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : "Image upload failed";
+        allErrors.push(`Row ${rowNumber} ("${title}"): ${msg}`);
+        return null;
+      });
+
+    urlUploadCache.set(url, task);
+    return task;
+  }
+
+  type PreparedJson = {
+    row: JsonProductRowInput;
+    uniqueSlug: string;
+    categoryId: string;
+  };
+  const prepared: PreparedJson[] = [];
+
+  for (const row of chunkRows) {
+    if (row.slug && usedProductSlugs.has(row.slug.toLowerCase())) {
+      skipped++;
+      allErrors.push(`Row ${row.rowNumber} ("${row.title}"): slug "${row.slug}" already exists — skipped.`);
+      continue;
+    }
+
+    const baseSlug = row.slug ? slugifyText(row.slug) : slugifyText(row.title);
+    let uniqueSlug = baseSlug;
+    let suffix = 2;
+    while (usedProductSlugs.has(uniqueSlug.toLowerCase())) {
+      uniqueSlug = `${baseSlug}-${suffix++}`;
+    }
+    usedProductSlugs.add(uniqueSlug.toLowerCase());
+
+    const cat = categoryByKey.get((row.category?.trim() || "General").toLowerCase());
+    if (!cat) {
+      skipped++;
+      allErrors.push(`Row ${row.rowNumber} ("${row.title}"): could not resolve category.`);
+      continue;
+    }
+
+    prepared.push({ row, uniqueSlug, categoryId: cat.id });
+  }
+
+  async function processChunkRow({ row, uniqueSlug, categoryId }: PreparedJson) {
+    const rawUrls = (row.imageUrls ?? []).slice(0, MAX_IMAGES_PER_PRODUCT);
+    const resolvedUrls: string[] = [];
+
+    for (let offset = 0; offset < rawUrls.length; offset += 4) {
+      const results = await Promise.all(
+        rawUrls.slice(offset, offset + 4).map((url) => resolveUrlUpload(url, row.rowNumber, row.title)),
+      );
+      for (const u of results) {
+        if (u && !resolvedUrls.includes(u)) resolvedUrls.push(u);
+      }
+    }
+
+    await prisma.product.create({
+      data: {
+        title: row.title.slice(0, 300),
+        slug: uniqueSlug,
+        description: row.description,
+        categoryId,
+        subcategory: row.subcategory,
+        brand: row.brand,
+        model: row.model,
+        upc: row.upc,
+        tcin: row.tcin,
+        condition: row.condition,
+        qty: Math.max(0, Number(row.qty) || 0),
+        retailPrice: Number(row.retailPrice) || 0,
+        a1Price: Number(row.a1Price) || 0,
+        status: row.status,
+        isFeatured: Boolean(row.isFeatured),
+        isNewArrival: Boolean(row.isNewArrival),
+        isClearance: Boolean(row.isClearance),
+        isDealOfDay: Boolean(row.isDealOfDay),
+        seoTitle: row.seoTitle,
+        seoDesc: row.seoDesc,
+        sourceBatchId: batchId,
+        ...(resolvedUrls.length > 0
+          ? {
+              images: {
+                create: resolvedUrls.map((url, sortOrder) => ({
+                  url,
+                  alt: row.title.slice(0, 300),
+                  sortOrder,
+                })),
+              },
+            }
+          : {}),
+      },
+    });
+    imported++;
+  }
+
+  for (let offset = 0; offset < prepared.length; offset += 10) {
+    await Promise.all(prepared.slice(offset, offset + 10).map(processChunkRow));
+  }
+
+  if (body.finalize && batchId) {
+    const totalImportedInBatch = await prisma.product.count({
+      where: { sourceBatchId: batchId },
+    });
+    await prisma.importBatch.update({
+      where: { id: batchId },
+      data: { status: "COMPLETED", itemCount: totalImportedInBatch },
+    });
+
+    if (totalImportedInBatch > 0) {
+      revalidateTag("products", { expire: 0 });
+      revalidateTag("categories", { expire: 0 });
+      revalidatePath("/admin/products");
+      revalidatePath("/admin/media");
+      revalidatePath("/shop");
+      revalidatePath("/");
+    }
+  }
+
+  return NextResponse.json({
+    batchId,
+    imported,
+    skipped,
+    createdCategories,
+    uploadedImages: uploadedImagesCount,
+    errors: allErrors,
+  });
+}
+
 export async function POST(req: Request) {
   const session = await auth();
   if (!session?.user) {
@@ -80,8 +367,11 @@ export async function POST(req: Request) {
   }
 
   const contentType = req.headers.get("content-type") ?? "";
+  if (contentType.includes("application/json")) {
+    return handleJsonImport(req, session.user.id);
+  }
   if (!contentType.includes("multipart/form-data")) {
-    return NextResponse.json({ error: "Expected multipart form data" }, { status: 400 });
+    return NextResponse.json({ error: "Expected multipart form data or JSON" }, { status: 400 });
   }
 
   let filename = "import.xlsx";
@@ -141,12 +431,10 @@ export async function POST(req: Request) {
     prisma.product.findMany({ select: { slug: true } }),
   ]);
 
-  const categoryByKey = new Map<string, { id: string; name: string }>();
-  const usedCategorySlugs = new Set<string>();
+  const existingCategoryMap = new Map<string, { id: string; name: string }>();
   for (const cat of existingCategories) {
-    categoryByKey.set(cat.name.trim().toLowerCase(), cat);
-    categoryByKey.set(cat.slug.trim().toLowerCase(), cat);
-    usedCategorySlugs.add(cat.slug.toLowerCase());
+    existingCategoryMap.set(cat.name.trim().toLowerCase(), cat);
+    existingCategoryMap.set(cat.slug.trim().toLowerCase(), cat);
   }
 
   const usedProductSlugs = new Set(existingProducts.map((p) => p.slug.toLowerCase()));
@@ -155,7 +443,7 @@ export async function POST(req: Request) {
 
   const previewRows: ProductImportPreviewRow[] = parsedProducts.map((item) => {
     const catKey = item.category.trim().toLowerCase();
-    const matchedCat = categoryByKey.get(catKey);
+    const matchedCat = existingCategoryMap.get(catKey);
     const isNewCategory = !matchedCat;
     if (isNewCategory && !plannedNewCatKeys.has(catKey)) {
       plannedNewCatKeys.add(catKey);
@@ -219,28 +507,7 @@ export async function POST(req: Request) {
     );
   }
 
-  // Create missing categories before inserting products
-  let createdCategories = 0;
-  for (const name of newCategoryNames) {
-    const key = name.trim().toLowerCase();
-    if (categoryByKey.has(key)) continue;
-
-    const baseSlug = slugifyText(name);
-    let slug = baseSlug;
-    let suffix = 2;
-    while (usedCategorySlugs.has(slug)) {
-      slug = `${baseSlug}-${suffix++}`;
-    }
-    usedCategorySlugs.add(slug);
-
-    const created = await prisma.category.create({
-      data: { name: name.trim(), slug, isActive: true },
-      select: { id: true, name: true, slug: true },
-    });
-    categoryByKey.set(key, created);
-    categoryByKey.set(slug, created);
-    createdCategories++;
-  }
+  const { categoryByKey, createdCategories } = await resolveCategoryMapAndCreateMissing(newCategoryNames);
 
   const batch = await prisma.importBatch.create({
     data: {
@@ -253,7 +520,6 @@ export async function POST(req: Request) {
     select: { id: true },
   });
 
-  // Deduplicate uploads within the same batch
   const urlUploadCache = new Map<string, Promise<string | null>>();
   const localUploadCache = new Map<string, Promise<string | null>>();
   let uploadedImagesCount = 0;
@@ -343,7 +609,6 @@ export async function POST(req: Request) {
   }
 
   async function processOneProduct({ item, uniqueSlug, categoryId }: PreparedProduct) {
-    // Upload all comma-separated image URLs, matched local files, and embedded Excel images
     const imageTasks: Array<Promise<string | null>> = [];
 
     for (const ref of item.imageRefs) {
@@ -448,6 +713,7 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({
+    batchId: batch.id,
     imported,
     skipped,
     createdCategories,

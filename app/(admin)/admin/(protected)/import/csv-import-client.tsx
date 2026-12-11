@@ -6,11 +6,15 @@ import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/utils";
 import { Upload, CheckCircle, Loader2, Download, FileSpreadsheet } from "lucide-react";
 import { toast } from "react-toastify";
-import { useImportCsvMutation, usePreviewPalletSpreadsheetMutation } from "@/lib/services/api";
+import { useImportCsvMutation } from "@/lib/services/api";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { parsePalletCsv, palletTotals, type RawRow } from "@/lib/csv-parser";
+import { parseSpreadsheetClient } from "@/lib/client-spreadsheet";
+import { rowsToCsvText } from "@/lib/spreadsheet";
 
 type PreviewGroup = {
   palletId: string;
+  rows: RawRow[];
   unitCount: number;
   totalRetail: number;
   totalA1: number;
@@ -28,8 +32,10 @@ export function CsvImportClient({ onImported }: { onImported?: () => void } = {}
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<PreviewState | null>(null);
-  const [previewPallet, { isLoading: previewing }] = usePreviewPalletSpreadsheetMutation();
-  const [importCsv, { isLoading: importing }] = useImportCsvMutation();
+  const [previewing, setPreviewing] = useState(false);
+  const [importCsv] = useImportCsvMutation();
+  const [importing, setImporting] = useState(false);
+  const [progress, setProgress] = useState<{ label: string; pct: number } | null>(null);
   const [result, setResult] = useState<{ imported: number; errors: string[] } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -53,43 +59,95 @@ export function CsvImportClient({ onImported }: { onImported?: () => void } = {}
     setUploadError(null);
     setResult(null);
     setPreview(null);
-
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("mode", "preview");
+    setPreviewing(true);
 
     try {
-      const data = await previewPallet(formData).unwrap();
-      setPreview(data);
+      const { rows, errors: sheetErrors } = await parseSpreadsheetClient(file);
+      if (sheetErrors.length && rows.length === 0) {
+        setUploadError(sheetErrors[0]);
+        toast.error(sheetErrors[0]);
+        return;
+      }
+
+      const csvText = rowsToCsvText(rows);
+      const { rows: parsedRows, palletGroups, errors: parseErrors } = parsePalletCsv(csvText);
+
+      const groups: PreviewGroup[] = Array.from(palletGroups.entries()).map(([id, groupRows]) => {
+        const totals = palletTotals(groupRows);
+        return {
+          palletId: id,
+          rows: groupRows,
+          unitCount: totals.unitCount,
+          totalRetail: totals.totalRetail,
+          totalA1: totals.totalA1,
+          savingsPct: totals.savingsPct,
+        };
+      });
+
+      setPreview({
+        rowCount: parsedRows.length,
+        groups,
+        errors: [...sheetErrors, ...parseErrors],
+      });
     } catch (cause) {
-      const msg = getApiErrorMessage(cause, "Could not read pallet file.");
+      const msg = cause instanceof Error ? cause.message : "Could not read pallet file.";
       setUploadError(msg);
       toast.error(msg);
+    } finally {
+      setPreviewing(false);
     }
   }
 
   async function handleImport() {
-    if (!selectedFile) return;
+    if (!preview || preview.groups.length === 0) return;
+    setImporting(true);
     setResult(null);
     setUploadError(null);
 
-    const formData = new FormData();
-    formData.append("file", selectedFile);
-    formData.append("mode", "import");
-
     try {
-      const data = await importCsv(formData).unwrap();
-      setResult(data);
+      const chunkSize = 25;
+      const chunks: Array<Array<{ palletId: string; rows: RawRow[] }>> = [];
+      for (let i = 0; i < preview.groups.length; i += chunkSize) {
+        chunks.push(
+          preview.groups.slice(i, i + chunkSize).map((g) => ({ palletId: g.palletId, rows: g.rows })),
+        );
+      }
+
+      let totalImported = 0;
+      const skippedIds: string[] = [];
+
+      for (let i = 0; i < chunks.length; i++) {
+        const isLast = i === chunks.length - 1;
+        setProgress({
+          label: `Importing pallets batch ${i + 1}/${chunks.length}…`,
+          pct: Math.round(((i + 0.5) / chunks.length) * 100),
+        });
+
+        const data = await importCsv({
+          mode: "import",
+          groups: chunks[i],
+          finalize: isLast,
+        }).unwrap();
+
+        totalImported += data.imported;
+        if (Array.isArray(data.errors)) skippedIds.push(...data.errors);
+      }
+
+      setProgress(null);
+      setResult({ imported: totalImported, errors: skippedIds });
       setPreview(null);
       setSelectedFile(null);
       if (inputRef.current) inputRef.current.value = "";
       router.refresh();
-      toast.success(`Imported ${data.imported} ${data.imported === 1 ? "pallet" : "pallets"}!`);
+      toast.success(`Imported ${totalImported} ${totalImported === 1 ? "pallet" : "pallets"}!`);
       onImported?.();
     } catch (cause) {
       const msg = getApiErrorMessage(cause, "Import failed. Please try again.");
       setUploadError(msg);
       toast.error(msg);
+    } finally {
+      setImporting(false);
+      setProgress(null);
     }
   }
 
@@ -155,6 +213,24 @@ export function CsvImportClient({ onImported }: { onImported?: () => void } = {}
           <p className="text-xs text-[var(--destructive)]">{uploadError}</p>
         )}
       </div>
+
+      {progress && (
+        <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white p-4 space-y-2">
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span className="flex items-center gap-2">
+              <Loader2 size={14} className="animate-spin text-[var(--navy-700)]" />
+              {progress.label}
+            </span>
+            <span>{progress.pct}%</span>
+          </div>
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--muted)]">
+            <div
+              className="h-full bg-[var(--accent)] transition-all duration-200"
+              style={{ width: `${progress.pct}%` }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Preview */}
       {preview && (
