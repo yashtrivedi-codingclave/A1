@@ -43,7 +43,42 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
 
   return (
     <>
-      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
+      {/* Mobile card view */}
+      <div className="flex flex-col gap-3 sm:hidden">
+        {products.length === 0 ? (
+          <p className="text-center py-10 text-[var(--muted-foreground)]">No products found</p>
+        ) : products.map((p) => (
+          <div key={p.id} className={["rounded-[var(--radius)] border bg-white p-4 flex flex-col gap-2", selected.has(p.id) ? "border-[var(--navy-400)] bg-[var(--navy-50)]" : "border-[var(--border)]"].join(" ")}>
+            <div className="flex items-start gap-3">
+              <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)}
+                className="mt-0.5 rounded border-[var(--border)] accent-[var(--navy-700)]" aria-label={`Select ${p.title}`} />
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm line-clamp-2">{p.title}</p>
+                {p.brand && <p className="text-xs text-[var(--muted-foreground)]">{p.brand}</p>}
+                <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{p.category.name}</p>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Badge variant={statusVariant(p.status)} size="sm">{p.status}</Badge>
+                <ConditionBadge condition={p.condition as Parameters<typeof ConditionBadge>[0]["condition"]} />
+              </div>
+              <span className="font-mono font-bold text-sm">${(p.a1Price / 100).toFixed(2)}</span>
+            </div>
+            <div className="flex items-center gap-1 justify-end">
+              <Button variant="ghost" size="icon" asChild>
+                <Link href={`/shop/${p.slug}`} target="_blank" aria-label={`View ${p.title}`}><Eye size={14} /></Link>
+              </Button>
+              <Button variant="ghost" size="icon" asChild>
+                <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.title}`}><Edit size={14} /></Link>
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden sm:block rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--muted)]">

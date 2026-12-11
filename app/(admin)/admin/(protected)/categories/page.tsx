@@ -25,11 +25,11 @@ export default async function AdminCategoriesPage() {
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Order</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden sm:table-cell">Order</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Image</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Name</th>
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Slug</th>
-              <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">Products</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden sm:table-cell">Slug</th>
+              <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden sm:table-cell">Products</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
               <th className="px-4 py-3"></th>
             </tr>
@@ -37,7 +37,7 @@ export default async function AdminCategoriesPage() {
           <tbody className="divide-y divide-[var(--border)]">
             {categories.map((cat) => (
               <tr key={cat.id} className="hover:bg-[var(--muted)]/50">
-                <td className="px-4 py-3 text-[var(--muted-foreground)]">{cat.sortOrder}</td>
+                <td className="px-4 py-3 text-[var(--muted-foreground)] hidden sm:table-cell">{cat.sortOrder}</td>
                 <td className="px-4 py-3">
                   <CategoryImageUpload
                     categoryId={cat.id}
@@ -45,8 +45,8 @@ export default async function AdminCategoriesPage() {
                   />
                 </td>
                 <td className="px-4 py-3 font-medium">{cat.name}</td>
-                <td className="px-4 py-3 font-mono text-xs text-[var(--muted-foreground)]">{cat.slug}</td>
-                <td className="px-4 py-3 text-right">{cat._count.products}</td>
+                <td className="px-4 py-3 font-mono text-xs text-[var(--muted-foreground)] hidden sm:table-cell">{cat.slug}</td>
+                <td className="px-4 py-3 text-right hidden sm:table-cell">{cat._count.products}</td>
                 <td className="px-4 py-3">
                   <Badge variant={cat.isActive ? "success" : "default"} size="sm">
                     {cat.isActive ? "Active" : "Inactive"}

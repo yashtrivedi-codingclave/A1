@@ -31,23 +31,26 @@ export default async function AdminUsersPage() {
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Name</th>
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Email</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden sm:table-cell">Email</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Role</th>
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Created</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden sm:table-cell">Created</th>
               <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
             {users.map((u) => (
               <tr key={u.id} className="hover:bg-[var(--muted)]/50">
-                <td className="px-4 py-3 font-medium">{u.name ?? "—"}</td>
-                <td className="px-4 py-3 text-[var(--muted-foreground)]">{u.email}</td>
+                <td className="px-4 py-3">
+                  <div className="font-medium">{u.name ?? "—"}</div>
+                  <div className="text-xs text-[var(--muted-foreground)] sm:hidden truncate max-w-[140px]">{u.email}</div>
+                </td>
+                <td className="px-4 py-3 text-[var(--muted-foreground)] hidden sm:table-cell">{u.email}</td>
                 <td className="px-4 py-3">
                   <Badge variant={u.role === "ADMIN" ? "navy" : "outline"} size="sm">
                     {u.role}
                   </Badge>
                 </td>
-                <td className="px-4 py-3 text-[var(--muted-foreground)]">
+                <td className="px-4 py-3 text-[var(--muted-foreground)] hidden sm:table-cell">
                   {new Date(u.createdAt).toLocaleDateString()}
                 </td>
                 <td className="px-4 py-3">

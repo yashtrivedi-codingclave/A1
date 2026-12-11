@@ -61,7 +61,41 @@ export default async function AdminPalletsPage({ searchParams }: Props) {
         )}
       </form>
 
-      <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
+      {/* Mobile card view */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {pallets.length === 0 ? (
+          <p className="text-center py-10 text-[var(--muted-foreground)]">No pallets yet</p>
+        ) : pallets.map((p) => (
+          <div key={p.id} className="rounded-[var(--radius)] border border-[var(--border)] bg-white p-4 flex flex-col gap-2">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-medium text-sm line-clamp-1">{p.title}</p>
+                {p.theme && <p className="text-xs text-[var(--muted-foreground)]">{p.theme}</p>}
+                <p className="font-mono text-xs text-[var(--muted-foreground)] mt-0.5">{p.palletId}</p>
+              </div>
+              <PalletStatusSelect id={p.id} currentStatus={p.status} />
+            </div>
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <div className="flex flex-col gap-0.5 text-xs text-[var(--muted-foreground)]">
+                <span>{p.unitCount} units · Retail: {p.totalRetail != null ? formatPrice(p.totalRetail) : "—"}</span>
+                <span className="font-bold text-[var(--accent)] text-sm">{p.a1Price != null ? formatPrice(p.a1Price) : "—"}</span>
+              </div>
+              {p.totalRetail != null && p.a1Price != null && (
+                <SavingsBadge retail={p.totalRetail} a1={p.a1Price} />
+              )}
+            </div>
+            <div className="flex items-center gap-1 justify-end">
+              <Button variant="ghost" size="icon" asChild>
+                <Link href={`/admin/pallets/${p.id}`} aria-label={`View pallet ${p.palletId}`}><Eye size={14} /></Link>
+              </Button>
+              <DeletePalletButton id={p.id} palletId={p.palletId} />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop table */}
+      <div className="hidden md:block rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-[var(--border)] bg-[var(--muted)]">
