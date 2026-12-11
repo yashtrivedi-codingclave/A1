@@ -327,7 +327,7 @@ export default async function HomePage() {
           )}
 
           <Button variant="primary" size="lg" className="mt-8" asChild>
-            <Link href="/pallets">{openPallets.length > 0 ? "View All Pallets" : "Learn More"} <ArrowRight size={16} aria-hidden /></Link>
+            <Link href="/pallets">{openPallets.length > 0 ? "View All Pallets" : "Browse Pallet Sales"} <ArrowRight size={16} aria-hidden /></Link>
           </Button>
         </div>
       </section>

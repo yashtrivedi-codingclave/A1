@@ -37,7 +37,8 @@ export function CategoryTile({ category, className }: CategoryTileProps) {
       {hasPhoto && (
         <Image
           src={category.image!}
-          alt={category.name}
+          alt=""
+          aria-hidden="true"
           fill
           sizes="(max-width:640px) 45vw, (max-width:1024px) 25vw, 20vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"

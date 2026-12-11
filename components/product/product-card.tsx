@@ -45,7 +45,9 @@ function pct(retail: Decimal | number, a1: Decimal | number) {
 
 export function ProductCard({ product, className, imagePriority = false }: ProductCardProps) {
   const imgSrc = product.images?.[0]?.url ?? null;
-  const imgAlt = product.images?.[0]?.alt ?? product.title;
+  const imgAlt = product.images?.[0]?.alt && product.images[0].alt !== product.title
+    ? product.images[0].alt
+    : "";
   const saving = product.retailPrice != null ? pct(product.retailPrice, product.a1Price) : null;
   const savedItem: SavedProduct = {
     id: product.id,

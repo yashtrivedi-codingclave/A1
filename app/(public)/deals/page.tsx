@@ -321,7 +321,7 @@ export default async function DealsPage() {
                 </div>
                 <div className="mt-5">
                   <Button variant="primary" size="sm" asChild>
-                    <Link href="/pallets">Learn More <ArrowRight size={13} aria-hidden /></Link>
+                    <Link href="/pallets">View Pallet Sales <ArrowRight size={13} aria-hidden /></Link>
                   </Button>
                 </div>
               </div>
