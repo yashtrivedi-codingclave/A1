@@ -78,9 +78,6 @@ export default async function ProductPage({ params }: Props) {
           ? "https://schema.org/OutOfStock"
           : "https://schema.org/InStock",
       seller: { "@type": "LocalBusiness", name: "A1 Liquidation & Bargain Outlet" },
-      ...(product.retailPrice
-        ? { priceValidUntil: new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0] }
-        : {}),
     },
   };
 

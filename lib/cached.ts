@@ -35,6 +35,16 @@ export async function getCachedCategories() {
 
 // ─── Products ─────────────────────────────────────────────────────────────────
 
+function serializeProductPrices<T extends { a1Price: { toString(): string }; retailPrice: { toString(): string } }>(
+  product: T,
+) {
+  return {
+    ...product,
+    a1Price: product.a1Price.toString(),
+    retailPrice: product.retailPrice.toString(),
+  };
+}
+
 export async function getCachedNewArrivals() {
   "use cache";
   cacheLife("minutes");
@@ -50,6 +60,7 @@ export async function getCachedNewArrivals() {
       orderBy: { createdAt: "desc" },
       take: 8,
     })
+    .then((products) => products.map(serializeProductPrices))
     .catch(() => []);
 }
 
@@ -57,13 +68,13 @@ export async function getCachedProduct(slug: string) {
   "use cache";
   cacheLife("minutes");
   return prisma.product.findUnique({
-    where: { slug, deletedAt: null },
+    where: { slug, status: "ACTIVE", deletedAt: null },
     include: {
       category: { select: { name: true, slug: true } },
       images: { orderBy: { sortOrder: "asc" } },
       pallet: { select: { palletId: true } },
     },
-  }).catch(() => null);
+  }).then((product) => product && serializeProductPrices(product)).catch(() => null);
 }
 
 export async function getCachedRelatedProducts(categoryId: string | null, excludeId: string) {
@@ -77,6 +88,7 @@ export async function getCachedRelatedProducts(categoryId: string | null, exclud
       take: 4,
       orderBy: { createdAt: "desc" },
     })
+    .then((products) => products.map(serializeProductPrices))
     .catch(() => []);
 }
 
@@ -105,6 +117,7 @@ export async function getCachedClearanceProducts() {
       orderBy: { a1Price: "asc" },
       take: 8,
     })
+    .then((products) => products.map(serializeProductPrices))
     .catch(() => []);
 }
 
