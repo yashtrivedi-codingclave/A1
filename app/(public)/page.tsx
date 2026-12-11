@@ -224,6 +224,7 @@ export default async function HomePage() {
                     name: cat.name,
                     slug: cat.slug,
                     icon: cat.icon ?? undefined,
+                    image: cat.image ?? undefined,
                   }}
                 />
               ))}
