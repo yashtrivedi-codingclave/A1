@@ -24,6 +24,7 @@ interface ProductImage { id?: string; url: string; alt?: string | null; }
 interface ProductFormProps {
   productId?: string;
   initialData?: {
+    productCode?: string | null;
     title?: string; slug?: string; description?: string | null;
     categoryId?: string; brand?: string | null; condition?: string | null;
     qty?: number; retailPrice?: number; a1Price?: number;
@@ -44,6 +45,7 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
   const router = useRouter();
   const imgInputRef = useRef<HTMLInputElement>(null);
 
+  const [productCode, setProductCode] = useState(initialData?.productCode ?? "");
   const [title,       setTitle]       = useState(initialData?.title ?? "");
   const [slug,        setSlug]        = useState(initialData?.slug ?? "");
   const [description, setDescription] = useState(initialData?.description ?? "");
@@ -141,6 +143,7 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
     setError(null);
 
     const payload: ProductWritePayload = {
+      productCode: productCode.trim() || null,
       title, slug, description: description || null, categoryId,
       brand: brand || null, condition: condition || null,
       qty: Number(qty), retailPrice: Number(retailPrice), a1Price: Number(a1Price),
@@ -198,8 +201,21 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
         {imgError && <p className="text-xs text-red-600">{imgError}</p>}
       </div>
 
-      {/* Title + Slug */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Product Code + Title + Slug */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="productCode">Product Code (Admin Only)</Label>
+          <Input
+            id="productCode"
+            value={productCode}
+            onChange={(e) => setProductCode(e.target.value)}
+            placeholder="Auto (e.g. A1LB-0156)"
+            className="font-mono uppercase"
+          />
+          <span className="text-[11px] text-[var(--muted-foreground)]">
+            Hidden from public site. Leave blank to auto-generate.
+          </span>
+        </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="title">Title *</Label>
           <Input id="title" value={title} onChange={(e) => handleTitleChange(e.target.value)} required />

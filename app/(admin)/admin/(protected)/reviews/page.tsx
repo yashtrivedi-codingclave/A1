@@ -15,6 +15,7 @@ export default async function AdminReviewsPage() {
       include: {
         product: {
           select: {
+            productCode: true,
             title: true,
             slug: true,
             images: { select: { url: true }, orderBy: { sortOrder: "asc" }, take: 1 },
@@ -90,6 +91,11 @@ export default async function AdminReviewsPage() {
                           className="inline-flex items-center gap-1 text-xs font-medium text-[var(--navy-600)] hover:underline mt-0.5 truncate"
                         >
                           <Package size={11} className="shrink-0" />
+                          {r.product.productCode && (
+                            <span className="rounded bg-[var(--muted)] px-1 py-0.5 font-mono text-[10px] font-semibold text-[var(--navy-800)] shrink-0">
+                              {r.product.productCode}
+                            </span>
+                          )}
                           <span className="truncate">{r.product.title}</span>
                           <ExternalLink size={10} className="shrink-0" />
                         </Link>

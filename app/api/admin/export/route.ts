@@ -69,6 +69,7 @@ export async function GET(request: Request) {
       where: {
         deletedAt: null,
         ...(q ? { OR: [
+          { productCode: { contains: q, mode: "insensitive" as const } },
           { title: { contains: q, mode: "insensitive" as const } },
           { brand: { contains: q, mode: "insensitive" as const } },
         ] } : {}),
@@ -77,9 +78,10 @@ export async function GET(request: Request) {
       orderBy: { createdAt: "desc" },
       take: 10_000,
     });
-    headers = ["id", "title", "slug", "status", "qty", "category", "brand", "condition", "retailPrice", "a1Price", "isClearance", "isFeatured", "updatedAt"];
+    headers = ["id", "productCode", "title", "slug", "status", "qty", "category", "brand", "condition", "retailPrice", "a1Price", "isClearance", "isFeatured", "updatedAt"];
     rows = data.map((product) => ({
       id: product.id,
+      productCode: product.productCode,
       title: product.title,
       slug: product.slug,
       status: product.status,

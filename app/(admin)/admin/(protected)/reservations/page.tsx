@@ -57,6 +57,7 @@ export default async function AdminReservationsPage({
           { name:  { contains: search, mode: "insensitive" as const } },
           { email: { contains: search, mode: "insensitive" as const } },
           { phone: { contains: search, mode: "insensitive" as const } },
+          { product: { productCode: { contains: search, mode: "insensitive" as const } } },
           { product: { title: { contains: search, mode: "insensitive" as const } } },
         ],
       }
@@ -66,7 +67,7 @@ export default async function AdminReservationsPage({
 
   const reservations = await prisma.reservation.findMany({
     where,
-    include: { product: { select: { title: true, isFeatured: true, slug: true } } },
+    include: { product: { select: { productCode: true, title: true, isFeatured: true, slug: true } } },
     orderBy: { createdAt: "desc" },
     take: 100,
   }).catch(() => []);
@@ -162,7 +163,14 @@ export default async function AdminReservationsPage({
                 </div>
                 <Badge variant={statusVariant(r.status, expired)} size="sm">{statusLabel(r.status, expired)}</Badge>
               </div>
-              <p className="text-sm font-medium line-clamp-1">{r.product.title}</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                {r.product.productCode && (
+                  <span className="rounded bg-[var(--muted)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--navy-800)]">
+                    {r.product.productCode}
+                  </span>
+                )}
+                <p className="text-sm font-medium line-clamp-1">{r.product.title}</p>
+              </div>
               <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
                 <span>Hold until: {r.expiresAt.toLocaleDateString("en-US", { month: "short", day: "numeric" })} {r.expiresAt.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}</span>
                 {left && <span className="text-[var(--red-600)] font-medium">{left}</span>}
@@ -206,11 +214,16 @@ export default async function AdminReservationsPage({
                       <div className="text-xs text-[var(--muted-foreground)]">{r.email}</div>
                       {r.notes && (
                         <div className="text-xs italic text-[var(--muted-foreground)] mt-0.5 max-w-[160px] truncate" title={r.notes}>
-                          "{r.notes}"
+                          &ldquo;{r.notes}&rdquo;
                         </div>
                       )}
                     </td>
                     <td className="px-4 py-3">
+                      {r.product.productCode && (
+                        <span className="mb-1 inline-block rounded bg-[var(--muted)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--navy-800)]">
+                          {r.product.productCode}
+                        </span>
+                      )}
                       <div className="font-medium line-clamp-2 max-w-[200px]">{r.product.title}</div>
                       {r.product.isFeatured && (
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">Top Seller</span>

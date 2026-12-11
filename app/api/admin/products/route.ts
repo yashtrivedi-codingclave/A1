@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
+import { createProductCodeAllocator, normalizeProductCode } from "@/lib/product-code";
 import { z } from "zod";
 
 export async function GET(req: Request) {
@@ -18,6 +19,7 @@ export async function GET(req: Request) {
     ...(q
       ? {
           OR: [
+            { productCode: { contains: q, mode: "insensitive" as const } },
             { title: { contains: q, mode: "insensitive" as const } },
             { brand: { contains: q, mode: "insensitive" as const } },
           ],
@@ -43,6 +45,7 @@ export async function GET(req: Request) {
     {
       products: rows.map((product) => ({
         id: product.id,
+        productCode: product.productCode,
         title: product.title,
         slug: product.slug,
         brand: product.brand,
@@ -61,6 +64,7 @@ export async function GET(req: Request) {
 }
 
 const schema = z.object({
+  productCode: z.string().max(64).optional().nullable(),
   title:       z.string().min(2).max(300),
   slug:        z.string().min(2).max(300).regex(/^[a-z0-9-]+$/),
   description: z.string().max(5000).optional().nullable(),
@@ -88,11 +92,25 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Validation failed", issues: parsed.error.issues }, { status: 422 });
 
-  const { images, ...rest } = parsed.data;
+  const { images, productCode: rawCode, ...rest } = parsed.data;
+  const existingCodes = (
+    await prisma.product.findMany({ where: { productCode: { not: null } }, select: { productCode: true } })
+  ).map((p) => p.productCode);
+  const allocator = createProductCodeAllocator(existingCodes);
+
+  let finalCode = normalizeProductCode(rawCode);
+  if (finalCode) {
+    if (allocator.isTaken(finalCode)) {
+      return NextResponse.json({ error: `Product code "${finalCode}" already exists.` }, { status: 409 });
+    }
+  } else {
+    finalCode = allocator.next();
+  }
 
   const product = await prisma.product.create({
     data: {
       ...rest,
+      productCode: finalCode,
       images: {
         create: images.map((img, i) => ({ url: img.url, alt: img.alt ?? null, sortOrder: i })),
       },

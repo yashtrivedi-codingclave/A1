@@ -13,14 +13,14 @@ export default async function AdminDealsPage() {
     prisma.deal.findMany({
       include: {
         products: {
-          include: { product: { select: { id: true, title: true, a1Price: true } } },
+          include: { product: { select: { id: true, productCode: true, title: true, a1Price: true } } },
         },
       },
       orderBy: { createdAt: "desc" },
     }).catch(() => []),
     prisma.product.findMany({
       where: { status: "ACTIVE", deletedAt: null },
-      select: { id: true, title: true, brand: true, a1Price: true, retailPrice: true },
+      select: { id: true, productCode: true, title: true, brand: true, a1Price: true, retailPrice: true },
       orderBy: { title: "asc" },
       take: 500,
     }).catch(() => []),
@@ -28,6 +28,7 @@ export default async function AdminDealsPage() {
 
   const products = rawProducts.map((p) => ({
     id: p.id,
+    productCode: p.productCode,
     title: p.title,
     brand: p.brand,
     a1Price: Number(p.a1Price),
@@ -82,6 +83,11 @@ export default async function AdminDealsPage() {
                       <div className="flex flex-col gap-0.5 max-w-xs">
                         {d.products.slice(0, 3).map((dp) => (
                           <div key={dp.id} className="text-xs truncate">
+                            {dp.product.productCode && (
+                              <span className="mr-1.5 rounded bg-[var(--muted)] px-1 py-0.5 font-mono text-[10px] font-semibold text-[var(--navy-800)]">
+                                {dp.product.productCode}
+                              </span>
+                            )}
                             <span className="font-medium">{dp.product.title}</span>{" "}
                             <span className="font-mono text-[var(--accent)]">
                               ({dp.dealPrice != null ? `$${Number(dp.dealPrice).toFixed(2)}` : `$${Number(dp.product.a1Price).toFixed(2)}`})

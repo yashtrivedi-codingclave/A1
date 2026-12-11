@@ -4,6 +4,7 @@ import type { ProductImportPreviewRow } from "@/app/api/admin/products/import/ro
 
 export interface AdminProductRow {
   id: string;
+  productCode: string | null;
   title: string;
   slug: string;
   brand: string | null;
@@ -27,6 +28,7 @@ export interface AdminProductsResponse {
 }
 
 export interface ProductWritePayload {
+  productCode?: string | null;
   title: string;
   slug: string;
   description: string | null;
@@ -179,6 +181,7 @@ export const appApi = createApi({
         totalRows?: number;
         existingCategories?: Record<string, string>;
         existingSlugs?: string[];
+        existingCodes?: string[];
       },
       FormData | Record<string, unknown>
     >({

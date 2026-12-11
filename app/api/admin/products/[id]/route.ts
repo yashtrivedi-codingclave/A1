@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { createProductCodeAllocator, normalizeProductCode } from "@/lib/product-code";
 import { z } from "zod";
 
 const schema = z.object({
+  productCode: z.string().max(64).optional().nullable(),
   title:       z.string().min(2).max(300),
   slug:        z.string().min(2).max(300).regex(/^[a-z0-9-]+$/),
   description: z.string().max(5000).optional().nullable(),
@@ -28,9 +30,27 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const parsed = schema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Validation failed", issues: parsed.error.issues }, { status: 422 });
 
+  const { productCode: rawCode, ...rest } = parsed.data;
+  let productCode = normalizeProductCode(rawCode);
+
+  if (productCode) {
+    const conflict = await prisma.product.findFirst({
+      where: { productCode, id: { not: id } },
+      select: { id: true },
+    });
+    if (conflict) {
+      return NextResponse.json({ error: `Product code "${productCode}" is already used by another product.` }, { status: 409 });
+    }
+  } else {
+    const existingCodes = (
+      await prisma.product.findMany({ where: { productCode: { not: null } }, select: { productCode: true } })
+    ).map((p) => p.productCode);
+    productCode = createProductCodeAllocator(existingCodes).next();
+  }
+
   const product = await prisma.product.update({
     where: { id },
-    data: parsed.data,
+    data: { ...rest, productCode },
     include: { images: { orderBy: { sortOrder: "asc" } } },
   }).catch(() => null);
 

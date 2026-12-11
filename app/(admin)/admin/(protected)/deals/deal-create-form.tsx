@@ -11,6 +11,7 @@ const DEAL_TYPES = ["DEAL_OF_DAY", "WEEKLY", "WEEKEND", "BUNDLE", "LIMITED", "CL
 
 export interface DealProductOption {
   id: string;
+  productCode: string | null;
   title: string;
   brand: string | null;
   a1Price: number;
@@ -82,6 +83,7 @@ export function DealFormBody({ products, initialDeal, inModal = false, onClose }
     return products
       .filter(
         (p) =>
+          (p.productCode && p.productCode.toLowerCase().includes(q)) ||
           p.title.toLowerCase().includes(q) ||
           (p.brand && p.brand.toLowerCase().includes(q))
       )
@@ -316,7 +318,7 @@ export function DealFormBody({ products, initialDeal, inModal = false, onClose }
             type="search"
             value={productQuery}
             onChange={(e) => setProductQuery(e.target.value)}
-            placeholder="Search existing products by name or brand…"
+            placeholder="Search products by code, name, or brand…"
             disabled={isPending}
             className="w-full rounded border border-[var(--border)] bg-white pl-8 pr-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]"
           />
@@ -344,7 +346,14 @@ export function DealFormBody({ products, initialDeal, inModal = false, onClose }
                       onChange={() => toggleProduct(p.id)}
                       className="h-4 w-4 shrink-0 rounded accent-[var(--accent)]"
                     />
-                    <span className="truncate font-medium">{p.title}</span>
+                    <span className="truncate font-medium">
+                      {p.productCode && (
+                        <span className="mr-1.5 rounded bg-[var(--muted)] px-1 py-0.5 font-mono text-[10px] font-semibold text-[var(--navy-800)]">
+                          {p.productCode}
+                        </span>
+                      )}
+                      {p.title}
+                    </span>
                     {p.brand && (
                       <span className="hidden sm:inline text-xs text-[var(--muted-foreground)] shrink-0">
                         · {p.brand}

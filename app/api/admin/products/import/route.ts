@@ -3,6 +3,7 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { uploadImageUrlToCloudinary, uploadToCloudinary } from "@/lib/cloudinary";
+import { createProductCodeAllocator, normalizeProductCode } from "@/lib/product-code";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import {
   buildSampleCsvText,
@@ -23,6 +24,7 @@ export const maxDuration = 60;
 
 export type ProductImportPreviewRow = {
   rowNumber: number;
+  productCode?: string | null;
   title: string;
   category: string;
   isNewCategory: boolean;
@@ -42,6 +44,7 @@ export type ProductImportPreviewRow = {
 
 export type JsonProductRowInput = {
   rowNumber: number;
+  productCode?: string | null;
   title: string;
   slug?: string;
   category: string;
@@ -146,6 +149,7 @@ async function handleJsonImport(
     mode?: string;
     categories?: string[];
     slugs?: string[];
+    productCodes?: string[];
     filename?: string;
     totalRows?: number;
     batchId?: string | null;
@@ -158,12 +162,22 @@ async function handleJsonImport(
   }
 
   if (body.mode === "preview") {
-    const [existingCategories, existingProducts] = await Promise.all([
+    const normalizedInputCodes = (body.productCodes ?? [])
+      .map((c) => normalizeProductCode(c))
+      .filter((c): c is string => Boolean(c));
+
+    const [existingCategories, existingProducts, existingCodeRows] = await Promise.all([
       prisma.category.findMany({ select: { name: true, slug: true } }),
       body.slugs?.length
         ? prisma.product.findMany({
             where: { slug: { in: body.slugs } },
             select: { slug: true },
+          })
+        : Promise.resolve([]),
+      normalizedInputCodes.length
+        ? prisma.product.findMany({
+            where: { productCode: { in: normalizedInputCodes } },
+            select: { productCode: true },
           })
         : Promise.resolve([]),
     ]);
@@ -177,6 +191,9 @@ async function handleJsonImport(
     return NextResponse.json({
       existingCategories: categoryMap,
       existingSlugs: existingProducts.map((p) => p.slug.toLowerCase()),
+      existingCodes: existingCodeRows
+        .map((p) => p.productCode?.toUpperCase())
+        .filter((c): c is string => Boolean(c)),
     });
   }
 
@@ -209,8 +226,9 @@ async function handleJsonImport(
   const categoryNames = [...new Set(chunkRows.map((r) => r.category?.trim() || "General"))];
   const { categoryByKey, createdCategories } = await resolveCategoryMapAndCreateMissing(categoryNames);
 
-  const existingProducts = await prisma.product.findMany({ select: { slug: true } });
+  const existingProducts = await prisma.product.findMany({ select: { slug: true, productCode: true } });
   const usedProductSlugs = new Set(existingProducts.map((p) => p.slug.toLowerCase()));
+  const codeAllocator = createProductCodeAllocator(existingProducts.map((p) => p.productCode));
 
   const allErrors: string[] = [];
   let imported = 0;
@@ -245,12 +263,19 @@ async function handleJsonImport(
 
   type PreparedJson = {
     row: JsonProductRowInput;
+    productCode: string;
     uniqueSlug: string;
     categoryId: string;
   };
   const prepared: PreparedJson[] = [];
 
   for (const row of chunkRows) {
+    const preferredCode = normalizeProductCode(row.productCode);
+    if (preferredCode && codeAllocator.isTaken(preferredCode)) {
+      skipped++;
+      allErrors.push(`Row ${row.rowNumber} ("${row.title}"): code "${preferredCode}" already exists — skipped.`);
+      continue;
+    }
     if (row.slug && usedProductSlugs.has(row.slug.toLowerCase())) {
       skipped++;
       allErrors.push(`Row ${row.rowNumber} ("${row.title}"): slug "${row.slug}" already exists — skipped.`);
@@ -272,10 +297,11 @@ async function handleJsonImport(
       continue;
     }
 
-    prepared.push({ row, uniqueSlug, categoryId: cat.id });
+    const productCode = (preferredCode ? codeAllocator.claim(preferredCode) : null) ?? codeAllocator.next();
+    prepared.push({ row, productCode, uniqueSlug, categoryId: cat.id });
   }
 
-  async function processChunkRow({ row, uniqueSlug, categoryId }: PreparedJson) {
+  async function processChunkRow({ row, productCode, uniqueSlug, categoryId }: PreparedJson) {
     const rawUrls = (row.imageUrls ?? []).slice(0, MAX_IMAGES_PER_PRODUCT);
     const resolvedUrls: string[] = [];
 
@@ -290,6 +316,7 @@ async function handleJsonImport(
 
     await prisma.product.create({
       data: {
+        productCode,
         title: row.title.slice(0, 300),
         slug: uniqueSlug,
         description: row.description,
@@ -428,7 +455,7 @@ export async function POST(req: Request) {
 
   const [existingCategories, existingProducts] = await Promise.all([
     prisma.category.findMany({ select: { id: true, name: true, slug: true } }),
-    prisma.product.findMany({ select: { slug: true } }),
+    prisma.product.findMany({ select: { slug: true, productCode: true } }),
   ]);
 
   const existingCategoryMap = new Map<string, { id: string; name: string }>();
@@ -438,6 +465,7 @@ export async function POST(req: Request) {
   }
 
   const usedProductSlugs = new Set(existingProducts.map((p) => p.slug.toLowerCase()));
+  const codeAllocator = createProductCodeAllocator(existingProducts.map((p) => p.productCode));
   const newCategoryNames: string[] = [];
   const plannedNewCatKeys = new Set<string>();
 
@@ -465,14 +493,18 @@ export async function POST(req: Request) {
     }
 
     const explicitSlugTaken = Boolean(item.slug && usedProductSlugs.has(item.slug.toLowerCase()));
-    const warning = explicitSlugTaken
-      ? `Slug "${item.slug}" already exists — skipped.`
-      : missingFilenames.length > 0
-        ? `Missing local photo(s): ${missingFilenames.join(", ")}`
-        : undefined;
+    const explicitCodeTaken = Boolean(item.productCode && codeAllocator.isTaken(item.productCode));
+    const warning = explicitCodeTaken
+      ? `Product code "${item.productCode}" already exists — skipped.`
+      : explicitSlugTaken
+        ? `Slug "${item.slug}" already exists — skipped.`
+        : missingFilenames.length > 0
+          ? `Missing local photo(s): ${missingFilenames.join(", ")}`
+          : undefined;
 
     return {
       rowNumber: item.rowNumber,
+      productCode: item.productCode ?? "Auto",
       title: item.title,
       category: matchedCat?.name ?? item.category,
       isNewCategory,
@@ -486,7 +518,7 @@ export async function POST(req: Request) {
       urlImageCount,
       localImageCount: matchedLocal.length,
       embeddedImageCount,
-      willSkip: explicitSlugTaken,
+      willSkip: explicitSlugTaken || explicitCodeTaken,
       warning,
     };
   });
@@ -578,12 +610,18 @@ export async function POST(req: Request) {
 
   type PreparedProduct = {
     item: (typeof parsedProducts)[number];
+    productCode: string;
     uniqueSlug: string;
     categoryId: string;
   };
   const prepared: PreparedProduct[] = [];
 
   for (const item of parsedProducts) {
+    if (item.productCode && codeAllocator.isTaken(item.productCode)) {
+      skipped++;
+      allErrors.push(`Row ${item.rowNumber} ("${item.title}"): code "${item.productCode}" already exists — skipped.`);
+      continue;
+    }
     if (item.slug && usedProductSlugs.has(item.slug.toLowerCase())) {
       skipped++;
       allErrors.push(`Row ${item.rowNumber} ("${item.title}"): slug "${item.slug}" already exists — skipped.`);
@@ -605,10 +643,11 @@ export async function POST(req: Request) {
       continue;
     }
 
-    prepared.push({ item, uniqueSlug, categoryId: cat.id });
+    const productCode = (item.productCode ? codeAllocator.claim(item.productCode) : null) ?? codeAllocator.next();
+    prepared.push({ item, productCode, uniqueSlug, categoryId: cat.id });
   }
 
-  async function processOneProduct({ item, uniqueSlug, categoryId }: PreparedProduct) {
+  async function processOneProduct({ item, productCode, uniqueSlug, categoryId }: PreparedProduct) {
     const imageTasks: Array<Promise<string | null>> = [];
 
     for (const ref of item.imageRefs) {
@@ -657,6 +696,7 @@ export async function POST(req: Request) {
 
     await prisma.product.create({
       data: {
+        productCode,
         title: item.title,
         slug: uniqueSlug,
         description: item.description,

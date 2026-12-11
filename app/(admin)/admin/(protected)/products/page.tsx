@@ -21,6 +21,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
     deletedAt: null,
     ...(q ? {
       OR: [
+        { productCode: { contains: q, mode: "insensitive" as const } },
         { title: { contains: q, mode: "insensitive" as const } },
         { brand: { contains: q, mode: "insensitive" as const } },
       ],
@@ -70,7 +71,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
         <input
           name="q"
           defaultValue={q}
-          placeholder="Search products…"
+          placeholder="Search code, title, or brand…"
           className="flex h-9 flex-1 max-w-xs rounded border border-[var(--border)] bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
         />
         <Button type="submit" variant="outline" size="sm">Search</Button>
@@ -79,6 +80,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
       {/* Table with bulk select */}
       <ProductsTableClient page={pageNum} q={q} products={products.map((p) => ({
         id: p.id,
+        productCode: p.productCode,
         title: p.title,
         slug: p.slug,
         brand: p.brand,

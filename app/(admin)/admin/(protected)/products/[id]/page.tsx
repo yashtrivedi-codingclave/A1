@@ -25,6 +25,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!product) notFound();
 
   const initialData = {
+    productCode: product.productCode,
     title:       product.title,
     slug:        product.slug,
     description: product.description,
@@ -45,7 +46,14 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
     <div className="flex flex-col gap-6">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="font-display font-black text-2xl">Edit Product</h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="font-display font-black text-2xl">Edit Product</h1>
+            {product.productCode && (
+              <span className="rounded bg-[var(--navy-900)] px-2.5 py-0.5 font-mono text-xs font-bold text-white">
+                {product.productCode}
+              </span>
+            )}
+          </div>
           <p className="text-sm text-[var(--muted-foreground)] mt-1">{product.title}</p>
         </div>
         <ProductDuplicateBtn productId={id} />

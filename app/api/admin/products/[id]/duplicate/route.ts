@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
 import { NextResponse } from "next/server";
+import { createProductCodeAllocator } from "@/lib/product-code";
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth();
@@ -20,8 +21,14 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     slug = `${baseSlug}-${i++}`;
   }
 
+  const existingCodes = (
+    await prisma.product.findMany({ where: { productCode: { not: null } }, select: { productCode: true } })
+  ).map((p) => p.productCode);
+  const nextCode = createProductCodeAllocator(existingCodes).next();
+
   const copy = await prisma.product.create({
     data: {
+      productCode:  nextCode,
       title:        `${product.title} (Copy)`,
       slug,
       description:  product.description,

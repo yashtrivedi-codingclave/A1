@@ -12,6 +12,7 @@ import { useGetAdminProductsQuery } from "@/lib/services/api";
 
 interface Product {
   id: string;
+  productCode: string | null;
   title: string;
   slug: string;
   brand: string | null;
@@ -76,6 +77,11 @@ export function ProductsTableClient({ products, page, q }: { products: Product[]
                 className="mt-0.5 rounded border-[var(--border)] accent-[var(--navy-700)]" aria-label={`Select ${p.title}`} />
               <ProductThumbnail url={p.imageUrl} />
               <div className="flex-1 min-w-0">
+                {p.productCode && (
+                  <span className="mb-1 inline-block rounded bg-[var(--muted)] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--navy-800)]">
+                    {p.productCode}
+                  </span>
+                )}
                 <p className="font-medium text-sm line-clamp-2">{p.title}</p>
                 {p.brand && <p className="text-xs text-[var(--muted-foreground)]">{p.brand}</p>}
                 <p className="text-xs text-[var(--muted-foreground)] mt-0.5">{p.category.name}</p>
@@ -109,6 +115,7 @@ export function ProductsTableClient({ products, page, q }: { products: Product[]
                 <input type="checkbox" checked={allSelected} onChange={toggleAll}
                   className="rounded border-[var(--border)] accent-[var(--navy-700)]" aria-label="Select all" />
               </th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Code</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Title</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden md:table-cell">Category</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)] hidden sm:table-cell">Condition</th>
@@ -120,7 +127,7 @@ export function ProductsTableClient({ products, page, q }: { products: Product[]
           <tbody className="divide-y divide-[var(--border)]">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-10 text-center text-[var(--muted-foreground)]">No products found</td>
+                <td colSpan={8} className="px-4 py-10 text-center text-[var(--muted-foreground)]">No products found</td>
               </tr>
             ) : (
               rows.map((p) => (
@@ -128,6 +135,15 @@ export function ProductsTableClient({ products, page, q }: { products: Product[]
                   <td className="px-4 py-3">
                     <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)}
                       className="rounded border-[var(--border)] accent-[var(--navy-700)]" aria-label={`Select ${p.title}`} />
+                  </td>
+                  <td className="px-4 py-3 whitespace-nowrap">
+                    {p.productCode ? (
+                      <span className="inline-block rounded bg-[var(--muted)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--navy-800)]">
+                        {p.productCode}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-[var(--muted-foreground)]">—</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">

@@ -1,9 +1,11 @@
 import type { SpreadsheetRow } from "./spreadsheet";
+import { normalizeProductCode } from "./product-code";
 import { parseCurrencyString } from "./utils";
 
 export const MAX_IMAGES_PER_PRODUCT = 10;
 
 export const PRODUCT_SAMPLE_HEADERS = [
+  "productCode",
   "title",
   "category",
   "subcategory",
@@ -24,6 +26,7 @@ export const PRODUCT_SAMPLE_HEADERS = [
 
 export const PRODUCT_SAMPLE_ROWS: Array<Array<string | number | boolean>> = [
   [
+    "",
     "Apple AirPods Pro (2nd Gen)",
     "Electronics",
     "Audio",
@@ -42,6 +45,7 @@ export const PRODUCT_SAMPLE_ROWS: Array<Array<string | number | boolean>> = [
     "https://res.cloudinary.com/pjszdkk9/image/upload/v1796983888/a1liquidation/storefront/placeholder-product.svg",
   ],
   [
+    "",
     "DeWalt 20V MAX Cordless Drill Kit",
     "Tools & Hardware",
     "Power Tools",
@@ -68,6 +72,7 @@ export type ImageRef = {
 
 export type ParsedProductRow = {
   rowNumber: number;
+  productCode?: string | null;
   title: string;
   slug?: string;
   category: string;
@@ -95,6 +100,13 @@ const HEADER_ALIASES: Record<string, keyof ParsedProductRow | "images" | "ignore
   id: "ignore",
   updatedat: "ignore",
   __rownumber: "ignore",
+  productcode: "productCode",
+  "product code": "productCode",
+  code: "productCode",
+  sku: "productCode",
+  "item #": "productCode",
+  "item number": "productCode",
+  itemnumber: "productCode",
   title: "title",
   "product name": "title",
   "item description": "title",
@@ -270,6 +282,7 @@ export function parseProductSpreadsheetRows(rawRows: SpreadsheetRow[]): {
 
     products.push({
       rowNumber,
+      productCode: normalizeProductCode(mapped.productCode),
       title: title.slice(0, 300),
       slug: rawSlug,
       category: mapped.category?.trim() || "General",

@@ -84,15 +84,19 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
         localByName.set(img.name.trim().toLowerCase(), img);
       }
 
-      // Check existing categories & explicit slugs in one lightweight JSON request
+      // Check existing categories, explicit codes & explicit slugs in one lightweight JSON request
       const explicitSlugs = [...new Set(parsedProducts.map((p) => p.slug).filter((s): s is string => Boolean(s)))];
+      const explicitCodes = [...new Set(parsedProducts.map((p) => p.productCode).filter((c): c is string => Boolean(c)))];
       const checkJson = await previewImport({
         mode: "preview",
         slugs: explicitSlugs,
+        productCodes: explicitCodes,
       }).unwrap();
 
       const existingCategoryMap = checkJson?.existingCategories ?? {};
       const existingSlugSet = new Set(checkJson?.existingSlugs ?? []);
+      const existingCodeSet = new Set(checkJson?.existingCodes ?? []);
+      const seenBatchCodes = new Set<string>();
       const newCategoryNames: string[] = [];
       const seenNewCats = new Set<string>();
 
@@ -120,14 +124,23 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
         }
 
         const explicitSlugTaken = Boolean(item.slug && existingSlugSet.has(item.slug.toLowerCase()));
-        const warning = explicitSlugTaken
-          ? `Slug "${item.slug}" already exists — skipped.`
-          : missingFilenames.length > 0
-            ? `Missing local photo(s): ${missingFilenames.join(", ")}`
-            : undefined;
+        const explicitCodeConflict = Boolean(
+          item.productCode &&
+            (existingCodeSet.has(item.productCode) || seenBatchCodes.has(item.productCode)),
+        );
+        if (item.productCode) seenBatchCodes.add(item.productCode);
+
+        const warning = explicitCodeConflict
+          ? `Code "${item.productCode}" already exists — skipped.`
+          : explicitSlugTaken
+            ? `Slug "${item.slug}" already exists — skipped.`
+            : missingFilenames.length > 0
+              ? `Missing local photo(s): ${missingFilenames.join(", ")}`
+              : undefined;
 
         return {
           rowNumber: item.rowNumber,
+          productCode: item.productCode ?? "Auto",
           title: item.title,
           category: existingCatName ?? item.category,
           isNewCategory,
@@ -141,7 +154,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
           urlImageCount,
           localImageCount: matchedLocal.length,
           embeddedImageCount,
-          willSkip: explicitSlugTaken,
+          willSkip: explicitSlugTaken || explicitCodeConflict,
           warning,
         };
       });
@@ -298,6 +311,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
 
         return {
           rowNumber: item.rowNumber,
+          productCode: item.productCode,
           title: item.title,
           slug: item.slug,
           category: item.category,
@@ -429,6 +443,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
           <table className="w-full text-[11px]">
             <thead className="bg-[var(--muted)]/60 text-left text-[var(--muted-foreground)]">
               <tr>
+                <th className="px-2.5 py-1.5 font-semibold">productCode</th>
                 <th className="px-2.5 py-1.5 font-semibold">title *</th>
                 <th className="px-2.5 py-1.5 font-semibold">category</th>
                 <th className="px-2.5 py-1.5 font-semibold">retailPrice</th>
@@ -441,6 +456,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
             </thead>
             <tbody>
               <tr className="border-t border-[var(--border)]">
+                <td className="px-2.5 py-1.5 font-mono text-[10px] text-[var(--muted-foreground)]">Auto / A1LB-...</td>
                 <td className="px-2.5 py-1.5 font-medium">Apple AirPods Pro</td>
                 <td className="px-2.5 py-1.5">Electronics</td>
                 <td className="px-2.5 py-1.5">249.00</td>
@@ -612,6 +628,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
                 <thead className="sticky top-0 bg-[var(--muted)] text-left text-[var(--muted-foreground)]">
                   <tr>
                     <th className="px-2.5 py-2">#</th>
+                    <th className="px-2.5 py-2">Code</th>
                     <th className="px-2.5 py-2">Product</th>
                     <th className="px-2.5 py-2">Category</th>
                     <th className="px-2.5 py-2">Retail</th>
@@ -624,6 +641,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
                   {preview.rows.slice(0, 50).map((row) => (
                     <tr key={row.rowNumber} className={row.willSkip ? "opacity-50 bg-red-50/40" : ""}>
                       <td className="px-2.5 py-1.5 text-[var(--muted-foreground)]">{row.rowNumber}</td>
+                      <td className="px-2.5 py-1.5 font-mono text-[10px] text-[var(--navy-700)]">{row.productCode ?? "Auto"}</td>
                       <td className="px-2.5 py-1.5 font-medium max-w-[180px] truncate">{row.title}</td>
                       <td className="px-2.5 py-1.5">
                         {row.category}
