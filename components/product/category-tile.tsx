@@ -21,36 +21,51 @@ interface CategoryTileProps {
 }
 
 export function CategoryTile({ category, className }: CategoryTileProps) {
+  const hasPhoto = Boolean(category.image);
+
   return (
     <Link
       href={`/shop?category=${category.slug}`}
       className={cn(
-        "group relative flex flex-col items-center justify-center rounded-[var(--radius)] overflow-hidden aspect-square",
-        "bg-[var(--navy-800)] hover:bg-[var(--navy-700)] transition-colors",
+        "group relative flex flex-col items-end justify-end rounded-[var(--radius)] overflow-hidden aspect-square",
+        hasPhoto ? "bg-[var(--navy-900)]" : "bg-[var(--navy-800)] hover:bg-[var(--navy-700)]",
+        "transition-transform hover:scale-[1.02] duration-300",
         className
       )}
     >
-      {/* Background image — only when a Cloudinary URL is set in DB */}
-      {category.image && (
+      {/* Full-bleed photo */}
+      {hasPhoto && (
         <Image
-          src={category.image}
+          src={category.image!}
           alt={category.name}
           fill
           sizes="(max-width:640px) 45vw, (max-width:1024px) 25vw, 20vw"
-          className="object-cover opacity-30 group-hover:opacity-40 transition-opacity duration-300"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
       )}
 
-      {/* Content */}
-      <div className="relative z-10 flex flex-col items-center gap-2 p-4 text-center">
-        {(() => { const Icon = iconFor(category.icon ?? category.slug); return <Icon size={32} className="text-white" aria-hidden />; })()}
-        <span className="font-bold text-white text-sm leading-tight">
+      {/* Gradient scrim */}
+      <div className={cn(
+        "absolute inset-0",
+        hasPhoto
+          ? "bg-gradient-to-t from-black/75 via-black/20 to-transparent"
+          : "bg-transparent"
+      )} />
+
+      {/* Icon — centred, only when no photo */}
+      {!hasPhoto && (
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+          {(() => { const Icon = iconFor(category.icon ?? category.slug); return <Icon size={36} className="text-white/80" aria-hidden />; })()}
+        </div>
+      )}
+
+      {/* Label — always at bottom */}
+      <div className="relative z-10 w-full px-3 pb-3 pt-8">
+        <span className="font-bold text-white text-sm leading-tight drop-shadow-sm">
           {category.name}
         </span>
         {category.productCount != null && (
-          <span className="text-white/60 text-xs">
-            {category.productCount} items
-          </span>
+          <p className="text-white/70 text-xs mt-0.5">{category.productCount} items</p>
         )}
       </div>
     </Link>
