@@ -385,7 +385,7 @@ export function DealFormBody({ products, initialDeal, inModal = false, onClose }
                     <div className="min-w-0 flex-1">
                       <p className="font-medium truncate">{product.title}</p>
                       <p className="text-[11px] text-[var(--muted-foreground)]">
-                        A1: <span className="font-mono font-semibold">${product.a1Price.toFixed(2)}</span>
+                        A1LB: <span className="font-mono font-semibold">${product.a1Price.toFixed(2)}</span>
                         {extraOff != null && (
                           <span className="ml-2 font-semibold text-[var(--accent)]">
                             · {extraOff}% off

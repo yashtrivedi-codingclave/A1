@@ -52,6 +52,8 @@ const HEADER_MAP: Record<string, keyof RawRow> = {
   qty:               "qty",
   "retail price":    "retailPrice",
   "a1 price":        "a1Price",
+  "a1lb price":      "a1Price",
+  a1lb:              "a1Price",
   brand:             "brand",
   upc:               "upc",
   tcin:              "tcin",
@@ -115,7 +117,7 @@ export function parsePalletCsv(csvText: string): ParseResult {
     }
     if ((row.a1Price ?? 0) > (row.retailPrice ?? 0) && (row.retailPrice ?? 0) > 0) {
       errors.push(
-        `Warning: Item ${itemNum} A1 price ($${row.a1Price}) > Retail price ($${row.retailPrice})`
+        `Warning: Item ${itemNum} A1LB price ($${row.a1Price}) > Retail price ($${row.retailPrice})`
       );
     }
 

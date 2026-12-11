@@ -103,7 +103,7 @@ export function CsvImportClient({ onImported }: { onImported?: () => void } = {}
             <div>
               <p className="text-sm font-semibold">Sample Pallet Manifest</p>
               <p className="text-xs text-[var(--muted-foreground)]">
-                Required columns: <code>Item #</code>, <code>Pallet ID</code>, <code>Item Description</code>, <code>Qty</code>, <code>Retail Price</code>, <code>A1 Price</code>.
+                Required columns: <code>Item #</code>, <code>Pallet ID</code>, <code>Item Description</code>, <code>Qty</code>, <code>Retail Price</code>, <code>A1LB Price</code>.
               </p>
             </div>
           </div>
@@ -192,7 +192,7 @@ export function CsvImportClient({ onImported }: { onImported?: () => void } = {}
                 <span className="font-mono text-xs text-[var(--muted-foreground)]">{g.palletId}</span>
                 <span>{g.unitCount} units</span>
                 <span>Retail: {formatPrice(g.totalRetail)}</span>
-                <span className="font-bold text-[var(--accent)]">A1: {formatPrice(g.totalA1)}</span>
+                <span className="font-bold text-[var(--accent)]">A1LB: {formatPrice(g.totalA1)}</span>
                 <span className="text-[var(--navy-600)]">Save {g.savingsPct}%</span>
               </div>
             ))}

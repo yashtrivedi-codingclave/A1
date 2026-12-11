@@ -125,7 +125,7 @@ export default async function AdminPalletsPage({ searchParams }: Props) {
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Title</th>
               <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">Units</th>
               <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">Total Retail</th>
-              <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">A1 Price</th>
+              <th className="text-right px-4 py-3 font-semibold text-[var(--muted-foreground)]">A1LB Price</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Savings</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
               <th className="px-4 py-3"></th>

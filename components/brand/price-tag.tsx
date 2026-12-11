@@ -30,7 +30,7 @@ export function PriceTag({
   if (layout === "inline") {
     return (
       <div className={cn("flex flex-col gap-0.5", className)}>
-        <span className={cn("font-black text-[var(--red-600)] leading-none", s.a1)} aria-label={`A1 price: ${a1}`}>
+        <span className={cn("font-black text-[var(--red-600)] leading-none", s.a1)} aria-label={`A1LB price: ${a1}`}>
           {a1}
         </span>
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -54,7 +54,7 @@ export function PriceTag({
       <span className={cn("text-[9px] font-bold uppercase tracking-widest text-[var(--muted-foreground)]", s.label)}>
         A1LB Price
       </span>
-      <span className={cn("font-black text-[var(--red-600)] leading-none", s.a1)} aria-label={`A1 price: ${a1}`}>
+      <span className={cn("font-black text-[var(--red-600)] leading-none", s.a1)} aria-label={`A1LB price: ${a1}`}>
         {a1}
       </span>
       {retail && (

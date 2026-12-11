@@ -255,7 +255,7 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
       {/* Prices + Qty */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="a1price">A1 Price ($) *</Label>
+          <Label htmlFor="a1price">A1LB Price ($) *</Label>
           <Input id="a1price" type="number" min="0" step="0.01" value={a1Price} onChange={(e) => setA1Price(e.target.value)} required />
         </div>
         <div className="flex flex-col gap-1.5">

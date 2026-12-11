@@ -135,7 +135,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
                 <th className="px-2.5 py-1.5 font-semibold">title *</th>
                 <th className="px-2.5 py-1.5 font-semibold">category</th>
                 <th className="px-2.5 py-1.5 font-semibold">retailPrice</th>
-                <th className="px-2.5 py-1.5 font-semibold">a1Price *</th>
+                <th className="px-2.5 py-1.5 font-semibold">A1LB Price *</th>
                 <th className="px-2.5 py-1.5 font-semibold">qty</th>
                 <th className="px-2.5 py-1.5 font-semibold">brand</th>
                 <th className="px-2.5 py-1.5 font-semibold">condition</th>
@@ -245,7 +245,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
                     <th className="px-2.5 py-2">Product</th>
                     <th className="px-2.5 py-2">Category</th>
                     <th className="px-2.5 py-2">Retail</th>
-                    <th className="px-2.5 py-2">A1 Price</th>
+                    <th className="px-2.5 py-2">A1LB Price</th>
                     <th className="px-2.5 py-2">Qty</th>
                     <th className="px-2.5 py-2">Status</th>
                   </tr>

@@ -153,7 +153,7 @@ export function CreatePalletForm() {
                 <Input className="h-10" disabled={isPending} type="number" min="0" step="0.01" value={totalRetail} onChange={(e) => setTotalRetail(e.target.value)} placeholder="0.00" />
               </div>
               <div className="flex flex-col gap-1">
-                <Label className="text-xs">A1 Price ($)</Label>
+                <Label className="text-xs">A1LB Price ($)</Label>
                 <Input className="h-10" disabled={isPending} type="number" min="0" step="0.01" value={a1Price} onChange={(e) => setA1Price(e.target.value)} placeholder="0.00" />
               </div>
               <div className="flex flex-col gap-1 col-span-2 sm:col-span-3">
@@ -278,7 +278,7 @@ export function PalletEditForm({
             <Input className="h-10" disabled={isPending} type="number" min="0" step="0.01" value={totalRetail} onChange={(e) => setTotalRetail(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1">
-            <Label className="text-xs">A1 Price ($)</Label>
+            <Label className="text-xs">A1LB Price ($)</Label>
             <Input className="h-10" disabled={isPending} type="number" min="0" step="0.01" value={a1Price} onChange={(e) => setA1Price(e.target.value)} />
           </div>
           <div className="flex flex-col gap-1 col-span-2 sm:col-span-3">

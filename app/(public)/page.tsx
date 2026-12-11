@@ -300,7 +300,7 @@ export default async function HomePage() {
                   <h3 className="mt-1 font-bold text-white">{p.title}</h3>
                   <p className="mt-1 text-sm text-white/60">
                     {p.unitCount} units
-                    {p.a1Price != null && ` · A1 price available`}
+                    {p.a1Price != null && ` · A1LB price available`}
                   </p>
                   <SavingsBadge
                     retail={p.totalRetail ?? 0}

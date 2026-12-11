@@ -72,7 +72,7 @@ export default async function AdminPalletDetailPage({
                 <th className="px-4 py-2">Description</th>
                 <th className="px-4 py-2 text-right">Qty</th>
                 <th className="px-4 py-2 text-right">Retail</th>
-                <th className="px-4 py-2 text-right">A1 Price</th>
+                <th className="px-4 py-2 text-right">A1LB Price</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border)]">
