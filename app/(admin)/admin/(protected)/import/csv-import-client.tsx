@@ -44,8 +44,8 @@ export function CsvImportClient({ onImported }: { onImported?: () => void } = {}
       setUploadError("The selected file is empty.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError("File must be under 5 MB.");
+    if (file.size > 50 * 1024 * 1024) {
+      setUploadError("File must be under 50 MB.");
       return;
     }
 
@@ -129,7 +129,7 @@ export function CsvImportClient({ onImported }: { onImported?: () => void } = {}
           <p className="font-medium text-sm">
             {selectedFile ? selectedFile.name : "Upload pallet manifest Excel (.xlsx) or CSV (.csv)"}
           </p>
-          <p className="text-xs text-[var(--muted-foreground)]">Max 5 MB · .xlsx or .csv</p>
+          <p className="text-xs text-[var(--muted-foreground)]">Max 50 MB · up to 5,000 rows · .xlsx or .csv</p>
         </div>
         <input
           ref={inputRef}

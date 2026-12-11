@@ -1,7 +1,8 @@
 import ExcelJS from "exceljs";
 import Papa from "papaparse";
 
-export const MAX_SPREADSHEET_BYTES = 5 * 1024 * 1024;
+export const MAX_SPREADSHEET_BYTES = 50 * 1024 * 1024;
+export const MAX_SPREADSHEET_ROWS = 5000;
 
 export type SpreadsheetRow = Record<string, string>;
 
@@ -57,6 +58,13 @@ export async function parseSpreadsheetBuffer(
       return normalized;
     });
     const errors = parsed.errors.map((err) => `Row ${(err.row ?? 0) + 2}: ${err.message}`);
+    if (rows.length > MAX_SPREADSHEET_ROWS) {
+      return {
+        rows: [],
+        embeddedImagesByRow,
+        errors: [`Too many rows (${rows.length}). Maximum ${MAX_SPREADSHEET_ROWS.toLocaleString()} rows are allowed per upload.`],
+      };
+    }
     return { rows, embeddedImagesByRow, errors };
   }
 
@@ -103,6 +111,14 @@ export async function parseSpreadsheetBuffer(
         rows.push(record);
       }
     });
+
+    if (rows.length > MAX_SPREADSHEET_ROWS) {
+      return {
+        rows: [],
+        embeddedImagesByRow,
+        errors: [`Too many rows (${rows.length}). Maximum ${MAX_SPREADSHEET_ROWS.toLocaleString()} rows are allowed per upload.`],
+      };
+    }
 
     // Extract any images pasted directly inside worksheet rows
     for (const img of sheet.getImages()) {

@@ -7,10 +7,13 @@ import {
   buildSampleCsvText,
   buildSampleWorkbookBuffer,
   MAX_SPREADSHEET_BYTES,
+  MAX_SPREADSHEET_ROWS,
   parseSpreadsheetBuffer,
   rowsToCsvText,
 } from "@/lib/spreadsheet";
 import { PALLET_SAMPLE_HEADERS, PALLET_SAMPLE_ROWS } from "@/lib/product-import";
+
+export const maxDuration = 60;
 
 export async function GET(req: Request) {
   const session = await auth();
@@ -73,7 +76,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "The uploaded file is empty." }, { status: 400 });
     }
     if (file.size > MAX_SPREADSHEET_BYTES) {
-      return NextResponse.json({ error: "File must be under 5 MB." }, { status: 400 });
+      return NextResponse.json({ error: "File must be under 50 MB." }, { status: 400 });
     }
     arrayBuffer = await file.arrayBuffer();
   } catch {
@@ -92,6 +95,12 @@ export async function POST(req: Request) {
   }
 
   const { rows: parsedRows, palletGroups, errors: parseErrors } = parsePalletCsv(csvText);
+  if (parsedRows.length > MAX_SPREADSHEET_ROWS) {
+    return NextResponse.json(
+      { error: `Too many rows (${parsedRows.length}). Maximum ${MAX_SPREADSHEET_ROWS.toLocaleString()} rows are allowed per upload.` },
+      { status: 400 },
+    );
+  }
 
   if (mode === "preview") {
     const groups = Array.from(palletGroups.entries()).map(([id, rows]) => {

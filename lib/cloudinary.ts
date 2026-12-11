@@ -10,7 +10,7 @@ cloudinary.config({
 
 export { cloudinary };
 
-const MAX_REMOTE_IMAGE_BYTES = 8 * 1024 * 1024;
+export const MAX_REMOTE_IMAGE_BYTES = 10 * 1024 * 1024;
 const ALLOWED_IMAGE_FORMATS = ["jpg", "jpeg", "png", "webp", "avif", "gif"];
 
 function isBlockedHostname(hostname: string): boolean {
@@ -111,7 +111,7 @@ export async function uploadImageUrlToCloudinary(
 
   const contentLength = Number(res.headers.get("content-length") ?? "0");
   if (contentLength > MAX_REMOTE_IMAGE_BYTES) {
-    throw new Error(`Remote image exceeds 8 MB limit (${trimmed})`);
+    throw new Error(`Remote image exceeds 10 MB limit (${trimmed})`);
   }
 
   const arrayBuffer = await res.arrayBuffer();
@@ -119,7 +119,7 @@ export async function uploadImageUrlToCloudinary(
     throw new Error(`Remote image was empty (${trimmed})`);
   }
   if (arrayBuffer.byteLength > MAX_REMOTE_IMAGE_BYTES) {
-    throw new Error(`Remote image exceeds 8 MB limit (${trimmed})`);
+    throw new Error(`Remote image exceeds 10 MB limit (${trimmed})`);
   }
 
   const pathPart = parsed.pathname.split("/").filter(Boolean).pop() ?? options?.filenameHint ?? "product-image";

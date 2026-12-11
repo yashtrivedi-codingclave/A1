@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Upload, CheckCircle, Loader2, Download, FileSpreadsheet, ImagePlus, X } from "lucide-react";
+import { Upload, CheckCircle, Loader2, Download, FileSpreadsheet, ImagePlus, Info, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
@@ -77,8 +77,8 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
       setUploadError("The selected file is empty.");
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setUploadError("File must be under 5 MB.");
+    if (file.size > 50 * 1024 * 1024) {
+      setUploadError("File must be under 50 MB.");
       return;
     }
 
@@ -189,6 +189,28 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
           Put multiple image URLs separated by comma <code>,</code> in <code>images</code> (automatically uploaded to Cloudinary), paste images directly into Excel rows, or attach local files below. Also supports{" "}
           <code>subcategory</code>, <code>description</code>, <code>model</code>, <code>upc</code>, <code>status</code>, <code>isFeatured</code>, <code>isNewArrival</code>, <code>isClearance</code>.
         </p>
+
+        {/* Image resolution, dimension & upload limits */}
+        <div className="rounded border border-[var(--border)] bg-white p-3 text-xs space-y-1.5">
+          <div className="flex items-center gap-1.5 font-semibold text-[var(--foreground)]">
+            <Info size={14} className="text-[var(--navy-700)] shrink-0" aria-hidden />
+            <span>Image Dimensions &amp; Upload Limits</span>
+          </div>
+          <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2 text-[11px] text-[var(--muted-foreground)]">
+            <li>
+              <strong className="text-[var(--foreground)]">Recommended Size:</strong> 1000 × 1000 px (1:1 square) or 1200 × 900 px (4:3)
+            </li>
+            <li>
+              <strong className="text-[var(--foreground)]">Minimum Resolution:</strong> 600 × 600 px (keep product centered)
+            </li>
+            <li>
+              <strong className="text-[var(--foreground)]">Image Formats:</strong> JPG, PNG, WebP, AVIF, GIF · max 10 MB/image · up to 10/product
+            </li>
+            <li>
+              <strong className="text-[var(--foreground)]">Sheet Limits:</strong> Max 50 MB file size · up to 5,000 rows per import
+            </li>
+          </ul>
+        </div>
       </div>
 
       {/* Upload box + optional local photos */}
@@ -199,7 +221,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
             <p className="font-medium text-sm truncate max-w-[240px]">
               {selectedFile ? selectedFile.name : "1. Excel (.xlsx) or CSV (.csv)"}
             </p>
-            <p className="text-xs text-[var(--muted-foreground)]">Max 5 MB</p>
+            <p className="text-xs text-[var(--muted-foreground)]">Max 50 MB · up to 5,000 rows</p>
           </div>
           <input
             ref={sheetInputRef}
@@ -232,7 +254,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
                 : "2. Local Photos (Optional)"}
             </p>
             <p className="text-xs text-[var(--muted-foreground)]">
-              Only needed if sheet uses filenames like <code>drill.jpg</code>
+              For filenames like <code>drill.jpg</code> · min 600×600 px (recommended 1000×1000 px)
             </p>
           </div>
           <input

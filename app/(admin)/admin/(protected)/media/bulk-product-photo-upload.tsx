@@ -107,7 +107,7 @@ export function BulkProductPhotoUpload({ missingCount }: { missingCount: number 
       </label>
       <p className="text-xs text-[var(--muted-foreground)]">
         Use filenames such as <code>HD-1015546121.jpg</code> or <code>COSTCO-1865475.jpg</code>.
-        JPEG, PNG, WebP or AVIF, up to 4 MB per photo.
+        Recommended: 1000 × 1000 px (1:1) or 1200 × 900 px (4:3), min 600 × 600 px. JPEG, PNG, WebP or AVIF, up to 4 MB per photo.
       </p>
       {error && <p role="alert" className="text-sm text-[var(--destructive)]">{error}</p>}
       {rows.length > 0 && (

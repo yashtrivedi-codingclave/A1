@@ -7,6 +7,7 @@ import {
   buildSampleCsvText,
   buildSampleWorkbookBuffer,
   MAX_SPREADSHEET_BYTES,
+  MAX_SPREADSHEET_ROWS,
   parseSpreadsheetBuffer,
 } from "@/lib/spreadsheet";
 import {
@@ -16,6 +17,8 @@ import {
   PRODUCT_SAMPLE_ROWS,
   slugifyText,
 } from "@/lib/product-import";
+
+export const maxDuration = 60;
 
 export type ProductImportPreviewRow = {
   rowNumber: number;
@@ -37,7 +40,7 @@ export type ProductImportPreviewRow = {
 };
 
 const LOCAL_IMAGE_FORMATS = ["jpg", "jpeg", "png", "webp", "avif", "gif"];
-const MAX_LOCAL_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_LOCAL_IMAGE_BYTES = 10 * 1024 * 1024;
 
 export async function GET(req: Request) {
   const session = await auth();
@@ -103,7 +106,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "The uploaded file is empty." }, { status: 400 });
     }
     if (file.size > MAX_SPREADSHEET_BYTES) {
-      return NextResponse.json({ error: "File must be under 5 MB." }, { status: 400 });
+      return NextResponse.json({ error: "File must be under 50 MB." }, { status: 400 });
     }
     arrayBuffer = await file.arrayBuffer();
 
@@ -122,6 +125,12 @@ export async function POST(req: Request) {
   );
   if (sheetErrors.length && rawRows.length === 0) {
     return NextResponse.json({ error: sheetErrors[0] }, { status: 400 });
+  }
+  if (rawRows.length > MAX_SPREADSHEET_ROWS) {
+    return NextResponse.json(
+      { error: `Too many rows (${rawRows.length}). Maximum ${MAX_SPREADSHEET_ROWS.toLocaleString()} rows are allowed per upload.` },
+      { status: 400 },
+    );
   }
 
   const { products: parsedProducts, errors: parseErrors } = parseProductSpreadsheetRows(rawRows);
@@ -301,6 +310,13 @@ export async function POST(req: Request) {
   let imported = 0;
   let skipped = 0;
 
+  type PreparedProduct = {
+    item: (typeof parsedProducts)[number];
+    uniqueSlug: string;
+    categoryId: string;
+  };
+  const prepared: PreparedProduct[] = [];
+
   for (const item of parsedProducts) {
     if (item.slug && usedProductSlugs.has(item.slug.toLowerCase())) {
       skipped++;
@@ -323,6 +339,10 @@ export async function POST(req: Request) {
       continue;
     }
 
+    prepared.push({ item, uniqueSlug, categoryId: cat.id });
+  }
+
+  async function processOneProduct({ item, uniqueSlug, categoryId }: PreparedProduct) {
     // Upload all comma-separated image URLs, matched local files, and embedded Excel images
     const imageTasks: Array<Promise<string | null>> = [];
 
@@ -375,7 +395,7 @@ export async function POST(req: Request) {
         title: item.title,
         slug: uniqueSlug,
         description: item.description,
-        categoryId: cat.id,
+        categoryId,
         subcategory: item.subcategory,
         brand: item.brand,
         model: item.model,
@@ -407,6 +427,10 @@ export async function POST(req: Request) {
       },
     });
     imported++;
+  }
+
+  for (let offset = 0; offset < prepared.length; offset += 10) {
+    await Promise.all(prepared.slice(offset, offset + 10).map(processOneProduct));
   }
 
   await prisma.importBatch.update({

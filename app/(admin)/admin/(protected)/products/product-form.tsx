@@ -192,6 +192,9 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
           </button>
         </div>
         <input ref={imgInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" onChange={(e) => handleImgUpload(e.target.files)} />
+        <p className="text-xs text-[var(--muted-foreground)]">
+          Recommended: 1000 × 1000 px (1:1 square) or 1200 × 900 px (4:3), minimum 600 × 600 px. JPG, PNG, WebP or AVIF.
+        </p>
         {imgError && <p className="text-xs text-red-600">{imgError}</p>}
       </div>
 
