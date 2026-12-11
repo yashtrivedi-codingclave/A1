@@ -32,7 +32,7 @@ interface ProductCardProps {
 
 function asNumber(value: Decimal | number | null | undefined): number | null {
   if (value == null) return null;
-  return typeof value === "number" ? value : value.toNumber();
+  return Number(value);
 }
 
 function pct(retail: Decimal | number, a1: Decimal | number) {
