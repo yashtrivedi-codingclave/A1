@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { z } from "zod";
 
-const schema = z.record(z.string(), z.string().max(2000));
+const schema = z.record(z.string(), z.string());
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -25,6 +25,13 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Validation failed" }, { status: 422 });
   }
 
+  const hasOversizedValue = Object.entries(parsed.data).some(([key, value]) =>
+    value.length > (key === "theme.library" ? 50_000 : 2_000)
+  );
+  if (hasOversizedValue) {
+    return NextResponse.json({ error: "Setting value is too long" }, { status: 422 });
+  }
+
   const { logoUrl, faviconUrl } = parsed.data;
   if ([logoUrl, faviconUrl].some((value) => value && !isCloudinaryImageUrl(value))) {
     return NextResponse.json({ error: "Upload the logo and favicon to Cloudinary" }, { status: 422 });
@@ -40,6 +47,13 @@ export async function POST(req: Request) {
       })
     )
   );
+
+  if (Object.hasOwn(parsed.data, "theme.config")) {
+    revalidateTag("theme-config", { expire: 0 });
+  }
+  if (Object.keys(parsed.data).some((key) => key.startsWith("theme."))) {
+    revalidatePath("/admin/theme");
+  }
 
   revalidateTag("favicon", { expire: 0 });
   revalidatePath("/", "layout");

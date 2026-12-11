@@ -5,7 +5,7 @@ import { generateThemeCSS, type ThemeConfig } from "@/lib/theme";
 const getThemeSetting = unstable_cache(
   () => prisma.setting.findUnique({ where: { key: "theme.config" } }).catch(() => null),
   ["theme-config"],
-  { revalidate: 3600 }
+  { revalidate: 3600, tags: ["theme-config"] }
 );
 
 export async function ThemeInjector() {

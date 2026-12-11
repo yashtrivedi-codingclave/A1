@@ -97,7 +97,16 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     }).catch(() => null);
-    return res?.ok ?? false;
+    if (!res) {
+      showFlash("Could not connect to the server. Please try again.");
+      return false;
+    }
+    if (!res.ok) {
+      const response = await res.json().catch(() => null) as { error?: string } | null;
+      showFlash(response?.error ?? `Could not save settings (${res.status}).`);
+      return false;
+    }
+    return true;
   }
 
   async function applyPreset(key: string) {
@@ -124,6 +133,11 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
 
   async function saveTheme(apply: boolean) {
     if (!formName.trim()) { showFlash("Please enter a theme name."); return; }
+    const validColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
+    if (![formPrimary, formAccent, formBg].every(validColor)) {
+      showFlash("Enter valid 6-digit hex colours.");
+      return;
+    }
     setBusy(true);
 
     const newTheme: CustomTheme = {
@@ -140,21 +154,21 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       "theme.library": JSON.stringify(newLibrary),
     };
 
-    if (apply) {
-      const config: ThemeConfig = {
+    const configToApply: ThemeConfig | null = apply
+      ? {
         preset: "custom",
         primaryColor: newTheme.primaryColor,
         accentColor: newTheme.accentColor,
         bgColor: newTheme.bgColor,
         customId: newTheme.id,
-      };
-      payload["theme.config"] = JSON.stringify(config);
-      setActive(config);
-    }
+      }
+      : null;
+    if (configToApply) payload["theme.config"] = JSON.stringify(configToApply);
 
     const ok = await postSettings(payload);
     if (ok) {
       setLibrary(newLibrary);
+      if (configToApply) setActive(configToApply);
       setCreating(false);
       setFormName("");
       setFormPrimary("#0b1b3f");
