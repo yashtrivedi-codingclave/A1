@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { uploadImageUrlToCloudinary, uploadToCloudinary } from "@/lib/cloudinary";
 import {
   buildSampleCsvText,
   buildSampleWorkbookBuffer,
@@ -9,6 +10,7 @@ import {
   parseSpreadsheetBuffer,
 } from "@/lib/spreadsheet";
 import {
+  MAX_IMAGES_PER_PRODUCT,
   parseProductSpreadsheetRows,
   PRODUCT_SAMPLE_HEADERS,
   PRODUCT_SAMPLE_ROWS,
@@ -26,9 +28,16 @@ export type ProductImportPreviewRow = {
   brand: string | null;
   condition: string | null;
   status: string;
+  imageCount: number;
+  urlImageCount: number;
+  localImageCount: number;
+  embeddedImageCount: number;
   willSkip?: boolean;
   warning?: string;
 };
+
+const LOCAL_IMAGE_FORMATS = ["jpg", "jpeg", "png", "webp", "avif", "gif"];
+const MAX_LOCAL_IMAGE_BYTES = 8 * 1024 * 1024;
 
 export async function GET(req: Request) {
   const session = await auth();
@@ -75,6 +84,7 @@ export async function POST(req: Request) {
   let filename = "import.xlsx";
   let mode: "preview" | "import" = "import";
   let arrayBuffer: ArrayBuffer;
+  const localImagesByName = new Map<string, File>();
 
   try {
     const formData = await req.formData();
@@ -96,11 +106,20 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "File must be under 5 MB." }, { status: 400 });
     }
     arrayBuffer = await file.arrayBuffer();
+
+    for (const entry of formData.getAll("localImages")) {
+      if (entry instanceof File && entry.size > 0 && entry.size <= MAX_LOCAL_IMAGE_BYTES) {
+        localImagesByName.set(entry.name.trim().toLowerCase(), entry);
+      }
+    }
   } catch {
     return NextResponse.json({ error: "Failed to read uploaded file." }, { status: 400 });
   }
 
-  const { rows: rawRows, errors: sheetErrors } = await parseSpreadsheetBuffer(arrayBuffer, filename);
+  const { rows: rawRows, embeddedImagesByRow, errors: sheetErrors } = await parseSpreadsheetBuffer(
+    arrayBuffer,
+    filename,
+  );
   if (sheetErrors.length && rawRows.length === 0) {
     return NextResponse.json({ error: sheetErrors[0] }, { status: 400 });
   }
@@ -134,7 +153,27 @@ export async function POST(req: Request) {
       newCategoryNames.push(item.category);
     }
 
+    const urlImageCount = item.imageRefs.filter((r) => r.kind === "url").length;
+    const filenameRefs = item.imageRefs.filter((r) => r.kind === "filename");
+    const matchedLocal = filenameRefs.filter((r) => localImagesByName.has(r.value.toLowerCase()));
+    const missingFilenames = filenameRefs
+      .filter((r) => !localImagesByName.has(r.value.toLowerCase()))
+      .map((r) => r.value);
+    const embeddedImageCount = embeddedImagesByRow.get(item.rowNumber)?.length ?? 0;
+
+    if (missingFilenames.length > 0 && mode === "preview") {
+      allErrors.push(
+        `Row ${item.rowNumber} ("${item.title}"): local file(s) not attached yet: ${missingFilenames.join(", ")}`,
+      );
+    }
+
     const explicitSlugTaken = Boolean(item.slug && usedProductSlugs.has(item.slug.toLowerCase()));
+    const warning = explicitSlugTaken
+      ? `Slug "${item.slug}" already exists — skipped.`
+      : missingFilenames.length > 0
+        ? `Missing local photo(s): ${missingFilenames.join(", ")}`
+        : undefined;
+
     return {
       rowNumber: item.rowNumber,
       title: item.title,
@@ -146,10 +185,12 @@ export async function POST(req: Request) {
       brand: item.brand,
       condition: item.condition,
       status: item.status,
+      imageCount: Math.min(MAX_IMAGES_PER_PRODUCT, urlImageCount + matchedLocal.length + embeddedImageCount),
+      urlImageCount,
+      localImageCount: matchedLocal.length,
+      embeddedImageCount,
       willSkip: explicitSlugTaken,
-      warning: explicitSlugTaken
-        ? `Slug "${item.slug}" already exists — skipped.`
-        : item.imageWarning,
+      warning,
     };
   });
 
@@ -203,6 +244,60 @@ export async function POST(req: Request) {
     select: { id: true },
   });
 
+  // Deduplicate uploads within the same batch
+  const urlUploadCache = new Map<string, Promise<string | null>>();
+  const localUploadCache = new Map<string, Promise<string | null>>();
+  let uploadedImagesCount = 0;
+
+  function resolveUrlUpload(url: string, rowNumber: number, title: string): Promise<string | null> {
+    const existingPromise = urlUploadCache.get(url);
+    if (existingPromise) return existingPromise;
+
+    const task = uploadImageUrlToCloudinary(url, {
+      folder: "a1liquidation/products",
+      filenameHint: slugifyText(title),
+    })
+      .then((cloudinaryUrl) => {
+        uploadedImagesCount++;
+        return cloudinaryUrl;
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : "Image upload failed";
+        allErrors.push(`Row ${rowNumber} ("${title}"): ${msg}`);
+        return null;
+      });
+
+    urlUploadCache.set(url, task);
+    return task;
+  }
+
+  function resolveLocalFileUpload(fileKey: string, fileObj: File, rowNumber: number, title: string): Promise<string | null> {
+    const existingPromise = localUploadCache.get(fileKey);
+    if (existingPromise) return existingPromise;
+
+    const task = fileObj
+      .arrayBuffer()
+      .then((buf) =>
+        uploadToCloudinary(Buffer.from(buf), {
+          folder: "a1liquidation/products",
+          filename: fileObj.name,
+          imageFormats: LOCAL_IMAGE_FORMATS,
+        }),
+      )
+      .then((res) => {
+        uploadedImagesCount++;
+        return res.url;
+      })
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : "Local image upload failed";
+        allErrors.push(`Row ${rowNumber} ("${title}"): ${msg}`);
+        return null;
+      });
+
+    localUploadCache.set(fileKey, task);
+    return task;
+  }
+
   let imported = 0;
   let skipped = 0;
 
@@ -228,6 +323,53 @@ export async function POST(req: Request) {
       continue;
     }
 
+    // Upload all comma-separated image URLs, matched local files, and embedded Excel images
+    const imageTasks: Array<Promise<string | null>> = [];
+
+    for (const ref of item.imageRefs) {
+      if (imageTasks.length >= MAX_IMAGES_PER_PRODUCT) break;
+      if (ref.kind === "url") {
+        imageTasks.push(resolveUrlUpload(ref.value, item.rowNumber, item.title));
+      } else {
+        const key = ref.value.toLowerCase();
+        const fileObj = localImagesByName.get(key);
+        if (fileObj) {
+          imageTasks.push(resolveLocalFileUpload(key, fileObj, item.rowNumber, item.title));
+        } else {
+          allErrors.push(`Row ${item.rowNumber} ("${item.title}"): local image "${ref.value}" was not attached.`);
+        }
+      }
+    }
+
+    const embedded = embeddedImagesByRow.get(item.rowNumber) ?? [];
+    for (let idx = 0; idx < embedded.length && imageTasks.length < MAX_IMAGES_PER_PRODUCT; idx++) {
+      const emb = embedded[idx];
+      imageTasks.push(
+        uploadToCloudinary(emb.buffer, {
+          folder: "a1liquidation/products",
+          filename: `${uniqueSlug}-${idx + 1}.${emb.extension}`,
+          imageFormats: LOCAL_IMAGE_FORMATS,
+        })
+          .then((res) => {
+            uploadedImagesCount++;
+            return res.url;
+          })
+          .catch((err: unknown) => {
+            const msg = err instanceof Error ? err.message : "Embedded image upload failed";
+            allErrors.push(`Row ${item.rowNumber} ("${item.title}"): ${msg}`);
+            return null;
+          }),
+      );
+    }
+
+    const uploadedUrls: string[] = [];
+    for (let offset = 0; offset < imageTasks.length; offset += 4) {
+      const batchUrls = await Promise.all(imageTasks.slice(offset, offset + 4));
+      for (const u of batchUrls) {
+        if (u && !uploadedUrls.includes(u)) uploadedUrls.push(u);
+      }
+    }
+
     await prisma.product.create({
       data: {
         title: item.title,
@@ -247,11 +389,18 @@ export async function POST(req: Request) {
         isFeatured: item.isFeatured,
         isNewArrival: item.isNewArrival,
         isClearance: item.isClearance,
+        isDealOfDay: item.isDealOfDay,
+        seoTitle: item.seoTitle,
+        seoDesc: item.seoDesc,
         sourceBatchId: batch.id,
-        ...(item.imageUrl
+        ...(uploadedUrls.length > 0
           ? {
               images: {
-                create: [{ url: item.imageUrl, alt: item.title, sortOrder: 0 }],
+                create: uploadedUrls.map((url, sortOrder) => ({
+                  url,
+                  alt: item.title,
+                  sortOrder,
+                })),
               },
             }
           : {}),
@@ -269,6 +418,7 @@ export async function POST(req: Request) {
     revalidateTag("products", { expire: 0 });
     revalidateTag("categories", { expire: 0 });
     revalidatePath("/admin/products");
+    revalidatePath("/admin/media");
     revalidatePath("/shop");
     revalidatePath("/");
   }
@@ -277,7 +427,7 @@ export async function POST(req: Request) {
     imported,
     skipped,
     createdCategories,
+    uploadedImages: uploadedImagesCount,
     errors: allErrors,
   });
 }
-

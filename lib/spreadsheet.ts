@@ -5,12 +5,22 @@ export const MAX_SPREADSHEET_BYTES = 5 * 1024 * 1024;
 
 export type SpreadsheetRow = Record<string, string>;
 
+export type EmbeddedSheetImage = {
+  buffer: Buffer;
+  extension: string;
+};
+
 function cellToString(value: ExcelJS.CellValue): string {
   if (value == null) return "";
   if (typeof value === "string") return value.trim();
   if (typeof value === "number" || typeof value === "boolean") return String(value).trim();
   if (value instanceof Date) return value.toISOString();
   if (typeof value === "object") {
+    if ("hyperlink" in value && typeof value.hyperlink === "string") {
+      const text = "text" in value && typeof value.text === "string" ? value.text.trim() : "";
+      if (/^https?:\/\//i.test(text)) return text;
+      return value.hyperlink.trim() || text;
+    }
     if ("text" in value && typeof value.text === "string") return value.text.trim();
     if ("result" in value && value.result != null) return cellToString(value.result as ExcelJS.CellValue);
     if ("richText" in value && Array.isArray(value.richText)) {
@@ -23,8 +33,13 @@ function cellToString(value: ExcelJS.CellValue): string {
 export async function parseSpreadsheetBuffer(
   buffer: ArrayBuffer,
   filename: string,
-): Promise<{ rows: SpreadsheetRow[]; errors: string[] }> {
+): Promise<{
+  rows: SpreadsheetRow[];
+  embeddedImagesByRow: Map<number, EmbeddedSheetImage[]>;
+  errors: string[];
+}> {
   const lower = filename.toLowerCase();
+  const embeddedImagesByRow = new Map<number, EmbeddedSheetImage[]>();
 
   if (lower.endsWith(".csv")) {
     const text = new TextDecoder("utf-8").decode(buffer);
@@ -42,7 +57,7 @@ export async function parseSpreadsheetBuffer(
       return normalized;
     });
     const errors = parsed.errors.map((err) => `Row ${(err.row ?? 0) + 2}: ${err.message}`);
-    return { rows, errors };
+    return { rows, embeddedImagesByRow, errors };
   }
 
   if (lower.endsWith(".xlsx")) {
@@ -50,7 +65,11 @@ export async function parseSpreadsheetBuffer(
     await workbook.xlsx.load(buffer);
     const sheet = workbook.worksheets[0];
     if (!sheet) {
-      return { rows: [], errors: ["The Excel workbook does not contain any sheets."] };
+      return {
+        rows: [],
+        embeddedImagesByRow,
+        errors: ["The Excel workbook does not contain any sheets."],
+      };
     }
 
     const headers: string[] = [];
@@ -60,7 +79,11 @@ export async function parseSpreadsheetBuffer(
     });
 
     if (!headers.some(Boolean)) {
-      return { rows: [], errors: ["Row 1 must contain column headers."] };
+      return {
+        rows: [],
+        embeddedImagesByRow,
+        errors: ["Row 1 must contain column headers."],
+      };
     }
 
     const rows: SpreadsheetRow[] = [];
@@ -75,14 +98,38 @@ export async function parseSpreadsheetBuffer(
         if (val) hasAnyValue = true;
         record[header] = val;
       }
-      if (hasAnyValue) rows.push(record);
+      if (hasAnyValue) {
+        record.__rowNumber = String(rowNumber);
+        rows.push(record);
+      }
     });
 
-    return { rows, errors: [] };
+    // Extract any images pasted directly inside worksheet rows
+    for (const img of sheet.getImages()) {
+      const media = workbook.getImage(Number(img.imageId));
+      if (!media?.buffer) continue;
+      const tl = img.range?.tl as { nativeRow?: number; row?: number } | undefined;
+      const zeroBasedRow = typeof tl?.nativeRow === "number" ? tl.nativeRow : tl?.row;
+      if (typeof zeroBasedRow !== "number") continue;
+      const rowNumber = Math.floor(zeroBasedRow) + 1;
+      if (rowNumber < 2) continue;
+
+      const list = embeddedImagesByRow.get(rowNumber) ?? [];
+      list.push({
+        buffer: Buffer.isBuffer(media.buffer)
+          ? media.buffer
+          : Buffer.from(new Uint8Array(media.buffer as ArrayBuffer)),
+        extension: media.extension || "png",
+      });
+      embeddedImagesByRow.set(rowNumber, list);
+    }
+
+    return { rows, embeddedImagesByRow, errors: [] };
   }
 
   return {
     rows: [],
+    embeddedImagesByRow,
     errors: ["Unsupported file format. Upload a .xlsx Excel or .csv file."],
   };
 }
@@ -107,7 +154,7 @@ export async function buildSampleWorkbookBuffer(
       header.length,
       ...sampleRows.map((row) => String(row[idx] ?? "").length),
     );
-    sheet.getColumn(idx + 1).width = Math.min(Math.max(maxLen + 4, 12), 42);
+    sheet.getColumn(idx + 1).width = Math.min(Math.max(maxLen + 4, 12), 48);
   });
 
   const arrayBuffer = await workbook.xlsx.writeBuffer();
@@ -126,10 +173,9 @@ export function buildSampleCsvText(
 
 export function rowsToCsvText(rows: SpreadsheetRow[]): string {
   if (!rows.length) return "";
-  const headers = Object.keys(rows[0]);
+  const headers = Object.keys(rows[0]).filter((h) => h !== "__rowNumber");
   return Papa.unparse({
     fields: headers,
     data: rows.map((row) => headers.map((header) => row[header] ?? "")),
   });
 }
-

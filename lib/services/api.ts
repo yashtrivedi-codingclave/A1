@@ -183,7 +183,13 @@ export const appApi = createApi({
       query: (body) => ({ url: "admin/products/import", method: "POST", body }),
     }),
     importProductsSpreadsheet: build.mutation<
-      { imported: number; skipped: number; createdCategories: number; errors: string[] },
+      {
+        imported: number;
+        skipped: number;
+        createdCategories: number;
+        uploadedImages: number;
+        errors: string[];
+      },
       FormData
     >({
       query: (body) => ({ url: "admin/products/import", method: "POST", body }),
