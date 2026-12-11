@@ -6,6 +6,7 @@ import { AdminSidebar } from "./admin-sidebar";
 import { AdminNavProvider } from "./admin-nav-context";
 import { AdminMobileMenuButton } from "./admin-mobile-menu-button";
 import { PushToggle } from "./push-toggle";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Metadata } from "next";
 
 export const instant = false;
@@ -44,7 +45,15 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <div className="flex min-h-svh bg-[var(--muted)]">
         <Suspense
           fallback={
-            <aside className="hidden lg:flex w-56 shrink-0 flex-col border-r border-[var(--border)] bg-white" />
+            <aside
+              aria-label="Loading admin navigation"
+              className="hidden lg:flex w-56 shrink-0 flex-col gap-2 border-r border-[var(--border)] bg-white p-4"
+            >
+              <Skeleton className="mb-3 h-8 w-36" />
+              {Array.from({ length: 9 }, (_, idx) => (
+                <Skeleton key={idx} className="h-9 w-full rounded-lg" />
+              ))}
+            </aside>
           }
         >
           <AdminSidebarWithBadges />
