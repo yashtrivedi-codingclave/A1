@@ -295,12 +295,12 @@ export default async function ProductPage({ params }: Props) {
         </div>
       )}
 
-      {/* Store reviews */}
+      {/* Product reviews */}
       <div className="mt-14 border-t border-[var(--border)] pt-10 grid grid-cols-1 gap-10 md:grid-cols-2">
         {/* Approved reviews list */}
         <div>
           <h2 className="font-display text-xl font-black mb-6">
-          What Our Customers Say {reviews.length > 0 && <span className="text-[var(--muted-foreground)] font-normal text-base">({reviews.length})</span>}
+            Product Reviews {reviews.length > 0 && <span className="text-[var(--muted-foreground)] font-normal text-base">({reviews.length})</span>}
           </h2>
           {reviews.length === 0 ? (
             <p className="text-sm text-[var(--muted-foreground)]">No reviews yet — be the first!</p>

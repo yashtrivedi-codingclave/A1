@@ -357,6 +357,8 @@ export async function getCachedShopCatalog({
 export async function getCachedProductReviews(productId: string) {
   "use cache";
   cacheLife("minutes");
+  cacheTag("reviews");
+  cacheTag(`reviews:${productId}`);
   return prisma.review
     .findMany({
       where: { productId, isApproved: true },
@@ -368,6 +370,7 @@ export async function getCachedProductReviews(productId: string) {
 export async function getCachedStoreReviews() {
   "use cache";
   cacheLife("hours");
+  cacheTag("reviews");
   return prisma.review
     .findMany({ where: { isApproved: true }, orderBy: { createdAt: "desc" }, take: 6 })
     .catch(() => []);
@@ -376,6 +379,7 @@ export async function getCachedStoreReviews() {
 export async function getCachedReviewStats() {
   "use cache";
   cacheLife("hours");
+  cacheTag("reviews");
   const reviews = await prisma.review
     .findMany({ where: { isApproved: true }, select: { rating: true }, take: 200 })
     .catch(() => []);

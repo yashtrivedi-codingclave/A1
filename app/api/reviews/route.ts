@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
@@ -27,8 +28,8 @@ export async function POST(req: Request) {
 
   // Verify product exists if productId provided
   if (parsed.data.productId) {
-    const product = await prisma.product.findUnique({
-      where: { id: parsed.data.productId },
+    const product = await prisma.product.findFirst({
+      where: { id: parsed.data.productId, status: "ACTIVE", deletedAt: null },
       select: { id: true },
     });
     if (!product) {
@@ -38,13 +39,15 @@ export async function POST(req: Request) {
 
   await prisma.review.create({
     data: {
-      author:    parsed.data.author,
+      author:    parsed.data.author.trim(),
       rating:    parsed.data.rating,
-      body:      parsed.data.body,
+      body:      parsed.data.body.trim(),
       productId: parsed.data.productId ?? null,
       isApproved: false,
     },
   });
+
+  revalidatePath("/admin/reviews");
 
   return NextResponse.json({ ok: true });
 }
