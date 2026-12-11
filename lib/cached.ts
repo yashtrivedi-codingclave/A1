@@ -138,6 +138,17 @@ export async function getCachedSetting(key: string) {
 
 // ─── Reviews / stats ──────────────────────────────────────────────────────────
 
+export async function getCachedProductReviews(productId: string) {
+  "use cache";
+  cacheLife("minutes");
+  return prisma.review
+    .findMany({
+      where: { productId, isApproved: true },
+      orderBy: { createdAt: "desc" },
+    })
+    .catch(() => []);
+}
+
 export async function getCachedStoreReviews() {
   "use cache";
   cacheLife("hours");

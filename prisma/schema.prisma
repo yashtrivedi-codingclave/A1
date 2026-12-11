@@ -121,6 +121,7 @@ model Product {
   reservations  Reservation[]
   dealProducts  DealProduct[]
   leads         Lead[]
+  reviews       Review[]
 
   @@index([categoryId])
   @@index([status])
@@ -243,6 +244,8 @@ model Subscriber {
 
 model Review {
   id         String   @id @default(cuid())
+  productId  String?
+  product    Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
   author     String
   rating     Int
   body       String
@@ -251,6 +254,9 @@ model Review {
   isApproved Boolean  @default(false)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
+  @@index([productId])
+  @@index([isApproved])
 }
 
 model FAQ {

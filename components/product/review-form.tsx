@@ -4,7 +4,11 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export function ReviewForm() {
+interface ReviewFormProps {
+  productId: string;
+}
+
+export function ReviewForm({ productId }: ReviewFormProps) {
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
   const [author, setAuthor] = useState("");
@@ -21,7 +25,7 @@ export function ReviewForm() {
       const res = await fetch("/api/reviews", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ author, rating, body }),
+        body: JSON.stringify({ author, rating, body, productId }),
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "Something went wrong."); setStatus("error"); return; }
@@ -99,7 +103,7 @@ export function ReviewForm() {
           rows={4}
           value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="Tell others about your experience…"
+          placeholder="Tell others about your experience with this product…"
           className="w-full rounded-[var(--radius)] border border-[var(--border)] bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-600)] resize-none"
         />
         <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">{body.length}/2000</p>

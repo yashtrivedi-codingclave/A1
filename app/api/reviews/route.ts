@@ -4,9 +4,10 @@ import { z } from "zod";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 const schema = z.object({
-  author: z.string().min(2).max(100),
-  rating: z.number().int().min(1).max(5),
-  body:   z.string().min(10).max(2000),
+  author:    z.string().min(2).max(100),
+  rating:    z.number().int().min(1).max(5),
+  body:      z.string().min(10).max(2000),
+  productId: z.string().optional(),
 });
 
 export async function POST(req: Request) {
@@ -24,8 +25,25 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Validation failed", issues: parsed.error.issues }, { status: 422 });
   }
 
+  // Verify product exists if productId provided
+  if (parsed.data.productId) {
+    const product = await prisma.product.findUnique({
+      where: { id: parsed.data.productId },
+      select: { id: true },
+    });
+    if (!product) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+  }
+
   await prisma.review.create({
-    data: { author: parsed.data.author, rating: parsed.data.rating, body: parsed.data.body, isApproved: false },
+    data: {
+      author:    parsed.data.author,
+      rating:    parsed.data.rating,
+      body:      parsed.data.body,
+      productId: parsed.data.productId ?? null,
+      isApproved: false,
+    },
   });
 
   return NextResponse.json({ ok: true });

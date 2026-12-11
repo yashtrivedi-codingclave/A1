@@ -43,7 +43,7 @@ async function main() {
       productId: product.id,
       url: imageUrl,
       alt: altText || product.title,
-      order: 0,
+      sortOrder: 0,
     },
   });
 

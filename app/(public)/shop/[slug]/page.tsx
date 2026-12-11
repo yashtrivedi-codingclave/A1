@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getCachedProduct, getCachedRelatedProducts, getCachedStoreReviews } from "@/lib/cached";
+import { getCachedProduct, getCachedRelatedProducts, getCachedProductReviews } from "@/lib/cached";
 import { PriceTag } from "@/components/brand/price-tag";
 import { SavingsBadge } from "@/components/brand/savings-badge";
 import { ConditionBadge } from "@/components/brand/condition-badge";
@@ -47,13 +47,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
 
-  const [product, reviews] = await Promise.all([
-    getCachedProduct(slug),
-    getCachedStoreReviews(),
-  ]);
+  const product = await getCachedProduct(slug);
   if (!product || product.status !== "ACTIVE") notFound();
 
-  const related = await getCachedRelatedProducts(product.categoryId, product.id);
+  const [related, reviews] = await Promise.all([
+    getCachedRelatedProducts(product.categoryId, product.id),
+    getCachedProductReviews(product.id),
+  ]);
 
   const images = product.images.length > 0 ? product.images : [];
   const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://a1liquidation.com";
@@ -333,7 +333,7 @@ export default async function ProductPage({ params }: Props) {
 
         {/* Submit review form */}
         <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--muted)] p-6">
-          <ReviewForm />
+          <ReviewForm productId={product.id} />
         </div>
       </div>
     </div>
