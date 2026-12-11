@@ -11,7 +11,7 @@ export { cloudinary };
 
 export async function uploadToCloudinary(
   buffer: Buffer,
-  options: { folder?: string; filename?: string }
+  options: { folder?: string; filename?: string; imageFormats?: string[] }
 ): Promise<{ url: string; publicId: string }> {
   if (!process.env.CLOUDINARY_CLOUD_NAME) {
     throw new Error("CLOUDINARY_CLOUD_NAME is not configured");
@@ -26,7 +26,8 @@ export async function uploadToCloudinary(
       {
         folder: options.folder ?? "a1liquidation",
         public_id: baseName,
-        resource_type: "auto",
+        resource_type: options.imageFormats ? "image" : "auto",
+        allowed_formats: options.imageFormats,
         overwrite: false,
         unique_filename: true,
       },

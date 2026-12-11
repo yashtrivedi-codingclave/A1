@@ -2,11 +2,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MediaUpload } from "./media-upload";
+import { BulkProductPhotoUpload } from "./bulk-product-photo-upload";
 
 export const instant = false;
 
 export default async function AdminMediaPage() {
-  const [uploads, productImages] = await Promise.all([
+  const [uploads, productImages, missingCount] = await Promise.all([
     prisma.mediaAsset.findMany({ orderBy: { createdAt: "desc" } }),
     prisma.productImage.findMany({
       where: { product: { deletedAt: null } },
@@ -16,6 +17,7 @@ export default async function AdminMediaPage() {
         product: { select: { id: true, title: true } },
       },
     }),
+    prisma.product.count({ where: { status: "ACTIVE", deletedAt: null, images: { none: {} } } }),
   ]);
   const productUrls = new Set(productImages.map(({ url }) => url));
   const assets = [
@@ -35,6 +37,7 @@ export default async function AdminMediaPage() {
         <p className="text-sm text-[var(--muted-foreground)]">{assets.length} asset{assets.length !== 1 ? "s" : ""}</p>
       </div>
 
+      <BulkProductPhotoUpload missingCount={missingCount} />
       <MediaUpload />
 
       {assets.length === 0 ? (
