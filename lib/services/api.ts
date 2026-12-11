@@ -84,6 +84,10 @@ export const appApi = createApi({
       query: (body) => ({ url: "admin/products", method: "POST", body }),
       invalidatesTags: [{ type: "Products", id: "LIST" }],
     }),
+    deleteAdminProduct: build.mutation<{ ok: boolean }, string>({
+      query: (id) => ({ url: `admin/products/${id}`, method: "DELETE" }),
+      invalidatesTags: [{ type: "Products", id: "LIST" }],
+    }),
     updateAdminProduct: build.mutation<{ product: unknown }, { id: string; body: ProductWritePayload }>({
       query: ({ id, body }) => ({ url: `admin/products/${id}`, method: "PATCH", body }),
       invalidatesTags: (_result, _error, { id }) => [
@@ -229,6 +233,7 @@ export const appApi = createApi({
 export const {
   useGetAdminProductsQuery,
   useCreateAdminProductMutation,
+  useDeleteAdminProductMutation,
   useUpdateAdminProductMutation,
   useDuplicateAdminProductMutation,
   useUploadAdminImageMutation,

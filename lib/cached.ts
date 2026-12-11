@@ -49,6 +49,7 @@ function serializeProductPrices<T extends { a1Price: { toString(): string }; ret
 export async function getCachedNewArrivals() {
   "use cache";
   cacheLife("minutes");
+  cacheTag("products");
   return prisma.product
     .findMany({
       where: { status: "ACTIVE", isNewArrival: true, deletedAt: null },
@@ -68,6 +69,7 @@ export async function getCachedNewArrivals() {
 export async function getCachedProduct(slug: string) {
   "use cache";
   cacheLife("minutes");
+  cacheTag("products");
   return prisma.product.findUnique({
     where: { slug, status: "ACTIVE", deletedAt: null },
     include: {
@@ -81,6 +83,7 @@ export async function getCachedProduct(slug: string) {
 export async function getCachedRelatedProducts(categoryId: string | null, excludeId: string) {
   "use cache";
   cacheLife("minutes");
+  cacheTag("products");
   if (!categoryId) return [];
   return prisma.product
     .findMany({
@@ -107,7 +110,7 @@ export async function getCachedDeals() {
 export async function getCachedActiveDealsWithProducts() {
   "use cache";
   cacheLife("minutes");
-  cacheTag("deals");
+  cacheTag("deals", "products");
   const now = new Date();
   const rows = await prisma.deal
     .findMany({
@@ -160,7 +163,7 @@ export async function getCachedActiveDealsWithProducts() {
 export async function getCachedClearanceProducts() {
   "use cache";
   cacheLife("minutes");
-  cacheTag("deals");
+  cacheTag("deals", "products");
   return prisma.product
     .findMany({
       where: { status: "ACTIVE", isClearance: true, deletedAt: null },
@@ -276,6 +279,7 @@ export async function getCachedShopCatalog({
 }): Promise<{ products: SerializedShopProduct[]; total: number }> {
   "use cache";
   cacheLife("minutes");
+  cacheTag("products");
   const skip = (pageNum - 1) * take;
   const baseWhere = {
     status: "ACTIVE" as const,
@@ -396,6 +400,7 @@ export async function getCachedReviewStats() {
 export async function getCachedProductCount() {
   "use cache";
   cacheLife("minutes");
+  cacheTag("products");
   return prisma.product.count({ where: { status: "ACTIVE", deletedAt: null } }).catch(() => 0);
 }
 

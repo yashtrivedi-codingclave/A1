@@ -5,10 +5,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConditionBadge } from "@/components/brand/condition-badge";
-import { Eye, Edit } from "lucide-react";
+import { Eye, Edit, Loader2, Trash2 } from "lucide-react";
 import { BulkActionsBar } from "./bulk-actions";
 import { cloudinarySrc, storefrontImages } from "@/lib/storefront-images";
-import { useGetAdminProductsQuery } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
+import { useGetAdminProductsQuery, useDeleteAdminProductMutation } from "@/lib/services/api";
+import { toast } from "react-toastify";
 
 interface Product {
   id: string;
@@ -44,11 +46,32 @@ function statusVariant(s: string): "success" | "warning" | "default" {
 
 export function ProductsTableClient({ products, page, q }: { products: Product[]; page: number; q?: string }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const { data: cachedPage } = useGetAdminProductsQuery(
     { page, q },
     { refetchOnMountOrArgChange: false, refetchOnReconnect: true }
   );
+  const [deleteProduct] = useDeleteAdminProductMutation();
   const rows = cachedPage?.products ?? products;
+
+  async function handleDelete(product: Product) {
+    if (!window.confirm(`Delete "${product.title}"? It will be removed from the storefront.`)) return;
+
+    setDeletingId(product.id);
+    try {
+      await deleteProduct(product.id).unwrap();
+      setSelected((prev) => {
+        const next = new Set(prev);
+        next.delete(product.id);
+        return next;
+      });
+      toast.success("Product deleted.");
+    } catch (cause) {
+      toast.error(getApiErrorMessage(cause, "Could not delete product."));
+    } finally {
+      setDeletingId(null);
+    }
+  }
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -100,6 +123,17 @@ export function ProductsTableClient({ products, page, q }: { products: Product[]
               </Button>
               <Button variant="ghost" size="icon" asChild>
                 <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.title}`}><Edit size={14} /></Link>
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={deletingId !== null}
+                onClick={() => void handleDelete(p)}
+                aria-label={`Delete ${p.title}`}
+                className="min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-[var(--red-700)] hover:bg-red-50"
+              >
+                {deletingId === p.id ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Trash2 size={14} aria-hidden />}
               </Button>
             </div>
           </div>
@@ -175,6 +209,17 @@ export function ProductsTableClient({ products, page, q }: { products: Product[]
                         <Link href={`/admin/products/${p.id}`} aria-label={`Edit ${p.title}`}>
                           <Edit size={14} aria-hidden />
                         </Link>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={deletingId !== null}
+                        onClick={() => void handleDelete(p)}
+                        aria-label={`Delete ${p.title}`}
+                        className="min-h-11 min-w-11 sm:min-h-10 sm:min-w-10 text-[var(--red-700)] hover:bg-red-50"
+                      >
+                        {deletingId === p.id ? <Loader2 size={14} className="animate-spin" aria-hidden /> : <Trash2 size={14} aria-hidden />}
                       </Button>
                     </div>
                   </td>

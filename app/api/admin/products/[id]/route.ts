@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { createProductCodeAllocator, normalizeProductCode } from "@/lib/product-code";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 
 const schema = z.object({
@@ -63,6 +64,18 @@ export async function DELETE(req: Request, { params }: { params: Promise<{ id: s
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
-  await prisma.product.update({ where: { id }, data: { deletedAt: new Date() } });
+  const result = await prisma.product.updateMany({
+    where: { id, deletedAt: null },
+    data: { deletedAt: new Date() },
+  });
+  if (result.count === 0) return NextResponse.json({ error: "Product not found" }, { status: 404 });
+
+  revalidateTag("products", { expire: 0 });
+  revalidateTag("deals", { expire: 0 });
+  revalidatePath("/", "page");
+  revalidatePath("/shop", "page");
+  revalidatePath("/shop/[slug]", "page");
+  revalidatePath("/deals", "page");
+  revalidatePath("/sitemap.xml");
   return NextResponse.json({ ok: true });
 }
