@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
-import { X, Clock, CheckCircle, Phone, Mail, User, MessageSquare } from "lucide-react";
+import { X, Clock, CheckCircle, Phone, Mail, User, MessageSquare, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useReserveProductMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 interface ReserveModalProps {
   productId: string;
@@ -20,32 +23,22 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
   const [email,   setEmail]   = useState("");
   const [phone,   setPhone]   = useState("");
   const [notes,   setNotes]   = useState("");
-  const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string>("");
   const [emailSent, setEmailSent] = useState(false);
+  const [reserveProduct, { isLoading: loading }] = useReserveProductMutation();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError(null);
 
-    const res = await fetch("/api/reserve", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId, name, email, phone, notes: notes || undefined }),
-    }).catch(() => null);
-
-    const json = await res?.json().catch(() => ({})) as {
-      reservation?: { expiresAt: string };
-      error?: string;
-      emailSent?: boolean;
-    };
-
-    setLoading(false);
-
-    if (!res?.ok) {
-      setError(json.error ?? "Something went wrong. Please try again.");
+    let json;
+    try {
+      json = await reserveProduct({ productId, name, email, phone, notes: notes || undefined }).unwrap();
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Something went wrong. Please try again.");
+      setError(msg);
+      toast.error(msg);
       return;
     }
 
@@ -58,6 +51,7 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
     }
     setEmailSent(json.emailSent === true);
     setStep("success");
+    toast.success("Item reserved for 24 hours!");
   }
 
   return (
@@ -175,7 +169,7 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
             )}
 
             <Button type="submit" variant="primary" size="lg" disabled={loading} className="w-full">
-              {loading ? "Reserving…" : "Reserve — Pay In Store"}
+              {loading ? <><Loader2 size={15} className="animate-spin" /> Reserving…</> : "Reserve — Pay In Store"}
             </Button>
             <p className="text-center text-xs text-[var(--muted-foreground)]">No payment now · Pay when you pick up · 24-hour hold</p>
           </form>

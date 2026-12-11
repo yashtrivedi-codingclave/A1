@@ -28,8 +28,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ]);
 
   return (
-    <AdminNavProvider>
-      <div className="flex min-h-svh bg-[var(--muted)]">
+      <AdminNavProvider>
+        <div className="flex min-h-svh bg-[var(--muted)]">
         <AdminSidebar badges={{ leads: newLeads, reservations: pendingReservations, reviews: pendingReviews }} />
         <div className="flex flex-1 flex-col min-w-0">
           {/* Top bar */}
@@ -60,7 +60,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             {children}
           </main>
         </div>
-      </div>
-    </AdminNavProvider>
+        </div>
+      </AdminNavProvider>
   );
 }

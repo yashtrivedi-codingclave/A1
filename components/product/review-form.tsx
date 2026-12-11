@@ -1,8 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Star } from "lucide-react";
+import { Star, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
+import { useSubmitReviewMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 interface ReviewFormProps {
   productId: string;
@@ -13,29 +16,30 @@ export function ReviewForm({ productId }: ReviewFormProps) {
   const [hover, setHover] = useState(0);
   const [author, setAuthor] = useState("");
   const [body, setBody] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [submitReview, { isLoading: loading }] = useSubmitReviewMutation();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (rating === 0) { setError("Please select a star rating."); return; }
-    setStatus("loading");
+    if (rating === 0) {
+      setError("Please select a star rating.");
+      toast.error("Please select a star rating.");
+      return;
+    }
     setError("");
     try {
-      const res = await fetch("/api/reviews", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ author, rating, body, productId }),
-      });
-      const data = await res.json();
-      if (!res.ok) { setError(data.error ?? "Something went wrong."); setStatus("error"); return; }
-      setStatus("done");
-    } catch {
-      setError("Network error. Please try again."); setStatus("error");
+      await submitReview({ author, rating, body, productId }).unwrap();
+      setDone(true);
+      toast.success("Review submitted! It will appear after approval.");
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Network error. Please try again.");
+      setError(msg);
+      toast.error(msg);
     }
   }
 
-  if (status === "done") {
+  if (done) {
     return (
       <div className="rounded-[var(--radius)] border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-800">
         <strong>Thank you for your review!</strong> It will appear after our team approves it.
@@ -113,8 +117,8 @@ export function ReviewForm({ productId }: ReviewFormProps) {
         <p className="text-sm font-medium text-[var(--red-600)]">{error}</p>
       )}
 
-      <Button type="submit" variant="primary" size="md" disabled={status === "loading"}>
-        {status === "loading" ? "Submitting…" : "Submit Review"}
+      <Button type="submit" variant="primary" size="md" disabled={loading}>
+        {loading ? <><Loader2 size={14} className="animate-spin" /> Submitting…</> : "Submit Review"}
       </Button>
       <p className="text-xs text-[var(--muted-foreground)]">Reviews are moderated and appear after approval.</p>
     </form>

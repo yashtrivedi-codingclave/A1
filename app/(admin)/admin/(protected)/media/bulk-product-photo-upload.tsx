@@ -2,10 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import type { ProductPhotoPreview } from "@/lib/bulk-product-photos";
+import {
+  usePreviewBulkProductPhotosMutation,
+  useUploadBulkProductPhotoMutation,
+} from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
-const endpoint = "/api/admin/products/bulk-images";
 type UploadResult = { state: "uploading" | "done" | "failed"; message: string };
 
 export function BulkProductPhotoUpload({ missingCount }: { missingCount: number }) {
@@ -15,6 +21,8 @@ export function BulkProductPhotoUpload({ missingCount }: { missingCount: number 
   const [results, setResults] = useState<Record<number, UploadResult>>({});
   const [phase, setPhase] = useState<"idle" | "preview" | "upload">("idle");
   const [error, setError] = useState("");
+  const [previewPhotos] = usePreviewBulkProductPhotosMutation();
+  const [uploadPhotoFile] = useUploadBulkProductPhotoMutation();
   const ready = rows.flatMap((row, index) => row.state === "ready" && results[index]?.state !== "done" ? [index] : []);
   const complete = Object.values(results).filter(({ state }) => state === "done").length;
 
@@ -27,16 +35,15 @@ export function BulkProductPhotoUpload({ missingCount }: { missingCount: number 
     setError("");
     setPhase("preview");
     try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: nextFiles.map(({ name, size }) => ({ name, size })) }),
-      });
-      const data = await response.json();
-      if (!response.ok || !Array.isArray(data.rows)) throw new Error(data.error ?? "Could not match the selected photos.");
+      const data = await previewPhotos({
+        files: nextFiles.map(({ name, size }) => ({ name, size })),
+      }).unwrap();
+      if (!Array.isArray(data.rows)) throw new Error("Could not match the selected photos.");
       setRows(data.rows);
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "Could not match the selected photos.");
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Could not match the selected photos.");
+      setError(msg);
+      toast.error(msg);
     } finally {
       setPhase("idle");
     }
@@ -44,22 +51,25 @@ export function BulkProductPhotoUpload({ missingCount }: { missingCount: number 
 
   async function uploadPhotos() {
     setPhase("upload");
+    let uploadedCount = 0;
+    let failedCount = 0;
     async function uploadPhoto(index: number) {
       setResults((current) => ({ ...current, [index]: { state: "uploading", message: "Uploading to Cloudinary…" } }));
       try {
         const form = new FormData();
         form.set("file", files[index]);
-        const response = await fetch(endpoint, { method: "POST", body: form });
-        const data = await response.json().catch(() => null);
-        if (!response.ok || typeof data?.attached !== "number") {
-          throw new Error(data?.error ?? "Upload failed. Try again.");
+        const data = await uploadPhotoFile(form).unwrap();
+        if (typeof data?.attached !== "number") {
+          throw new Error("Upload failed. Try again.");
         }
+        uploadedCount++;
         const message = data.attached === 0
           ? "Matching listings already have photos."
           : `Photo added to ${data.attached} listing${data.attached === 1 ? "" : "s"}.`;
         setResults((current) => ({ ...current, [index]: { state: "done", message } }));
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Upload failed. Try again.";
+      } catch (cause) {
+        failedCount++;
+        const message = getApiErrorMessage(cause, "Upload failed. Try again.");
         setResults((current) => ({ ...current, [index]: { state: "failed", message } }));
       }
     }
@@ -68,6 +78,8 @@ export function BulkProductPhotoUpload({ missingCount }: { missingCount: number 
       await Promise.all(ready.slice(offset, offset + 3).map(uploadPhoto));
     }
     setPhase("idle");
+    if (uploadedCount > 0) toast.success(`Uploaded ${uploadedCount} ${uploadedCount === 1 ? "photo" : "photos"}!`);
+    if (failedCount > 0) toast.error(`${failedCount} ${failedCount === 1 ? "photo" : "photos"} failed to upload.`);
     router.refresh();
   }
 
@@ -123,7 +135,11 @@ export function BulkProductPhotoUpload({ missingCount }: { missingCount: number 
       <div className="flex flex-wrap items-center gap-3">
         {ready.length > 0 && (
           <Button type="button" variant="primary" size="sm" disabled={phase !== "idle"} onClick={uploadPhotos}>
-            Upload {ready.length} {ready.length === 1 ? "photo" : "photos"}
+            {phase === "upload" ? (
+              <><Loader2 size={14} className="animate-spin" /> Uploading…</>
+            ) : (
+              <>Upload {ready.length} {ready.length === 1 ? "photo" : "photos"}</>
+            )}
           </Button>
         )}
         <p role="status" className="text-xs text-[var(--muted-foreground)]">

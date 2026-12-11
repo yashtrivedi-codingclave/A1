@@ -6,6 +6,7 @@ import "./globals.css";
 import { ThemeInjector } from "@/components/theme-injector";
 import { GoogleAnalytics, GoogleTagManager, MetaPixel } from "@/components/analytics";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
+import { StoreProvider } from "@/components/providers/store-provider";
 import { prisma } from "@/lib/prisma";
 import {
   cloudinaryFaviconUrl,
@@ -120,7 +121,7 @@ export default function RootLayout({
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
-        {children}
+        <StoreProvider>{children}</StoreProvider>
       </body>
     </html>
   );

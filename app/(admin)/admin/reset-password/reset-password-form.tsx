@@ -3,41 +3,38 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useConfirmPasswordResetMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export function ResetPasswordForm({ token }: { token: string }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [confirmReset, { isLoading: loading }] = useConfirmPasswordResetMutation();
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     if (password !== confirmPassword) {
       setError("The passwords do not match.");
+      toast.error("The passwords do not match.");
       return;
     }
-    setLoading(true);
     try {
-      const response = await fetch("/api/auth/password-reset", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password }),
-      });
-      const data = await response.json();
-      if (!response.ok) setError(data.error ?? "Could not reset the password.");
-      else {
-        router.push("/admin/login?passwordReset=1");
-        router.refresh();
-      }
-    } catch {
-      setError("Could not reset the password. Please try again.");
-    } finally {
-      setLoading(false);
+      await confirmReset({ token, password }).unwrap();
+      toast.success("Password reset! Please sign in.");
+      router.push("/admin/login?passwordReset=1");
+      router.refresh();
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Could not reset the password. Please try again.");
+      setError(msg);
+      toast.error(msg);
     }
   }
 
@@ -53,7 +50,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
         <Input id="confirmPassword" type="password" autoComplete="new-password" minLength={12} maxLength={72} required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
       </div>
       {error && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
-      <Button type="submit" variant="navy" size="lg" disabled={loading || !token} className="w-full">{loading ? "Saving…" : "Save new password"}</Button>
+      <Button type="submit" variant="navy" size="lg" disabled={loading || !token} className="w-full">
+        {loading ? <><Loader2 size={15} className="animate-spin" /> Saving…</> : "Save new password"}
+      </Button>
       <Link href="/admin/login" className="text-center text-sm text-[var(--navy-700)] hover:underline">Back to sign in</Link>
     </form>
   );

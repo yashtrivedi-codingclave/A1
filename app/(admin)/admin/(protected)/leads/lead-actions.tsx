@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { updateLeadStatus } from "./actions";
 
 const STATUSES = ["NEW", "CONTACTED", "CLOSED"] as const;
@@ -12,8 +12,14 @@ export function LeadStatusSelect({ id, current }: { id: string; current: string 
   async function change(status: "NEW" | "CONTACTED" | "CLOSED") {
     if (status === current) return;
     setLoading(true);
-    await updateLeadStatus(id, status);
-    setLoading(false);
+    try {
+      await updateLeadStatus(id, status);
+      toast.success("Lead status updated");
+    } catch {
+      toast.error("Could not update lead status");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

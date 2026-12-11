@@ -4,6 +4,62 @@ import { prisma } from "@/lib/prisma";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { z } from "zod";
 
+export async function GET(req: Request) {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const url = new URL(req.url);
+  const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+  const q = url.searchParams.get("q")?.trim().slice(0, 120) ?? "";
+  const take = 25;
+  const skip = (page - 1) * take;
+  const where = {
+    deletedAt: null,
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q, mode: "insensitive" as const } },
+            { brand: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [rows, total] = await Promise.all([
+    prisma.product.findMany({
+      where,
+      include: {
+        category: { select: { name: true } },
+        images: { select: { url: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: 1 },
+      },
+      orderBy: [{ createdAt: "desc" }, { slug: "asc" }],
+      take,
+      skip,
+    }),
+    prisma.product.count({ where }),
+  ]);
+
+  return NextResponse.json(
+    {
+      products: rows.map((product) => ({
+        id: product.id,
+        title: product.title,
+        slug: product.slug,
+        brand: product.brand,
+        imageUrl: product.images[0]?.url ?? null,
+        condition: product.condition ?? "GOOD",
+        a1Price: Number(product.a1Price),
+        status: product.status,
+        category: { name: product.category?.name ?? "—" },
+      })),
+      total,
+      page,
+      totalPages: Math.ceil(total / take),
+    },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}
+
 const schema = z.object({
   title:       z.string().min(2).max(300),
   slug:        z.string().min(2).max(300).regex(/^[a-z0-9-]+$/),

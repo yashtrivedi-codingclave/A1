@@ -12,8 +12,9 @@ interface Props {
 
 export default async function AdminProductsPage({ searchParams }: Props) {
   const { page = "1", q } = await searchParams;
+  const pageNum = Math.max(1, Number(page) || 1);
   const take = 25;
-  const skip = (Number(page) - 1) * take;
+  const skip = (pageNum - 1) * take;
 
   const where = {
     deletedAt: null,
@@ -74,7 +75,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
       </form>
 
       {/* Table with bulk select */}
-      <ProductsTableClient products={products.map((p) => ({
+      <ProductsTableClient page={pageNum} q={q} products={products.map((p) => ({
         id: p.id,
         title: p.title,
         slug: p.slug,
@@ -89,15 +90,15 @@ export default async function AdminProductsPage({ searchParams }: Props) {
       {/* Pagination */}
       {totalPages > 1 && (
         <div className="flex items-center gap-3 justify-end text-sm">
-          {Number(page) > 1 && (
+          {pageNum > 1 && (
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/admin/products?page=${Number(page) - 1}${q ? `&q=${q}` : ""}`}>Previous</Link>
+              <Link href={`/admin/products?page=${pageNum - 1}${q ? `&q=${q}` : ""}`}>Previous</Link>
             </Button>
           )}
-          <span className="text-[var(--muted-foreground)]">Page {page} of {totalPages}</span>
-          {Number(page) < totalPages && (
+          <span className="text-[var(--muted-foreground)]">Page {pageNum} of {totalPages}</span>
+          {pageNum < totalPages && (
             <Button variant="outline" size="sm" asChild>
-              <Link href={`/admin/products?page=${Number(page) + 1}${q ? `&q=${q}` : ""}`}>Next</Link>
+              <Link href={`/admin/products?page=${pageNum + 1}${q ? `&q=${q}` : ""}`}>Next</Link>
             </Button>
           )}
         </div>

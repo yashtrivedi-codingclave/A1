@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { ABOUT_PAGE_TITLE, parseAboutContent } from "@/lib/about-content";
-import { Button } from "@/components/ui/button";
+import { SaveAboutButton } from "./save-about-button";
 import { saveAboutPage } from "./actions";
 
 export const instant = false;
@@ -84,7 +84,7 @@ export default async function AdminPagesPage({
           </div>
         </div>
         <div className="flex justify-end">
-          <Button type="submit" variant="primary" size="md">Save About Page</Button>
+          <SaveAboutButton />
         </div>
       </form>
     </div>

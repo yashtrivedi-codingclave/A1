@@ -1,8 +1,10 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Loader2, ChevronDown } from "lucide-react";
+import { toast } from "react-toastify";
+import { useBulkUpdateProductsMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 const STATUSES = ["ACTIVE", "DRAFT", "SOLD_OUT", "ARCHIVED"] as const;
 
@@ -27,33 +29,38 @@ export function useBulkSelect() {
 }
 
 export function BulkActionsBar({ ids, onDone }: { ids: string[]; onDone: () => void }) {
-  const router = useRouter();
-  const [pending, setPending] = useState(false);
+  const [bulkUpdate, { isLoading: pending }] = useBulkUpdateProductsMutation();
   const [showMenu, setShowMenu] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (ids.length === 0) return null;
 
   async function applyStatus(status: string) {
     setShowMenu(false);
-    setPending(true);
-    await fetch("/api/admin/products/bulk", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids, status }),
-    });
-    setPending(false);
-    onDone();
-    router.refresh();
+    setError(null);
+    try {
+      await bulkUpdate({ ids, status }).unwrap();
+      toast.success(`Updated ${ids.length} ${ids.length === 1 ? "product" : "products"}`);
+      onDone();
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Could not update products. Please try again.");
+      setError(msg);
+      toast.error(msg);
+    }
   }
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-xl bg-[var(--navy-900)] text-white px-4 py-2.5 shadow-2xl animate-in fade-in slide-in-from-bottom-2 duration-200">
       <span className="text-sm font-medium">{ids.length} selected</span>
+      {error && <span role="alert" className="max-w-56 text-xs text-red-200">{error}</span>}
       <div className="relative">
         <Button size="sm" variant="ghost" className="text-white hover:bg-white/10 gap-1"
           onClick={() => setShowMenu((v) => !v)} disabled={pending}>
-          {pending ? <Loader2 size={13} className="animate-spin" /> : null}
-          Set Status <ChevronDown size={13} />
+          {pending ? (
+            <><Loader2 size={13} className="animate-spin" /> Updating…</>
+          ) : (
+            <>Set Status <ChevronDown size={13} /></>
+          )}
         </Button>
         {showMenu && (
           <div className="absolute bottom-full mb-1 left-0 rounded-lg bg-white text-[var(--foreground)] shadow-xl border border-[var(--border)] py-1 w-36">

@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createUser, deleteUser } from "./actions";
 import { Plus, Trash2, Loader2, CheckCircle } from "lucide-react";
+import { toast } from "react-toastify";
 
 interface User { id: string; name: string | null; email: string; role: string }
 
@@ -24,7 +25,12 @@ export function AddUserForm({ currentUserId }: { currentUserId?: string }) {
     setError(null);
     startTransition(async () => {
       const res = await createUser({ name, email, password, role });
-      if ("error" in res && res.error) { setError(res.error); return; }
+      if ("error" in res && res.error) {
+        setError(res.error);
+        toast.error(res.error);
+        return;
+      }
+      toast.success("User created!");
       setDone(true);
       setName(""); setEmail(""); setPassword(""); setRole("STAFF");
       setTimeout(() => { setDone(false); setOpen(false); }, 2000);
@@ -67,10 +73,9 @@ export function AddUserForm({ currentUserId }: { currentUserId?: string }) {
       {done && <p className="text-sm text-green-600 flex items-center gap-1.5"><CheckCircle size={14} /> User created!</p>}
       <div className="flex gap-2">
         <Button type="submit" variant="primary" size="sm" disabled={isPending}>
-          {isPending ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
-          Create User
+          {isPending ? <><Loader2 size={12} className="animate-spin" /> Creating…</> : <><Plus size={12} /> Create User</>}
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Cancel</Button>
+        <Button type="button" variant="ghost" size="sm" disabled={isPending} onClick={() => setOpen(false)}>Cancel</Button>
       </div>
     </form>
   );
@@ -84,7 +89,11 @@ export function DeleteUserButton({ user, currentUserId }: { user: User; currentU
 
   function handleDelete() {
     if (!confirm(`Delete ${user.email}? This cannot be undone.`)) return;
-    startTransition(async () => { await deleteUser(user.id); });
+    startTransition(async () => {
+      const res = await deleteUser(user.id);
+      if (res && "error" in res && res.error) toast.error(res.error);
+      else toast.success("User deleted");
+    });
   }
 
   return (
@@ -92,7 +101,7 @@ export function DeleteUserButton({ user, currentUserId }: { user: User; currentU
       onClick={handleDelete}
       disabled={isPending}
       title="Delete user"
-      className="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--red-600)] disabled:opacity-50"
+      className="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--red-600)] disabled:cursor-not-allowed disabled:opacity-50"
     >
       {isPending ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
     </button>

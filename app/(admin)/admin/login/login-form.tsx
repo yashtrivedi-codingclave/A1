@@ -3,6 +3,8 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -39,9 +41,11 @@ export function LoginForm() {
 
     if (res?.error) {
       setError("Invalid email or password.");
+      toast.error("Invalid email or password.");
       return;
     }
 
+    toast.success("Signed in!");
     router.push(callbackUrl);
     router.refresh();
   }
@@ -89,7 +93,7 @@ export function LoginForm() {
       )}
 
       <Button type="submit" variant="navy" size="lg" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? "Signing in…" : "Sign In"}
+        {isSubmitting ? <><Loader2 size={15} className="animate-spin" /> Signing in…</> : "Sign In"}
       </Button>
     </form>
   );

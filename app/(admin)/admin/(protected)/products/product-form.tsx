@@ -2,11 +2,21 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { Upload, Loader2, X, Plus } from "lucide-react";
+import { Upload, Loader2, X } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cloudinarySrc } from "@/lib/storefront-images";
+import {
+  useAddProductImageMutation,
+  useCreateAdminProductMutation,
+  useDeleteProductImageMutation,
+  useUpdateAdminProductMutation,
+  useUploadAdminImageMutation,
+  type ProductWritePayload,
+} from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 interface CategoryOption { id: string; name: string; }
 interface ProductImage { id?: string; url: string; alt?: string | null; }
@@ -49,8 +59,14 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
   const [isClearance, setIsClearance] = useState(initialData?.isClearance ?? false);
   const [images,      setImages]      = useState<ProductImage[]>(initialData?.images ?? []);
 
-  const [saving,         setSaving]         = useState(false);
-  const [imgUploading,   setImgUploading]   = useState(false);
+  const [createProduct, { isLoading: isCreating }] = useCreateAdminProductMutation();
+  const [updateProduct, { isLoading: isUpdating }] = useUpdateAdminProductMutation();
+  const [uploadImage, { isLoading: isUploadingImg }] = useUploadAdminImageMutation();
+  const [addProductImage, { isLoading: isAddingImg }] = useAddProductImageMutation();
+  const [deleteProductImage, { isLoading: isDeletingImg }] = useDeleteProductImageMutation();
+
+  const saving = isCreating || isUpdating;
+  const imgUploading = isUploadingImg || isAddingImg;
   const [error,          setError]          = useState<string | null>(null);
   const [imgError,       setImgError]       = useState<string | null>(null);
 
@@ -62,31 +78,44 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
   async function handleImgUpload(files: FileList | null) {
     const file = files?.[0];
     if (!file) return;
-    setImgUploading(true);
     setImgError(null);
 
     const form = new FormData();
     form.append("file", file);
 
-    const res  = await fetch("/api/admin/upload", { method: "POST", body: form }).catch(() => null);
-    const json = await res?.json().catch(() => ({})) as { asset?: { url: string }; error?: string };
-
-    setImgUploading(false);
-    if (!res?.ok || !json.asset?.url) { setImgError(json.error ?? "Upload failed"); return; }
+    let json;
+    try {
+      json = await uploadImage(form).unwrap();
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Upload failed");
+      setImgError(msg);
+      toast.error(msg);
+      return;
+    }
+    if (!json.asset?.url) {
+      const msg = json.error ?? "Upload failed";
+      setImgError(msg);
+      toast.error(msg);
+      return;
+    }
 
     const newImg: ProductImage = { url: json.asset.url };
 
     if (productId) {
       // edit mode: persist immediately
-      const r = await fetch(`/api/admin/products/${productId}/images`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ url: json.asset.url }),
-      });
-      const data = await r.json() as { image?: ProductImage };
-      if (data.image) setImages((prev) => [...prev, data.image!]);
+      try {
+        const data = await addProductImage({ productId, url: json.asset.url }).unwrap();
+        setImages((prev) => [...prev, data.image]);
+        toast.success("Product image added");
+      } catch (cause) {
+        const msg = getApiErrorMessage(cause, "Could not save the product image.");
+        setImgError(msg);
+        toast.error(msg);
+        return;
+      }
     } else {
       setImages((prev) => [...prev, newImg]);
+      toast.success("Image uploaded");
     }
 
     if (imgInputRef.current) imgInputRef.current.value = "";
@@ -94,41 +123,42 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
 
   async function handleRemoveImage(img: ProductImage, idx: number) {
     if (productId && img.id) {
-      await fetch(`/api/admin/products/${productId}/images/${img.id}`, { method: "DELETE" });
+      try {
+        await deleteProductImage({ productId, imageId: img.id }).unwrap();
+        toast.success("Product image removed");
+      } catch (cause) {
+        const msg = getApiErrorMessage(cause, "Could not remove the product image.");
+        setImgError(msg);
+        toast.error(msg);
+        return;
+      }
     }
     setImages((prev) => prev.filter((_, i) => i !== idx));
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setError(null);
 
-    const payload = {
+    const payload: ProductWritePayload = {
       title, slug, description: description || null, categoryId,
       brand: brand || null, condition: condition || null,
       qty: Number(qty), retailPrice: Number(retailPrice), a1Price: Number(a1Price),
-      status, isFeatured, isNewArrival, isClearance,
+      status: status as ProductWritePayload["status"], isFeatured, isNewArrival, isClearance,
       ...(!productId && { images: images.map((img) => ({ url: img.url, alt: img.alt ?? null })) }),
     };
 
-    const res = await fetch(
-      productId ? `/api/admin/products/${productId}` : "/api/admin/products",
-      {
-        method: productId ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      }
-    ).catch(() => null);
-
-    setSaving(false);
-    if (!res?.ok) {
-      const json = await res?.json().catch(() => ({})) as { error?: string };
-      setError(json.error ?? "Save failed");
-      return;
+    try {
+      if (productId) await updateProduct({ id: productId, body: payload }).unwrap();
+      else await createProduct(payload).unwrap();
+      toast.success(productId ? "Product updated!" : "Product created!");
+      router.push("/admin/products");
+      router.refresh();
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Save failed");
+      setError(msg);
+      toast.error(msg);
     }
-    router.push("/admin/products");
-    router.refresh();
   }
 
   return (
@@ -143,8 +173,9 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
               <Image src={cloudinarySrc(img.url)} alt={img.alt ?? `Image ${idx + 1}`} fill className="object-cover" />
               <button
                 type="button"
+                disabled={saving || isDeletingImg}
                 onClick={() => handleRemoveImage(img, idx)}
-                className="absolute top-0.5 right-0.5 rounded-full bg-black/60 p-0.5 text-white hover:bg-black/80"
+                className="absolute top-0.5 right-0.5 rounded-full bg-black/60 p-0.5 text-white hover:bg-black/80 disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Remove image"
               >
                 <X size={12} />
@@ -154,8 +185,8 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
           <button
             type="button"
             onClick={() => imgInputRef.current?.click()}
-            disabled={imgUploading}
-            className="flex h-24 w-24 flex-col items-center justify-center rounded-lg border-2 border-dashed border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)] hover:border-[var(--navy-400)] hover:bg-[var(--silver-100)] transition-colors disabled:opacity-50"
+            disabled={imgUploading || saving}
+            className="flex h-24 w-24 flex-col items-center justify-center rounded-lg border-2 border-dashed border-[var(--border)] bg-[var(--muted)] text-[var(--muted-foreground)] hover:border-[var(--navy-400)] hover:bg-[var(--silver-100)] transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           >
             {imgUploading ? <Loader2 size={20} className="animate-spin" /> : <><Upload size={16} /><span className="text-[10px] mt-1">Add Image</span></>}
           </button>
@@ -267,10 +298,12 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
       )}
 
       <div className="flex gap-3">
-        <Button type="submit" variant="primary" size="md" disabled={saving}>
-          {saving ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : productId ? "Save Changes" : "Create Product"}
+        <Button type="submit" variant="primary" size="md" disabled={saving || imgUploading}>
+          {saving ? (
+            <><Loader2 size={14} className="animate-spin" /> {productId ? "Saving…" : "Creating…"}</>
+          ) : productId ? "Save Changes" : "Create Product"}
         </Button>
-        <Button type="button" variant="outline" size="md" onClick={() => router.push("/admin/products")}>
+        <Button type="button" variant="outline" size="md" disabled={saving} onClick={() => router.push("/admin/products")}>
           Cancel
         </Button>
       </div>

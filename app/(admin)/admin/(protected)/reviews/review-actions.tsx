@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Trash2, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { approveReview, deleteReview } from "./actions";
 
 export function ReviewActions({ id, isApproved }: { id: string; isApproved: boolean }) {
@@ -9,9 +10,19 @@ export function ReviewActions({ id, isApproved }: { id: string; isApproved: bool
 
   async function run(action: "approve" | "delete") {
     setLoading(action);
-    if (action === "approve") await approveReview(id);
-    else await deleteReview(id);
-    setLoading(null);
+    try {
+      if (action === "approve") {
+        await approveReview(id);
+        toast.success("Review approved!");
+      } else {
+        await deleteReview(id);
+        toast.success("Review deleted");
+      }
+    } catch {
+      toast.error("Could not update review.");
+    } finally {
+      setLoading(null);
+    }
   }
 
   return (

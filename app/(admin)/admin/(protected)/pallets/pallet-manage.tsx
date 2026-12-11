@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createPallet, updatePalletStatus, deletePallet } from "./actions";
 import { Plus, Trash2, Loader2, CheckCircle } from "lucide-react";
+import { toast } from "react-toastify";
 
 export function CreatePalletForm() {
   const [open, setOpen] = useState(false);
@@ -38,7 +39,12 @@ export function CreatePalletForm() {
         notes: notes || undefined,
         status,
       }).catch((e: Error) => ({ error: e.message }));
-      if ("error" in res) { setError(res.error); return; }
+      if ("error" in res) {
+        setError(res.error);
+        toast.error(res.error);
+        return;
+      }
+      toast.success("Pallet created!");
       setDone(true);
       reset();
       setTimeout(() => { setDone(false); setOpen(false); }, 2000);
@@ -98,10 +104,9 @@ export function CreatePalletForm() {
       {done && <p className="text-sm text-green-600 flex items-center gap-1.5"><CheckCircle size={14} /> Pallet created!</p>}
       <div className="flex gap-2">
         <Button type="submit" variant="primary" size="sm" disabled={isPending}>
-          {isPending ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
-          Create
+          {isPending ? <><Loader2 size={12} className="animate-spin" /> Creating…</> : <><Plus size={12} /> Create</>}
         </Button>
-        <Button type="button" variant="ghost" size="sm" onClick={() => { setOpen(false); reset(); }}>Cancel</Button>
+        <Button type="button" variant="ghost" size="sm" disabled={isPending} onClick={() => { setOpen(false); reset(); }}>Cancel</Button>
       </div>
     </form>
   );
@@ -112,7 +117,10 @@ export function PalletStatusSelect({ id, currentStatus }: { id: string; currentS
 
   function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const val = e.target.value;
-    startTransition(async () => { await updatePalletStatus(id, val); });
+    startTransition(async () => {
+      await updatePalletStatus(id, val);
+      toast.success("Pallet status updated");
+    });
   }
 
   return (
@@ -137,11 +145,14 @@ export function DeletePalletButton({ id, palletId }: { id: string; palletId: str
 
   function handleDelete() {
     if (!confirm(`Delete pallet ${palletId}? This cannot be undone.`)) return;
-    startTransition(async () => { await deletePallet(id); });
+    startTransition(async () => {
+      await deletePallet(id);
+      toast.success("Pallet deleted");
+    });
   }
 
   return (
-    <button onClick={handleDelete} disabled={isPending} title="Delete pallet" className="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--red-600)] disabled:opacity-50">
+    <button onClick={handleDelete} disabled={isPending} title="Delete pallet" className="p-1.5 text-[var(--muted-foreground)] hover:text-[var(--red-600)] disabled:cursor-not-allowed disabled:opacity-50">
       {isPending ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
     </button>
   );

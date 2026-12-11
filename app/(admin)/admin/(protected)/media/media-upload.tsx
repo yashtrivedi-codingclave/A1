@@ -2,7 +2,10 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Upload, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
+import { useUploadAdminImageMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 type Status = "idle" | "uploading" | "done" | "error";
 
@@ -12,6 +15,7 @@ export function MediaUpload() {
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [dragging, setDragging] = useState(false);
+  const [uploadImage] = useUploadAdminImageMutation();
 
   async function upload(files: FileList | null) {
     const file = files?.[0];
@@ -24,17 +28,18 @@ export function MediaUpload() {
     form.append("file", file);
 
     try {
-      const res = await fetch("/api/admin/upload", { method: "POST", body: form });
-      const json = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
+      const json = await uploadImage(form).unwrap();
+      if (!json.asset?.url) {
+        const msg = json.error ?? "Upload failed";
         setStatus("error");
-        setMessage((json as { error?: string }).error ?? "Upload failed");
+        setMessage(msg);
+        toast.error(msg);
         return;
       }
 
       setStatus("done");
       setMessage(`${file.name} uploaded`);
+      toast.success(`${file.name} uploaded!`);
       router.refresh();
 
       setTimeout(() => {
@@ -42,9 +47,11 @@ export function MediaUpload() {
         setMessage("");
         if (inputRef.current) inputRef.current.value = "";
       }, 3000);
-    } catch {
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Upload failed — please try again");
       setStatus("error");
-      setMessage("Network error — please try again");
+      setMessage(msg);
+      toast.error(msg);
     }
   }
 
@@ -123,8 +130,11 @@ export function MediaUpload() {
           onClick={() => inputRef.current?.click()}
           disabled={status === "uploading"}
         >
-          <Upload size={14} aria-hidden />
-          Upload File
+          {status === "uploading" ? (
+            <><Loader2 size={14} className="animate-spin" aria-hidden /> Uploading…</>
+          ) : (
+            <><Upload size={14} aria-hidden /> Upload File</>
+          )}
         </Button>
       </div>
     </div>

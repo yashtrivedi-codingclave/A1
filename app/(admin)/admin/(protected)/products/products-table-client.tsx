@@ -8,6 +8,7 @@ import { ConditionBadge } from "@/components/brand/condition-badge";
 import { Eye, Edit } from "lucide-react";
 import { BulkActionsBar } from "./bulk-actions";
 import { cloudinarySrc, storefrontImages } from "@/lib/storefront-images";
+import { useGetAdminProductsQuery } from "@/lib/services/api";
 
 interface Product {
   id: string;
@@ -40,8 +41,13 @@ function statusVariant(s: string): "success" | "warning" | "default" {
   return "default";
 }
 
-export function ProductsTableClient({ products }: { products: Product[] }) {
+export function ProductsTableClient({ products, page, q }: { products: Product[]; page: number; q?: string }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const { data: cachedPage } = useGetAdminProductsQuery(
+    { page, q },
+    { refetchOnMountOrArgChange: 30, refetchOnReconnect: true }
+  );
+  const rows = cachedPage?.products ?? products;
 
   function toggle(id: string) {
     setSelected((prev) => {
@@ -52,18 +58,18 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
   }
 
   function toggleAll() {
-    setSelected((prev) => prev.size === products.length ? new Set() : new Set(products.map((p) => p.id)));
+    setSelected((prev) => prev.size === rows.length ? new Set() : new Set(rows.map((p) => p.id)));
   }
 
-  const allSelected = selected.size === products.length && products.length > 0;
+  const allSelected = selected.size === rows.length && rows.length > 0;
 
   return (
     <>
       {/* Mobile card view */}
       <div className="flex flex-col gap-3 sm:hidden">
-        {products.length === 0 ? (
+        {rows.length === 0 ? (
           <p className="text-center py-10 text-[var(--muted-foreground)]">No products found</p>
-        ) : products.map((p) => (
+        ) : rows.map((p) => (
           <div key={p.id} className={["rounded-[var(--radius)] border bg-white p-4 flex flex-col gap-2", selected.has(p.id) ? "border-[var(--navy-400)] bg-[var(--navy-50)]" : "border-[var(--border)]"].join(" ")}>
             <div className="flex items-start gap-3">
               <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)}
@@ -112,12 +118,12 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
-            {products.length === 0 ? (
+            {rows.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-4 py-10 text-center text-[var(--muted-foreground)]">No products found</td>
               </tr>
             ) : (
-              products.map((p) => (
+              rows.map((p) => (
                 <tr key={p.id} className={["hover:bg-[var(--muted)]/50 transition-colors", selected.has(p.id) ? "bg-[var(--navy-50)]" : ""].join(" ")}>
                   <td className="px-4 py-3">
                     <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)}

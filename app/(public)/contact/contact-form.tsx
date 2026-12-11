@@ -6,7 +6,10 @@ import { z } from "zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
+import { useSubmitContactMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 const schema = z.object({
   name:    z.string().min(2, "Name is required"),
@@ -21,6 +24,7 @@ type FormData = z.infer<typeof schema>;
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [submitContact, { isLoading: isSending }] = useSubmitContactMutation();
 
   const {
     register,
@@ -32,19 +36,14 @@ export function ContactForm() {
   async function onSubmit(data: FormData) {
     setServerError(null);
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) {
-        const j = await res.json().catch(() => ({}));
-        throw new Error(j.error ?? "Something went wrong. Please try again.");
-      }
+      await submitContact(data).unwrap();
       setSubmitted(true);
       reset();
-    } catch (e) {
-      setServerError(e instanceof Error ? e.message : "Submission failed.");
+      toast.success("Message sent! We'll get back to you soon.");
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Submission failed. Please try again.");
+      setServerError(msg);
+      toast.error(msg);
     }
   }
 
@@ -125,10 +124,12 @@ export function ContactForm() {
         type="submit"
         variant="primary"
         size="lg"
-        disabled={isSubmitting}
+        disabled={isSubmitting || isSending}
         className="self-start"
       >
-        {isSubmitting ? "Sending…" : "Send Message"}
+        {isSubmitting || isSending ? (
+          <><Loader2 size={15} className="animate-spin" /> Sending…</>
+        ) : "Send Message"}
       </Button>
     </form>
   );

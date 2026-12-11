@@ -4,33 +4,30 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Bell, CheckCircle } from "lucide-react";
+import { Bell, CheckCircle, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
+import { useNotifyPalletAvailabilityMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export function PalletNotifyForm() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notifyAvailability, { isLoading: loading }] = useNotifyPalletAvailabilityMutation();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/pallet-notify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, phone }),
-      });
-      const json = await res.json() as { error?: string };
-      if (!res.ok) { setError(json.error ?? "Something went wrong. Please try again."); return; }
+      await notifyAvailability({ name, email, phone }).unwrap();
       setDone(true);
-    } catch {
-      setError("Network error. Please try again.");
-    } finally {
-      setLoading(false);
+      toast.success("You're on the pallet alert list!");
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Network error. Please try again.");
+      setError(msg);
+      toast.error(msg);
     }
   }
 
@@ -64,7 +61,7 @@ export function PalletNotifyForm() {
       </div>
       {error && <p className="text-sm text-[var(--red-600)]">{error}</p>}
       <Button type="submit" variant="primary" disabled={loading}>
-        <Bell size={15} aria-hidden />
+        {loading ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <Bell size={15} aria-hidden />}
         {loading ? "Submitting…" : "Notify Me When Available"}
       </Button>
     </form>

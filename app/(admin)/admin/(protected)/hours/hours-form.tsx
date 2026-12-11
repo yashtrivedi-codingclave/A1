@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { saveBusinessHours, saveHolidayOverride, deleteHolidayOverride } from "./actions";
 import { CheckCircle, Loader2, Trash2, Plus } from "lucide-react";
+import { toast } from "react-toastify";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -35,7 +36,9 @@ export function HoursForm({ days: initialDays, overrides: initialOverrides }: Pr
   const [days, setDays] = useState(initialDays);
   const [overrides, setOverrides] = useState(initialOverrides);
   const [saved, setSaved] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isSavingHours, startSaveHours] = useTransition();
+  const [isAddingOverride, startAddOverride] = useTransition();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   // New override form state
   const [newDate, setNewDate] = useState("");
@@ -43,7 +46,6 @@ export function HoursForm({ days: initialDays, overrides: initialOverrides }: Pr
   const [newClosed, setNewClosed] = useState(true);
   const [newOpen, setNewOpen] = useState("10:00");
   const [newClose, setNewClose] = useState("18:00");
-  const [addingOverride, setAddingOverride] = useState(false);
 
   function updateDay(i: number, field: keyof DayRow, value: string | boolean) {
     setDays((prev) => prev.map((d, idx) => idx === i ? { ...d, [field]: value } : d));
@@ -51,13 +53,14 @@ export function HoursForm({ days: initialDays, overrides: initialOverrides }: Pr
 
   function handleSave() {
     setSaved(false);
-    startTransition(async () => {
+    startSaveHours(async () => {
       await saveBusinessHours(days.map((d) => ({
         dayOfWeek: d.dayOfWeek,
         openTime: d.openTime,
         closeTime: d.closeTime,
         isClosed: d.isClosed,
       })));
+      toast.success("Business hours saved!");
       setSaved(true);
       setTimeout(() => setSaved(false), 3000);
     });
@@ -65,23 +68,26 @@ export function HoursForm({ days: initialDays, overrides: initialOverrides }: Pr
 
   function handleAddOverride() {
     if (!newDate) return;
-    setAddingOverride(true);
-    startTransition(async () => {
+    startAddOverride(async () => {
       await saveHolidayOverride({ date: newDate, label: newLabel, isClosed: newClosed, openTime: newOpen, closeTime: newClose });
       setOverrides((prev) => [
         ...prev,
         { id: Date.now().toString(), date: newDate, label: newLabel || null, isClosed: newClosed, openTime: newOpen, closeTime: newClose },
       ]);
+      toast.success("Holiday override created!");
       setNewDate(""); setNewLabel(""); setNewClosed(true);
-      setAddingOverride(false);
     });
   }
 
-  function handleDeleteOverride(id: string) {
-    startTransition(async () => {
+  async function handleDeleteOverride(id: string) {
+    setDeletingId(id);
+    try {
       await deleteHolidayOverride(id);
       setOverrides((prev) => prev.filter((o) => o.id !== id));
-    });
+      toast.success("Holiday override removed");
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
@@ -118,9 +124,8 @@ export function HoursForm({ days: initialDays, overrides: initialOverrides }: Pr
           ))}
         </div>
         <div className="mt-4 flex items-center gap-3">
-          <Button variant="primary" onClick={handleSave} disabled={isPending}>
-            {isPending ? <Loader2 size={14} className="animate-spin" /> : null}
-            Save Hours
+          <Button variant="primary" onClick={handleSave} disabled={isSavingHours}>
+            {isSavingHours ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : "Save Hours"}
           </Button>
           {saved && <span className="flex items-center gap-1.5 text-sm text-green-600"><CheckCircle size={15} /> Saved!</span>}
         </div>
@@ -140,8 +145,12 @@ export function HoursForm({ days: initialDays, overrides: initialOverrides }: Pr
                     {o.isClosed ? "Closed" : `${o.openTime} – ${o.closeTime}`}
                   </span>
                 </div>
-                <button onClick={() => handleDeleteOverride(o.id)} className="text-[var(--muted-foreground)] hover:text-[var(--red-600)]">
-                  <Trash2 size={14} />
+                <button
+                  onClick={() => handleDeleteOverride(o.id)}
+                  disabled={deletingId === o.id}
+                  className="text-[var(--muted-foreground)] hover:text-[var(--red-600)] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {deletingId === o.id ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
                 </button>
               </li>
             ))}
@@ -178,9 +187,8 @@ export function HoursForm({ days: initialDays, overrides: initialOverrides }: Pr
               </div>
             </div>
           )}
-          <Button variant="outline" size="sm" onClick={handleAddOverride} disabled={!newDate || addingOverride}>
-            {addingOverride ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />}
-            Add Override
+          <Button variant="outline" size="sm" onClick={handleAddOverride} disabled={!newDate || isAddingOverride}>
+            {isAddingOverride ? <><Loader2 size={12} className="animate-spin" /> Creating…</> : <><Plus size={12} /> Add Override</>}
           </Button>
         </div>
       </section>

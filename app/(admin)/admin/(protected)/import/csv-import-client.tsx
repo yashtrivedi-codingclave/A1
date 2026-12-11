@@ -3,12 +3,15 @@ import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { parsePalletCsv, palletTotals } from "@/lib/csv-parser";
 import { formatPrice } from "@/lib/utils";
-import { Upload, CheckCircle } from "lucide-react";
+import { Upload, CheckCircle, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
+import { useImportCsvMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 export function CsvImportClient() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<ReturnType<typeof parsePalletCsv> | null>(null);
-  const [importing, setImporting] = useState(false);
+  const [importCsv, { isLoading: importing }] = useImportCsvMutation();
   const [result, setResult] = useState<{ imported: number; errors: string[] } | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
@@ -36,26 +39,22 @@ export function CsvImportClient() {
 
   async function handleImport() {
     if (!inputRef.current?.files?.[0]) return;
-    setImporting(true);
     setResult(null);
+    setUploadError(null);
 
     const formData = new FormData();
     formData.append("file", inputRef.current.files[0]);
 
-    const res = await fetch("/api/admin/import-csv", {
-      method: "POST",
-      body: formData,
-    }).catch(() => null);
-
-    setImporting(false);
-
-    if (!res?.ok) {
-      setUploadError("Import failed. Please try again.");
-      return;
+    try {
+      const data = await importCsv(formData).unwrap();
+      setResult(data);
+      setPreview(null);
+      toast.success(`Imported ${data.imported} ${data.imported === 1 ? "pallet" : "pallets"}!`);
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Import failed. Please try again.");
+      setUploadError(msg);
+      toast.error(msg);
     }
-    const data = await res.json();
-    setResult(data);
-    setPreview(null);
   }
 
   return (
@@ -96,7 +95,7 @@ export function CsvImportClient() {
               </p>
             </div>
             <Button variant="primary" size="md" onClick={handleImport} disabled={importing}>
-              {importing ? "Importing…" : "Import Now"}
+              {importing ? <><Loader2 size={14} className="animate-spin" /> Importing…</> : "Import Now"}
             </Button>
           </div>
 

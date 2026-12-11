@@ -1,10 +1,13 @@
 "use client";
 import { useState } from "react";
-import { CheckCircle2, Trash2, Plus, X, Palette } from "lucide-react";
+import { CheckCircle2, Trash2, Plus, X, Palette, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { useSaveAdminSettingsMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 import {
   PRESETS, PRESET_ORDER,
   type ThemeConfig, type CustomTheme,
@@ -83,42 +86,34 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
   const [formAccent, setFormAccent] = useState("#c1121f");
   const [formBg, setFormBg] = useState("#ffffff");
 
-  const [busy, setBusy] = useState(false);
+  const [creatingAction, setCreatingAction] = useState<"apply" | "save" | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [saveSettings, { isLoading: busy }] = useSaveAdminSettingsMutation();
 
-  function showFlash(msg: string) {
+  function showFlash(msg: string, type: "success" | "error" = "success") {
     setFlash(msg);
+    if (type === "error") toast.error(msg);
+    else toast.success(msg);
     setTimeout(() => setFlash(null), 2500);
   }
 
   async function postSettings(payload: Record<string, string>) {
-    const res = await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    }).catch(() => null);
-    if (!res) {
-      showFlash("Could not connect to the server. Please try again.");
+    try {
+      await saveSettings(payload).unwrap();
+      return true;
+    } catch (cause) {
+      showFlash(getApiErrorMessage(cause, "Could not save settings. Please try again."), "error");
       return false;
     }
-    if (!res.ok) {
-      const response = await res.json().catch(() => null) as { error?: string } | null;
-      showFlash(response?.error ?? `Could not save settings (${res.status}).`);
-      return false;
-    }
-    return true;
   }
 
   async function applyPreset(key: string) {
-    setBusy(true);
     const config: ThemeConfig = { preset: key as ThemeConfig["preset"] };
     const ok = await postSettings({ "theme.config": JSON.stringify(config) });
     if (ok) { setActive(config); showFlash("Theme applied!"); }
-    setBusy(false);
   }
 
   async function applyCustom(theme: CustomTheme) {
-    setBusy(true);
     const config: ThemeConfig = {
       preset: "custom",
       primaryColor: theme.primaryColor,
@@ -128,17 +123,16 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
     };
     const ok = await postSettings({ "theme.config": JSON.stringify(config) });
     if (ok) { setActive(config); showFlash("Theme applied!"); }
-    setBusy(false);
   }
 
   async function saveTheme(apply: boolean) {
-    if (!formName.trim()) { showFlash("Please enter a theme name."); return; }
+    if (!formName.trim()) { showFlash("Please enter a theme name.", "error"); return; }
     const validColor = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
     if (![formPrimary, formAccent, formBg].every(validColor)) {
-      showFlash("Enter valid 6-digit hex colours.");
+      showFlash("Enter valid 6-digit hex colours.", "error");
       return;
     }
-    setBusy(true);
+    setCreatingAction(apply ? "apply" : "save");
 
     const newTheme: CustomTheme = {
       id: crypto.randomUUID(),
@@ -176,11 +170,10 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       setFormBg("#ffffff");
       showFlash(apply ? "Theme created and applied!" : "Theme saved to library.");
     }
-    setBusy(false);
+    setCreatingAction(null);
   }
 
   async function deleteTheme(id: string) {
-    setBusy(true);
     const updated = library.filter((t) => t.id !== id);
     const ok = await postSettings({ "theme.library": JSON.stringify(updated) });
     if (ok) {
@@ -193,7 +186,6 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
       }
       showFlash("Theme deleted.");
     }
-    setBusy(false);
   }
 
   function openCreate() {
@@ -251,7 +243,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
                   <button
                     disabled={busy}
                     onClick={() => applyPreset(key)}
-                    className="text-[11px] font-semibold text-[var(--navy-700)] hover:text-[var(--navy-900)] underline underline-offset-2 disabled:opacity-50"
+                    className="text-[11px] font-semibold text-[var(--navy-700)] hover:text-[var(--navy-900)] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Apply
                   </button>
@@ -322,7 +314,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
                       <button
                         disabled={busy}
                         onClick={() => applyCustom(theme)}
-                        className="text-[11px] font-semibold text-[var(--navy-700)] hover:text-[var(--navy-900)] underline underline-offset-2 disabled:opacity-50"
+                        className="text-[11px] font-semibold text-[var(--navy-700)] hover:text-[var(--navy-900)] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         Apply
                       </button>
@@ -330,7 +322,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
                     <button
                       disabled={busy}
                       onClick={() => deleteTheme(theme.id)}
-                      className="text-[var(--muted-foreground)] hover:text-red-600 transition-colors disabled:opacity-50 ml-1"
+                      className="text-[var(--muted-foreground)] hover:text-red-600 transition-colors disabled:cursor-not-allowed disabled:opacity-50 ml-1"
                       title="Delete theme"
                     >
                       <Trash2 size={13} />
@@ -347,7 +339,7 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
           <div className="rounded-xl border border-[var(--border)] bg-white p-6 flex flex-col gap-6">
             <div className="flex items-center justify-between">
               <h3 className="font-semibold text-sm">New Theme</h3>
-              <button onClick={() => setCreating(false)} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)]">
+              <button disabled={busy} onClick={() => setCreating(false)} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50">
                 <X size={16} />
               </button>
             </div>
@@ -380,12 +372,16 @@ export function ThemeManager({ activeConfig, library: initialLibrary }: Props) {
             {/* Actions */}
             <div className="flex items-center gap-2 flex-wrap">
               <Button variant="primary" size="md" disabled={busy} onClick={() => saveTheme(true)}>
-                {busy ? "Saving…" : "Save & Apply"}
+                {busy && creatingAction === "apply" ? (
+                  <><Loader2 size={14} className="animate-spin" /> Creating…</>
+                ) : "Save & Apply"}
               </Button>
               <Button variant="outline" size="md" disabled={busy} onClick={() => saveTheme(false)}>
-                Save Only
+                {busy && creatingAction === "save" ? (
+                  <><Loader2 size={14} className="animate-spin" /> Creating…</>
+                ) : "Save Only"}
               </Button>
-              <Button variant="outline" size="md" onClick={() => setCreating(false)}>
+              <Button variant="outline" size="md" disabled={busy} onClick={() => setCreating(false)}>
                 Cancel
               </Button>
             </div>

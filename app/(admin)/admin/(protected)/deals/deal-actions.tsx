@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ToggleLeft, ToggleRight, Trash2, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { toggleDeal, deleteDeal } from "./actions";
 
 export function DealRowActions({ id, isActive }: { id: string; isActive: boolean }) {
@@ -9,15 +10,27 @@ export function DealRowActions({ id, isActive }: { id: string; isActive: boolean
 
   async function toggle() {
     setLoading("toggle");
-    await toggleDeal(id, !isActive);
-    setLoading(null);
+    try {
+      await toggleDeal(id, !isActive);
+      toast.success(isActive ? "Deal deactivated" : "Deal activated");
+    } catch {
+      toast.error("Could not update deal.");
+    } finally {
+      setLoading(null);
+    }
   }
 
   async function remove() {
     if (!confirm("Delete this deal?")) return;
     setLoading("delete");
-    await deleteDeal(id);
-    setLoading(null);
+    try {
+      await deleteDeal(id);
+      toast.success("Deal deleted");
+    } catch {
+      toast.error("Could not delete deal.");
+    } finally {
+      setLoading(null);
+    }
   }
 
   return (

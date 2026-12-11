@@ -1,7 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import { Bell, BellOff, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
+import { useSubscribePushMutation, useUnsubscribePushMutation } from "@/lib/services/api";
 
 const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!;
 
@@ -14,6 +16,8 @@ function urlBase64ToUint8Array(base64String: string) {
 
 export function PushToggle() {
   const [status, setStatus] = useState<"loading" | "unsupported" | "subscribed" | "unsubscribed">("loading");
+  const [subscribePush] = useSubscribePushMutation();
+  const [unsubscribePush] = useUnsubscribePushMutation();
 
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
@@ -34,14 +38,12 @@ export function PushToggle() {
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
       });
-      await fetch("/api/push/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sub.toJSON()),
-      });
+      await subscribePush(sub.toJSON()).unwrap();
       setStatus("subscribed");
+      toast.success("Push notifications enabled!");
     } catch {
       setStatus("unsubscribed");
+      toast.error("Could not enable push notifications.");
     }
   }
 
@@ -51,16 +53,14 @@ export function PushToggle() {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
       if (sub) {
-        await fetch("/api/push/subscribe", {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoint: sub.endpoint }),
-        });
+        await unsubscribePush({ endpoint: sub.endpoint }).unwrap();
         await sub.unsubscribe();
       }
       setStatus("unsubscribed");
+      toast.success("Push notifications disabled");
     } catch {
       setStatus("subscribed");
+      toast.error("Could not disable push notifications.");
     }
   }
 

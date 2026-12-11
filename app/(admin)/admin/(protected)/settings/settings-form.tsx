@@ -4,8 +4,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Upload, Loader2 } from "lucide-react";
+import { toast } from "react-toastify";
 import Image from "next/image";
 import { cloudinaryFaviconUrl, cloudinarySrc, isCloudinaryImageUrl, storefrontImages } from "@/lib/storefront-images";
+import { useSaveAdminSettingsMutation, useUploadAdminImageMutation } from "@/lib/services/api";
+import { getApiErrorMessage } from "@/lib/api-error";
 
 interface SettingsFormProps {
   initialData: Record<string, string>;
@@ -28,73 +31,85 @@ const FIELDS = [
 export function SettingsForm({ initialData }: SettingsFormProps) {
   const [data, setData] = useState<Record<string, string>>(initialData);
   const [saved, setSaved] = useState(false);
-  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [logoUploading,    setLogoUploading]    = useState(false);
   const [logoError,        setLogoError]        = useState<string | null>(null);
   const logoInputRef    = useRef<HTMLInputElement>(null);
-  const [faviconUploading, setFaviconUploading] = useState(false);
   const [faviconError,     setFaviconError]     = useState<string | null>(null);
   const faviconInputRef = useRef<HTMLInputElement>(null);
+  const [uploadLogoImage, { isLoading: logoUploading }] = useUploadAdminImageMutation();
+  const [uploadFaviconImage, { isLoading: faviconUploading }] = useUploadAdminImageMutation();
+  const [saveSettings, { isLoading: saving }] = useSaveAdminSettingsMutation();
 
   async function handleLogoUpload(files: FileList | null) {
     const file = files?.[0];
     if (!file) return;
-    setLogoUploading(true);
     setLogoError(null);
 
     const form = new FormData();
     form.append("file", file);
 
-    const res = await fetch("/api/admin/upload", { method: "POST", body: form }).catch(() => null);
-    const json = await res?.json().catch(() => ({})) as { asset?: { url: string }; error?: string };
+    let json;
+    try {
+      json = await uploadLogoImage(form).unwrap();
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Upload failed");
+      setLogoError(msg);
+      toast.error(msg);
+      return;
+    }
 
-    setLogoUploading(false);
-    if (!res?.ok || !json.asset?.url) {
-      setLogoError(json.error ?? "Upload failed");
+    if (!json.asset?.url) {
+      const msg = json.error ?? "Upload failed";
+      setLogoError(msg);
+      toast.error(msg);
       return;
     }
     setData((d) => ({ ...d, logoUrl: json.asset!.url, faviconUrl: json.asset!.url }));
+    toast.success("Logo uploaded!");
   }
 
   async function handleFaviconUpload(files: FileList | null) {
     const file = files?.[0];
     if (!file) return;
-    setFaviconUploading(true);
     setFaviconError(null);
 
     const form = new FormData();
     form.append("file", file);
 
-    const res  = await fetch("/api/admin/upload", { method: "POST", body: form }).catch(() => null);
-    const json = await res?.json().catch(() => ({})) as { asset?: { url: string }; error?: string };
+    let json;
+    try {
+      json = await uploadFaviconImage(form).unwrap();
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Upload failed");
+      setFaviconError(msg);
+      toast.error(msg);
+      return;
+    }
 
-    setFaviconUploading(false);
-    if (!res?.ok || !json.asset?.url) {
-      setFaviconError(json.error ?? "Upload failed");
+    if (!json.asset?.url) {
+      const msg = json.error ?? "Upload failed";
+      setFaviconError(msg);
+      toast.error(msg);
       return;
     }
     setData((d) => ({ ...d, faviconUrl: json.asset!.url }));
+    toast.success("Favicon uploaded!");
   }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setSaved(false);
     setError(null);
 
-    const res = await fetch("/api/admin/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    }).catch(() => null);
-
-    setSaving(false);
-    if (!res?.ok) {
-      setError("Failed to save settings.");
-      return;
+    try {
+      await saveSettings(data).unwrap();
+      setSaved(true);
+      toast.success("Settings saved!");
+    } catch (cause) {
+      const msg = getApiErrorMessage(cause, "Failed to save settings.");
+      setError(msg);
+      toast.error(msg);
     }
-    setSaved(true);
   }
 
   return (
@@ -204,8 +219,8 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
       )}
 
       <div className="flex items-center gap-3">
-        <Button type="submit" variant="primary" size="md" disabled={saving}>
-          {saving ? "Saving…" : "Save Settings"}
+        <Button type="submit" variant="primary" size="md" disabled={saving || logoUploading || faviconUploading}>
+          {saving ? <><Loader2 size={14} className="animate-spin" /> Saving…</> : "Save Settings"}
         </Button>
         {saved && (
           <span className="flex items-center gap-1.5 text-sm text-[var(--navy-700)] font-medium">
