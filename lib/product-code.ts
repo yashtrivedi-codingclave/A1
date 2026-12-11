@@ -56,3 +56,4 @@ export function createProductCodeAllocator(existingCodes: Array<string | null | 
     },
   };
 }
+
