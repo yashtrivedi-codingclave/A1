@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
-
-export const instant = false;
+import { cacheLife } from "next/cache";
+import { getCachedPage } from "@/lib/cached";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -10,14 +9,16 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const page = await prisma.page.findUnique({ where: { slug } }).catch(() => null);
+  const page = await getCachedPage(slug);
   if (!page) return { title: "Page Not Found" };
   return { title: page.title };
 }
 
 export default async function PolicyPage({ params }: Props) {
+  "use cache";
+  cacheLife("days");
   const { slug } = await params;
-  const page = await prisma.page.findUnique({ where: { slug } }).catch(() => null);
+  const page = await getCachedPage(slug);
   if (!page) notFound();
 
   return (

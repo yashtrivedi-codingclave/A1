@@ -1,10 +1,9 @@
 ﻿import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { cacheLife } from "next/cache";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-
-export const instant = false;
+import { getCachedFaqs } from "@/lib/cached";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -12,9 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default async function FAQPage() {
-  const faqs = await prisma.fAQ
-    .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })
-    .catch(() => []);
+  "use cache";
+  cacheLife("hours");
+  const faqs = await getCachedFaqs();
 
   const faqSchema = faqs.length > 0 ? {
     "@context": "https://schema.org",

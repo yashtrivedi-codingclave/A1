@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Heart } from "lucide-react";
 import { SavedProducts } from "@/components/product/saved-products";
 
-export const instant = false;
-
 export const metadata: Metadata = {
   title: "Saved Items",
   description: "Products you saved for a future visit to A1 Liquidation & Bargain Outlet.",

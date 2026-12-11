@@ -1,5 +1,5 @@
 ﻿import type { Metadata } from "next";
-import { connection } from "next/server";
+import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/product/product-card";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -10,8 +10,6 @@ import {
   ArrowRight, Bell, ShoppingBag, Boxes, Clock,
 } from "lucide-react";
 import type { ProductCardData } from "@/components/product/product-card";
-
-export const instant = false;
 
 export const metadata: Metadata = {
   title: "Deals & Specials",
@@ -67,7 +65,8 @@ const CLEARANCE_DEALS = [
 ];
 
 export default async function DealsPage() {
-  await connection();
+  "use cache";
+  cacheLife("minutes");
   const now = new Date();
   const [deals, clearance] = await Promise.all([
     prisma.deal

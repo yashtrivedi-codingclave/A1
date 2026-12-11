@@ -1,9 +1,8 @@
 ﻿import type { Metadata } from "next";
 import { ContactForm } from "./contact-form";
 import { MapPin, Clock, Mail } from "lucide-react";
-import { prisma } from "@/lib/prisma";
-
-export const instant = false;
+import { cacheLife } from "next/cache";
+import { getCachedSetting } from "@/lib/cached";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -11,7 +10,9 @@ export const metadata: Metadata = {
 };
 
 export default async function ContactPage() {
-  const emailSetting = await prisma.setting.findUnique({ where: { key: "email" } }).catch(() => null);
+  "use cache";
+  cacheLife("hours");
+  const emailSetting = await getCachedSetting("email");
   const email = emailSetting?.value ?? "info@a1liquadationusa.com";
 
   return (

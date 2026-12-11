@@ -9,9 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { ShopSearch } from "@/components/shop/shop-search";
+import { getCachedCategories } from "@/lib/cached";
 import type { ProductCardData } from "@/components/product/product-card";
-
-export const instant = false;
 
 export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
   const { category, sort, q } = await searchParams;
@@ -67,7 +66,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   };
 
   const [categories, savingsProducts, pagedProducts, total] = await Promise.all([
-    prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }).catch(() => []),
+    getCachedCategories(),
     sort === "savings"
       ? prisma.product.findMany({ where: baseWhere, include: { images: { take: 1 } } }).catch(() => [])
       : Promise.resolve(null),

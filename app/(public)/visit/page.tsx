@@ -1,13 +1,11 @@
 ﻿import type { Metadata } from "next";
-import { connection } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { cacheLife } from "next/cache";
 import { getStoreStatus } from "@/lib/hours";
+import { getCachedBusinessHours } from "@/lib/cached";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { MapPin, Clock, Phone, ExternalLink } from "lucide-react";
 import { cn } from "@/lib/utils";
-
-export const instant = false;
 
 export const metadata: Metadata = {
   title: "Visit Us",
@@ -18,10 +16,9 @@ export const metadata: Metadata = {
 const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 
 export default async function VisitPage() {
-  await connection();
-  const hoursRows = await prisma.businessHours
-    .findMany({ orderBy: { dayOfWeek: "asc" } })
-    .catch(() => []);
+  "use cache";
+  cacheLife("minutes");
+  const hoursRows = await getCachedBusinessHours();
   const storeStatus = getStoreStatus(hoursRows);
 
   return (

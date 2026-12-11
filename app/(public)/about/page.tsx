@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { MapPin, Clock, Package, Star } from "lucide-react";
+import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { getCachedBusinessHours } from "@/lib/cached";
 import { ABOUT_PAGE_TITLE, parseAboutContent } from "@/lib/about-content";
-
-export const instant = false;
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
@@ -17,13 +17,13 @@ function fmt12(time: string) {
 }
 
 async function getAboutPage() {
+  "use cache";
+  cacheLife("hours");
   return prisma.page.findUnique({ where: { slug: "about" } }).catch(() => null);
 }
 
 async function getBusinessHours() {
-  return prisma.businessHours
-    .findMany({ orderBy: { dayOfWeek: "asc" } })
-    .catch(() => [] as never[]);
+  return getCachedBusinessHours();
 }
 
 export async function generateMetadata(): Promise<Metadata> {

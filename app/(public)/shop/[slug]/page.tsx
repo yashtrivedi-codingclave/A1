@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
+import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
-
-export const instant = false;
+import { getCachedProduct, getCachedRelatedProducts, getCachedStoreReviews } from "@/lib/cached";
 import { PriceTag } from "@/components/brand/price-tag";
 import { SavingsBadge } from "@/components/brand/savings-badge";
 import { ConditionBadge } from "@/components/brand/condition-badge";
@@ -23,9 +23,7 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product
-    .findUnique({ where: { slug }, include: { images: { take: 1 } } })
-    .catch(() => null);
+  const product = await getCachedProduct(slug);
   if (!product) return { title: "Product Not Found" };
   const desc = product.description ?? `${product.title} available at A1 Liquidation & Bargain Outlet, Montgomery AL.`;
   const imgUrl = product.images[0]?.url;
@@ -50,35 +48,12 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
 
   const [product, reviews] = await Promise.all([
-    prisma.product
-      .findUnique({
-        where: { slug, deletedAt: null },
-        include: { images: true, category: true },
-      })
-      .catch(() => null),
-    prisma.review
-      .findMany({
-        where: { isApproved: true },
-        orderBy: { createdAt: "desc" },
-        take: 6,
-      })
-      .catch(() => []),
+    getCachedProduct(slug),
+    getCachedStoreReviews(),
   ]);
-
   if (!product || product.status !== "ACTIVE") notFound();
 
-  // Related products: same category, exclude self, max 4
-  const related = await prisma.product.findMany({
-    where: {
-      status: "ACTIVE",
-      deletedAt: null,
-      categoryId: product.categoryId ?? undefined,
-      NOT: { id: product.id },
-    },
-    include: { images: { take: 1 } },
-    orderBy: { createdAt: "desc" },
-    take: 4,
-  }).catch(() => []);
+  const related = await getCachedRelatedProducts(product.categoryId, product.id);
 
   const images = product.images.length > 0 ? product.images : [];
   const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://a1liquidation.com";

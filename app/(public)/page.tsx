@@ -1,8 +1,7 @@
 ﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { MapPin, Clock, ArrowRight, Package, Star, Truck, RefreshCw, BadgePercent, ShoppingBag, DoorOpen, Zap, Eye, CheckCircle } from "lucide-react";
-import { connection } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { cacheLife } from "next/cache";
 import { getStoreStatus } from "@/lib/hours";
 import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/sections/section-heading";
@@ -11,9 +10,11 @@ import { CategoryTile } from "@/components/product/category-tile";
 import { SavingsBadge } from "@/components/brand/savings-badge";
 import { SloganBanner } from "@/components/sections/slogan-banner";
 import { cn } from "@/lib/utils";
+import {
+  getCachedCategories, getCachedNewArrivals, getCachedDeals,
+  getCachedAvailablePallets, getCachedBusinessHours,
+} from "@/lib/cached";
 import type { ProductCardData } from "@/components/product/product-card";
-
-export const instant = false;
 
 export const metadata: Metadata = {
   title: "A1 Liquidation & Bargain Outlet | Montgomery, AL",
@@ -22,42 +23,15 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  await connection();
+  "use cache";
+  cacheLife("minutes");
   const [categories, newArrivals, activeDeals, openPallets, hoursRows] =
     await Promise.all([
-      prisma.category
-        .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, take: 8 })
-        .catch(() => []),
-      prisma.product
-        .findMany({
-          where: { status: "ACTIVE", isNewArrival: true, deletedAt: null },
-          select: {
-            id: true, slug: true, title: true, brand: true,
-            condition: true, qty: true, a1Price: true, retailPrice: true,
-            isNewArrival: true, isClearance: true,
-            images: { select: { url: true, alt: true }, take: 1 },
-          },
-          orderBy: { createdAt: "desc" },
-          take: 8,
-        })
-        .catch(() => []),
-      prisma.deal
-        .findMany({
-          where: { isActive: true },
-          orderBy: { createdAt: "desc" },
-          take: 3,
-        })
-        .catch(() => []),
-      prisma.pallet
-        .findMany({
-          where: { status: "AVAILABLE" },
-          orderBy: { createdAt: "desc" },
-          take: 3,
-        })
-        .catch(() => []),
-      prisma.businessHours
-        .findMany({ orderBy: { dayOfWeek: "asc" } })
-        .catch(() => []),
+      getCachedCategories(),
+      getCachedNewArrivals(),
+      getCachedDeals(),
+      getCachedAvailablePallets(3),
+      getCachedBusinessHours(),
     ]);
   const storeStatus = getStoreStatus(hoursRows);
 

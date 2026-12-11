@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
@@ -9,8 +10,6 @@ import { Package, ArrowRight, ClipboardList, BadgeDollarSign, Users, Bell, type 
 import { formatPrice } from "@/lib/utils";
 import { PalletNotifyForm } from "@/components/pallets/pallet-notify-form";
 
-export const instant = false;
-
 export const metadata: Metadata = {
   title: "Pallet Sales — Coming Soon",
   description:
@@ -18,6 +17,8 @@ export const metadata: Metadata = {
 };
 
 export default async function PalletsPage() {
+  "use cache";
+  cacheLife("minutes");
   const pallets = await prisma.pallet
     .findMany({
       where: { status: { in: ["AVAILABLE", "RESERVED"] } },
