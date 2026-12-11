@@ -28,8 +28,11 @@ export default async function AdminProductsPage({ searchParams }: Props) {
   const [products, total] = await Promise.all([
     prisma.product.findMany({
       where,
-      include: { category: { select: { name: true } } },
-      orderBy: { createdAt: "desc" },
+      include: {
+        category: { select: { name: true } },
+        images: { select: { url: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }], take: 1 },
+      },
+      orderBy: [{ createdAt: "desc" }, { slug: "asc" }],
       take,
       skip,
     }).catch(() => []),
@@ -76,6 +79,7 @@ export default async function AdminProductsPage({ searchParams }: Props) {
         title: p.title,
         slug: p.slug,
         brand: p.brand,
+        imageUrl: p.images[0]?.url ?? null,
         condition: p.condition ?? "GOOD",
         a1Price: Number(p.a1Price),
         status: p.status,

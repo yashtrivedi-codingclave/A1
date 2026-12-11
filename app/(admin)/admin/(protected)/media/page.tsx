@@ -1,13 +1,32 @@
 ﻿import { prisma } from "@/lib/prisma";
 import Image from "next/image";
+import Link from "next/link";
 import { MediaUpload } from "./media-upload";
 
 export const instant = false;
 
 export default async function AdminMediaPage() {
-  const assets = await prisma.mediaAsset
-    .findMany({ orderBy: { createdAt: "desc" }, take: 100 })
-    .catch(() => []);
+  const [uploads, productImages] = await Promise.all([
+    prisma.mediaAsset.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.productImage.findMany({
+      where: { product: { deletedAt: null } },
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      select: {
+        id: true, url: true, alt: true,
+        product: { select: { id: true, title: true } },
+      },
+    }),
+  ]);
+  const productUrls = new Set(productImages.map(({ url }) => url));
+  const assets = [
+    ...uploads.filter(({ url }) => !productUrls.has(url)).map((upload) => ({
+      ...upload,
+      productId: null,
+    })),
+    ...productImages.map(({ id, url, alt, product }) => ({
+      id, url, alt, filename: product.title, mimeType: "image/*", productId: product.id,
+    })),
+  ];
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,6 +68,11 @@ export default async function AdminMediaPage() {
               <div className="absolute inset-x-0 bottom-0 bg-black/60 px-1.5 py-1 opacity-0 group-hover:opacity-100 transition-opacity">
                 <p className="text-[9px] text-white truncate">{a.filename}</p>
               </div>
+              {a.productId && (
+                <Link href={`/admin/products/${a.productId}`} className="absolute inset-0">
+                  <span className="sr-only">Edit {a.filename}</span>
+                </Link>
+              )}
             </div>
           ))}
         </div>

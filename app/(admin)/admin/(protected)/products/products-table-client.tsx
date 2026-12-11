@@ -1,21 +1,37 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ConditionBadge } from "@/components/brand/condition-badge";
 import { Eye, Edit } from "lucide-react";
 import { BulkActionsBar } from "./bulk-actions";
+import { storefrontImages } from "@/lib/storefront-images";
 
 interface Product {
   id: string;
   title: string;
   slug: string;
   brand: string | null;
+  imageUrl: string | null;
   condition: string;
   a1Price: number;
   status: string;
   category: { name: string };
+}
+
+function ProductThumbnail({ url }: { url: string | null }) {
+  return (
+    <Image
+      src={url ?? storefrontImages.placeholder}
+      alt={url ? "" : "No product photo"}
+      width={40}
+      height={40}
+      unoptimized={!url}
+      className="size-10 shrink-0 rounded bg-[var(--muted)] object-contain"
+    />
+  );
 }
 
 function statusVariant(s: string): "success" | "warning" | "default" {
@@ -52,6 +68,7 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
             <div className="flex items-start gap-3">
               <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)}
                 className="mt-0.5 rounded border-[var(--border)] accent-[var(--navy-700)]" aria-label={`Select ${p.title}`} />
+              <ProductThumbnail url={p.imageUrl} />
               <div className="flex-1 min-w-0">
                 <p className="font-medium text-sm line-clamp-2">{p.title}</p>
                 {p.brand && <p className="text-xs text-[var(--muted-foreground)]">{p.brand}</p>}
@@ -107,8 +124,13 @@ export function ProductsTableClient({ products }: { products: Product[] }) {
                       className="rounded border-[var(--border)] accent-[var(--navy-700)]" aria-label={`Select ${p.title}`} />
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-medium line-clamp-1">{p.title}</div>
-                    {p.brand && <div className="text-xs text-[var(--muted-foreground)]">{p.brand}</div>}
+                    <div className="flex items-center gap-3">
+                      <ProductThumbnail url={p.imageUrl} />
+                      <div className="min-w-0">
+                        <div className="font-medium line-clamp-1">{p.title}</div>
+                        {p.brand && <div className="text-xs text-[var(--muted-foreground)]">{p.brand}</div>}
+                      </div>
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-[var(--muted-foreground)] hidden md:table-cell">{p.category.name}</td>
                   <td className="px-4 py-3 hidden sm:table-cell">
