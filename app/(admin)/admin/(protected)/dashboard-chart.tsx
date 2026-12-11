@@ -34,8 +34,8 @@ export function DashboardChart({ data }: { data: Day[] }) {
       <div className="relative overflow-x-auto">
         {/* Grid lines */}
         <div className="absolute inset-0 flex flex-col justify-between pointer-events-none" style={{ height: H }}>
-          {[maxVal, Math.round(maxVal / 2), 0].map((v) => (
-            <div key={v} className="flex items-center gap-1 w-full">
+          {[maxVal, Math.round(maxVal / 2), 0].map((v, i) => (
+            <div key={i} className="flex items-center gap-1 w-full">
               <span className="text-[9px] text-[var(--silver-400)] w-5 shrink-0 text-right">{v}</span>
               <div className="flex-1 border-t border-[var(--silver-100)]" />
             </div>
