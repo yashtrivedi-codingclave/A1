@@ -45,7 +45,7 @@ export function ReservationActions({ reservationId, status }: Props) {
         size="sm"
         disabled={!!loading}
         onClick={() => act("fulfill")}
-        className="text-[var(--navy-700)] border-[var(--navy-200)] hover:bg-[var(--navy-50)]"
+        className="text-[var(--navy-700)] border-[var(--navy-200)] hover:bg-[var(--navy-50)] hover:text-[var(--navy-900)]"
         title="Mark as picked up & paid"
       >
         {loading === "fulfill" ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle size={12} />}
@@ -58,7 +58,7 @@ export function ReservationActions({ reservationId, status }: Props) {
         size="sm"
         disabled={!!loading}
         onClick={() => act("cancel")}
-        className="text-red-700 border-red-200 hover:bg-red-50"
+        className="text-red-700 border-red-200 hover:bg-red-50 hover:text-red-800"
         title="Cancel reservation"
       >
         {loading === "cancel" ? <Loader2 size={12} className="animate-spin" /> : <XCircle size={12} />}

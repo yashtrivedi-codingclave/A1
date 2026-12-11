@@ -41,7 +41,7 @@ export function ReviewActions({ id, isApproved }: { id: string; isApproved: bool
           size="sm"
           disabled={!!loading}
           onClick={() => run("approve")}
-          className="text-[var(--navy-700)] border-[var(--navy-200)] hover:bg-[var(--navy-50)]"
+          className="text-[var(--navy-700)] border-[var(--navy-200)] hover:bg-[var(--navy-50)] hover:text-[var(--navy-900)]"
         >
           {loading === "approve" ? <Loader2 size={12} className="animate-spin" /> : <CheckCircle size={12} />}
           {loading === "approve" ? "Approving…" : "Approve"}
@@ -52,7 +52,7 @@ export function ReviewActions({ id, isApproved }: { id: string; isApproved: bool
           size="sm"
           disabled={!!loading}
           onClick={() => run("unapprove")}
-          className="text-[var(--muted-foreground)]"
+          className="border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
         >
           {loading === "unapprove" ? <Loader2 size={12} className="animate-spin" /> : <EyeOff size={12} />}
           {loading === "unapprove" ? "Hiding…" : "Hide"}
@@ -63,7 +63,7 @@ export function ReviewActions({ id, isApproved }: { id: string; isApproved: bool
         size="sm"
         disabled={!!loading}
         onClick={() => run("delete")}
-        className="text-[var(--red-700)] border-[var(--red-200)] hover:bg-[var(--red-50)]"
+        className="text-red-700 border-red-200 hover:bg-red-50 hover:text-red-800"
       >
         {loading === "delete" ? <Loader2 size={12} className="animate-spin" /> : <Trash2 size={12} />}
         {loading === "delete" ? "Deleting…" : "Delete"}
