@@ -204,3 +204,4 @@ export async function uploadBlobDirectToCloudinary(
   }
   return json.secure_url as string;
 }
+
