@@ -257,3 +257,4 @@ export const PALLET_SAMPLE_ROWS: Array<Array<string | number | boolean>> = [
     "194644098765",
   ],
 ];
+
