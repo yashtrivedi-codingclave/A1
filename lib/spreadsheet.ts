@@ -1,0 +1,134 @@
+import ExcelJS from "exceljs";
+import Papa from "papaparse";
+
+export const MAX_SPREADSHEET_BYTES = 5 * 1024 * 1024;
+
+export type SpreadsheetRow = Record<string, string>;
+
+function cellToString(value: ExcelJS.CellValue): string {
+  if (value == null) return "";
+  if (typeof value === "string") return value.trim();
+  if (typeof value === "number" || typeof value === "boolean") return String(value).trim();
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "object") {
+    if ("text" in value && typeof value.text === "string") return value.text.trim();
+    if ("result" in value && value.result != null) return cellToString(value.result as ExcelJS.CellValue);
+    if ("richText" in value && Array.isArray(value.richText)) {
+      return value.richText.map((part) => part.text ?? "").join("").trim();
+    }
+  }
+  return String(value).trim();
+}
+
+export async function parseSpreadsheetBuffer(
+  buffer: ArrayBuffer,
+  filename: string,
+): Promise<{ rows: SpreadsheetRow[]; errors: string[] }> {
+  const lower = filename.toLowerCase();
+
+  if (lower.endsWith(".csv")) {
+    const text = new TextDecoder("utf-8").decode(buffer);
+    const parsed = Papa.parse<Record<string, unknown>>(text, {
+      header: true,
+      skipEmptyLines: true,
+      transformHeader: (header) => header.trim(),
+    });
+    const rows = parsed.data.map((raw) => {
+      const normalized: SpreadsheetRow = {};
+      for (const [key, val] of Object.entries(raw)) {
+        const cleanKey = key.trim();
+        if (cleanKey) normalized[cleanKey] = val == null ? "" : String(val).trim();
+      }
+      return normalized;
+    });
+    const errors = parsed.errors.map((err) => `Row ${(err.row ?? 0) + 2}: ${err.message}`);
+    return { rows, errors };
+  }
+
+  if (lower.endsWith(".xlsx")) {
+    const workbook = new ExcelJS.Workbook();
+    await workbook.xlsx.load(buffer);
+    const sheet = workbook.worksheets[0];
+    if (!sheet) {
+      return { rows: [], errors: ["The Excel workbook does not contain any sheets."] };
+    }
+
+    const headers: string[] = [];
+    const headerRow = sheet.getRow(1);
+    headerRow.eachCell({ includeEmpty: false }, (cell, colNumber) => {
+      headers[colNumber] = cellToString(cell.value);
+    });
+
+    if (!headers.some(Boolean)) {
+      return { rows: [], errors: ["Row 1 must contain column headers."] };
+    }
+
+    const rows: SpreadsheetRow[] = [];
+    sheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
+      if (rowNumber === 1) return;
+      const record: SpreadsheetRow = {};
+      let hasAnyValue = false;
+      for (let col = 1; col < headers.length; col++) {
+        const header = headers[col];
+        if (!header) continue;
+        const val = cellToString(row.getCell(col).value);
+        if (val) hasAnyValue = true;
+        record[header] = val;
+      }
+      if (hasAnyValue) rows.push(record);
+    });
+
+    return { rows, errors: [] };
+  }
+
+  return {
+    rows: [],
+    errors: ["Unsupported file format. Upload a .xlsx Excel or .csv file."],
+  };
+}
+
+export async function buildSampleWorkbookBuffer(
+  sheetName: string,
+  headers: string[],
+  sampleRows: Array<Array<string | number | boolean>>,
+): Promise<Uint8Array> {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = workbook.addWorksheet(sheetName);
+
+  const headerRow = sheet.addRow(headers);
+  headerRow.font = { bold: true };
+
+  for (const row of sampleRows) {
+    sheet.addRow(row);
+  }
+
+  headers.forEach((header, idx) => {
+    const maxLen = Math.max(
+      header.length,
+      ...sampleRows.map((row) => String(row[idx] ?? "").length),
+    );
+    sheet.getColumn(idx + 1).width = Math.min(Math.max(maxLen + 4, 12), 42);
+  });
+
+  const arrayBuffer = await workbook.xlsx.writeBuffer();
+  return new Uint8Array(arrayBuffer);
+}
+
+export function buildSampleCsvText(
+  headers: string[],
+  sampleRows: Array<Array<string | number | boolean>>,
+): string {
+  return Papa.unparse({
+    fields: headers,
+    data: sampleRows.map((row) => row.map((cell) => String(cell ?? ""))),
+  });
+}
+
+export function rowsToCsvText(rows: SpreadsheetRow[]): string {
+  if (!rows.length) return "";
+  const headers = Object.keys(rows[0]);
+  return Papa.unparse({
+    fields: headers,
+    data: rows.map((row) => headers.map((header) => row[header] ?? "")),
+  });
+}

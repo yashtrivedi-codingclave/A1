@@ -3,6 +3,45 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { parsePalletCsv, palletTotals } from "@/lib/csv-parser";
+import {
+  buildSampleCsvText,
+  buildSampleWorkbookBuffer,
+  MAX_SPREADSHEET_BYTES,
+  parseSpreadsheetBuffer,
+  rowsToCsvText,
+} from "@/lib/spreadsheet";
+import { PALLET_SAMPLE_HEADERS, PALLET_SAMPLE_ROWS } from "@/lib/product-import";
+
+export async function GET(req: Request) {
+  const session = await auth();
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const format = new URL(req.url).searchParams.get("sample")?.toLowerCase() === "csv" ? "csv" : "xlsx";
+
+  if (format === "csv") {
+    const csv = buildSampleCsvText(PALLET_SAMPLE_HEADERS, PALLET_SAMPLE_ROWS);
+    return new NextResponse(csv, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": 'attachment; filename="pallets-import-sample.csv"',
+      },
+    });
+  }
+
+  const buffer = await buildSampleWorkbookBuffer(
+    "Pallets Sample",
+    PALLET_SAMPLE_HEADERS,
+    PALLET_SAMPLE_ROWS,
+  );
+  return new NextResponse(Buffer.from(buffer), {
+    headers: {
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": 'attachment; filename="pallets-import-sample.xlsx"',
+    },
+  });
+}
 
 export async function POST(req: Request) {
   const session = await auth();
@@ -15,22 +54,63 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Expected multipart form data" }, { status: 400 });
   }
 
-  let text: string;
+  let filename = "import.csv";
+  let mode: "preview" | "import" = "import";
+  let arrayBuffer: ArrayBuffer;
+
   try {
     const formData = await req.formData();
     const file = formData.get("file");
-    if (!(file instanceof Blob)) {
+    if (formData.get("mode") === "preview") mode = "preview";
+    if (!(file instanceof File)) {
       return NextResponse.json({ error: "No file provided" }, { status: 400 });
     }
-    if (file.size > 5 * 1024 * 1024) {
-      return NextResponse.json({ error: "File too large" }, { status: 400 });
+    filename = file.name || filename;
+    if (!/\.(xlsx|csv)$/i.test(filename)) {
+      return NextResponse.json({ error: "Only .xlsx and .csv files are supported." }, { status: 400 });
     }
-    text = await file.text();
+    if (file.size === 0) {
+      return NextResponse.json({ error: "The uploaded file is empty." }, { status: 400 });
+    }
+    if (file.size > MAX_SPREADSHEET_BYTES) {
+      return NextResponse.json({ error: "File must be under 5 MB." }, { status: 400 });
+    }
+    arrayBuffer = await file.arrayBuffer();
   } catch {
     return NextResponse.json({ error: "Failed to read file" }, { status: 400 });
   }
 
-  const { palletGroups, errors } = parsePalletCsv(text);
+  let csvText: string;
+  if (filename.toLowerCase().endsWith(".xlsx")) {
+    const { rows, errors: xlsxErrors } = await parseSpreadsheetBuffer(arrayBuffer, filename);
+    if (xlsxErrors.length && rows.length === 0) {
+      return NextResponse.json({ error: xlsxErrors[0] }, { status: 400 });
+    }
+    csvText = rowsToCsvText(rows);
+  } else {
+    csvText = new TextDecoder("utf-8").decode(arrayBuffer);
+  }
+
+  const { rows: parsedRows, palletGroups, errors: parseErrors } = parsePalletCsv(csvText);
+
+  if (mode === "preview") {
+    const groups = Array.from(palletGroups.entries()).map(([id, rows]) => {
+      const totals = palletTotals(rows);
+      return {
+        palletId: id,
+        unitCount: totals.unitCount,
+        totalRetail: totals.totalRetail,
+        totalA1: totals.totalA1,
+        savingsPct: totals.savingsPct,
+      };
+    });
+    return NextResponse.json({
+      rowCount: parsedRows.length,
+      groups,
+      errors: parseErrors,
+    });
+  }
+
   let imported = 0;
   const skipped: string[] = [];
 

@@ -1,5 +1,6 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import type { ProductPhotoPreview } from "@/lib/bulk-product-photos";
+import type { ProductImportPreviewRow } from "@/app/api/admin/products/import/route";
 
 export interface AdminProductRow {
   id: string;
@@ -154,6 +155,40 @@ export const appApi = createApi({
     importCsv: build.mutation<{ imported: number; errors: string[] }, FormData>({
       query: (body) => ({ url: "admin/import-csv", method: "POST", body }),
     }),
+    previewPalletSpreadsheet: build.mutation<
+      {
+        rowCount: number;
+        groups: Array<{
+          palletId: string;
+          unitCount: number;
+          totalRetail: number;
+          totalA1: number;
+          savingsPct: number;
+        }>;
+        errors: string[];
+      },
+      FormData
+    >({
+      query: (body) => ({ url: "admin/import-csv", method: "POST", body }),
+    }),
+    previewProductsImport: build.mutation<
+      {
+        rows: ProductImportPreviewRow[];
+        newCategories: string[];
+        errors: string[];
+        totalRows: number;
+      },
+      FormData
+    >({
+      query: (body) => ({ url: "admin/products/import", method: "POST", body }),
+    }),
+    importProductsSpreadsheet: build.mutation<
+      { imported: number; skipped: number; createdCategories: number; errors: string[] },
+      FormData
+    >({
+      query: (body) => ({ url: "admin/products/import", method: "POST", body }),
+      invalidatesTags: [{ type: "Products", id: "LIST" }, "Categories"],
+    }),
     previewBulkProductPhotos: build.mutation<
       { rows: ProductPhotoPreview[] },
       { files: Array<{ name: string; size: number }> }
@@ -196,6 +231,9 @@ export const {
   useSubmitReviewMutation,
   useNotifyPalletAvailabilityMutation,
   useImportCsvMutation,
+  usePreviewPalletSpreadsheetMutation,
+  usePreviewProductsImportMutation,
+  useImportProductsSpreadsheetMutation,
   usePreviewBulkProductPhotosMutation,
   useUploadBulkProductPhotoMutation,
   useSubscribePushMutation,

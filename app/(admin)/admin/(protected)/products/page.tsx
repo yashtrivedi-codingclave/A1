@@ -3,15 +3,16 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Download, Plus } from "lucide-react";
 import { ProductsTableClient } from "./products-table-client";
+import { ProductImportButton } from "./product-import-client";
 
 export const instant = false;
 
 interface Props {
-  searchParams: Promise<{ page?: string; q?: string }>;
+  searchParams: Promise<{ page?: string; q?: string; import?: string }>;
 }
 
 export default async function AdminProductsPage({ searchParams }: Props) {
-  const { page = "1", q } = await searchParams;
+  const { page = "1", q, import: importParam } = await searchParams;
   const pageNum = Math.max(1, Number(page) || 1);
   const take = 25;
   const skip = (pageNum - 1) * take;
@@ -49,7 +50,8 @@ export default async function AdminProductsPage({ searchParams }: Props) {
           <h1 className="font-display font-black text-2xl">Products</h1>
           <p className="text-sm text-[var(--muted-foreground)]">{total} total</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <ProductImportButton initialOpen={importParam === "1"} />
           <Button variant="outline" size="sm" asChild>
             <a href={`/api/admin/export?type=products${q ? `&q=${encodeURIComponent(q)}` : ""}`} download>
               <Download size={14} aria-hidden /> Export CSV
