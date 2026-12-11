@@ -20,6 +20,7 @@ const FIELDS = [
   { key: "googleReviewUrl",label: "Google Review URL",    type: "url" },
   { key: "socialFacebook", label: "Facebook URL",         type: "url" },
   { key: "socialInstagram",label: "Instagram URL",        type: "url" },
+  { key: "socialYouTube",  label: "YouTube URL",          type: "url" },
   { key: "socialTikTok",   label: "TikTok URL",           type: "url" },
 ];
 

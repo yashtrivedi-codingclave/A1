@@ -13,7 +13,8 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
     .findMany({
       where: {
         key: {
-          in: ["phone", "address", "email", "announcementBar", "logoUrl"],
+          in: ["phone", "address", "email", "announcementBar", "logoUrl",
+               "socialFacebook", "socialInstagram", "socialYouTube", "socialTikTok"],
         },
       },
     })
@@ -38,6 +39,12 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         phone={s.phone}
         email={s.email}
         address={s.address}
+        social={{
+          facebook:  s.socialFacebook  || undefined,
+          instagram: s.socialInstagram || undefined,
+          youtube:   s.socialYouTube   || undefined,
+          tiktok:    s.socialTikTok    || undefined,
+        }}
       />
       <MobileBottomBar phone={s.phone} />
       <MapsButton />
