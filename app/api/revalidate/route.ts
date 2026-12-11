@@ -12,13 +12,13 @@ export async function GET(req: Request) {
 
   const tag = searchParams.get("tag");
   if (tag) {
-    revalidateTag(tag);
+    revalidateTag(tag, "hours");
     return NextResponse.json({ revalidated: true, tag });
   }
 
   // Revalidate everything
   revalidatePath("/", "layout");
-  revalidateTag("categories");
-  revalidateTag("products");
+  revalidateTag("categories", "hours");
+  revalidateTag("products", "hours");
   return NextResponse.json({ revalidated: true, scope: "all" });
 }
