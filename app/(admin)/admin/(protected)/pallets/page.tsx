@@ -6,7 +6,7 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Eye } from "lucide-react";
-import { CreatePalletForm, PalletStatusSelect, DeletePalletButton } from "./pallet-manage";
+import { CreatePalletForm, EditPalletButton, PalletStatusSelect, DeletePalletButton } from "./pallet-manage";
 
 export const instant = false;
 
@@ -55,9 +55,9 @@ export default async function AdminPalletsPage({ searchParams }: Props) {
           Search
         </button>
         {q && (
-          <a href="/admin/pallets" className="rounded-[var(--radius)] border border-[var(--border)] px-4 py-2 text-sm font-medium hover:bg-[var(--muted)]">
+          <Link href="/admin/pallets" className="rounded-[var(--radius)] border border-[var(--border)] px-4 py-2 text-sm font-medium hover:bg-[var(--muted)]">
             Clear
-          </a>
+          </Link>
         )}
       </form>
 
@@ -88,6 +88,19 @@ export default async function AdminPalletsPage({ searchParams }: Props) {
               <Button variant="ghost" size="icon" asChild>
                 <Link href={`/admin/pallets/${p.id}`} aria-label={`View pallet ${p.palletId}`}><Eye size={14} /></Link>
               </Button>
+              <EditPalletButton
+                pallet={{
+                  id: p.id,
+                  palletId: p.palletId,
+                  title: p.title,
+                  theme: p.theme,
+                  unitCount: p.unitCount,
+                  totalRetail: Number(p.totalRetail ?? 0),
+                  a1Price: Number(p.a1Price ?? 0),
+                  notes: p.notes,
+                  status: p.status,
+                }}
+              />
               <DeletePalletButton id={p.id} palletId={p.palletId} />
             </div>
           </div>
@@ -147,6 +160,19 @@ export default async function AdminPalletsPage({ searchParams }: Props) {
                         <Eye size={14} aria-hidden />
                       </Link>
                     </Button>
+                    <EditPalletButton
+                      pallet={{
+                        id: p.id,
+                        palletId: p.palletId,
+                        title: p.title,
+                        theme: p.theme,
+                        unitCount: p.unitCount,
+                        totalRetail: Number(p.totalRetail ?? 0),
+                        a1Price: Number(p.a1Price ?? 0),
+                        notes: p.notes,
+                        status: p.status,
+                      }}
+                    />
                     <DeletePalletButton id={p.id} palletId={p.palletId} />
                   </td>
                 </tr>

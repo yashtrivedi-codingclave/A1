@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { cacheLife, cacheTag } from "next/cache";
+import {
+  getCachedActiveDealsWithProducts,
+  getCachedAvailablePallets,
+  getCachedClearanceProducts,
+} from "@/lib/cached";
 import { ProductCard } from "@/components/product/product-card";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
@@ -67,40 +71,11 @@ const CLEARANCE_DEALS = [
 export default async function DealsPage() {
   "use cache";
   cacheLife("minutes");
-  const now = new Date();
-  const [deals, clearance] = await Promise.all([
-    prisma.deal
-      .findMany({
-        where: { isActive: true, startsAt: { lte: now }, endsAt: { gte: now } },
-        select: {
-          id: true, type: true, title: true, description: true,
-          bannerText: true, endsAt: true,
-          products: {
-            select: {
-              id: true, dealPrice: true,
-              product: {
-                select: {
-                  id: true, slug: true, title: true, brand: true,
-                  condition: true, qty: true, a1Price: true, retailPrice: true,
-                  isNewArrival: true, isClearance: true,
-                  status: true, deletedAt: true,
-                  images: { select: { url: true, alt: true }, take: 1 },
-                },
-              },
-            },
-          },
-        },
-        orderBy: { createdAt: "desc" },
-      })
-      .catch(() => []),
-    prisma.product
-      .findMany({
-        where: { status: "ACTIVE", isClearance: true, deletedAt: null },
-        select: { id: true, slug: true, title: true, brand: true, condition: true, qty: true, a1Price: true, retailPrice: true, isNewArrival: true, isClearance: true, images: { select: { url: true, alt: true }, take: 1 } },
-        orderBy: { a1Price: "asc" },
-        take: 12,
-      })
-      .catch(() => []),
+  cacheTag("deals");
+  const [deals, clearance, openPallets] = await Promise.all([
+    getCachedActiveDealsWithProducts(),
+    getCachedClearanceProducts(),
+    getCachedAvailablePallets(1),
   ]);
 
 
@@ -206,15 +181,16 @@ export default async function DealsPage() {
               {/* Product cards grid */}
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {activeProducts.map(({ id, product, dealPrice }) => {
+                  const hasDealPrice = dealPrice != null;
                   const cardProduct = {
                     ...product,
                     // show deal price as the sale price; original a1Price becomes the "retail" so the % off badge shows
-                    a1Price: dealPrice ?? product.a1Price,
-                    retailPrice: dealPrice ? product.a1Price : product.retailPrice,
+                    a1Price: hasDealPrice ? dealPrice : product.a1Price,
+                    retailPrice: hasDealPrice ? product.a1Price : product.retailPrice,
                   };
                   return (
                     <div key={id} className="relative">
-                      {dealPrice && (
+                      {hasDealPrice && (
                         <span className="absolute top-2 left-2 z-10 rounded-full bg-[var(--red-600)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wide text-white shadow">
                           Deal Price
                         </span>
@@ -291,12 +267,14 @@ export default async function DealsPage() {
             </div>
           </div>
 
-          {/* Pallet Sales — Coming Soon */}
+          {/* Pallet Sales */}
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--navy-700)] px-3 py-1 text-xs font-bold uppercase tracking-widest text-white animate-pulse">
-                <Boxes size={11} aria-hidden /> Coming Soon
-              </span>
+              {openPallets.length === 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--navy-700)] px-3 py-1 text-xs font-bold uppercase tracking-widest text-white animate-pulse">
+                  <Boxes size={11} aria-hidden /> Coming Soon
+                </span>
+              )}
               <h3 className="font-bold text-[var(--foreground)]">Pallet Sales</h3>
             </div>
             <div className="rounded-[var(--radius-lg)] border border-[var(--navy-200)] bg-[var(--navy-900)] p-6 flex flex-col sm:flex-row gap-6 items-start">
@@ -306,7 +284,11 @@ export default async function DealsPage() {
               <div className="flex-1">
                 <div className="flex flex-wrap items-center gap-3 mb-2">
                   <h3 className="font-bold text-lg text-white">Wholesale Pallet Deals</h3>
-                  <span className="rounded-full bg-[var(--red-600)] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Coming Soon</span>
+                  {openPallets.length === 0 ? (
+                    <span className="rounded-full bg-[var(--red-600)] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Coming Soon</span>
+                  ) : (
+                    <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">Available Now</span>
+                  )}
                 </div>
                 <p className="text-sm text-white/60 leading-relaxed max-w-lg">
                   Buy full pallets from Home Depot, Costco, Target & Amazon and many more — 50% to 80% off retail.

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { cacheLife, cacheTag } from "next/cache";
+import { getCachedPublicPallets } from "@/lib/cached";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { formatPrice } from "@/lib/utils";
 import { PalletNotifyForm } from "@/components/pallets/pallet-notify-form";
 
 export const metadata: Metadata = {
-  title: "Pallet Sales — Coming Soon",
+  title: "Pallet Sales",
   description:
     "Wholesale pallet lots from Home Depot, Costco, Target, Amazon and many more — 50% to 80% off retail. New inventory arrives every week.",
 };
@@ -19,13 +19,8 @@ export const metadata: Metadata = {
 export default async function PalletsPage() {
   "use cache";
   cacheLife("minutes");
-  const pallets = await prisma.pallet
-    .findMany({
-      where: { status: { in: ["AVAILABLE", "RESERVED"] } },
-      include: { _count: { select: { items: true } } },
-      orderBy: { createdAt: "desc" },
-    })
-    .catch(() => []);
+  cacheTag("pallets");
+  const pallets = await getCachedPublicPallets();
 
   return (
     <div className="min-h-screen">
@@ -36,9 +31,15 @@ export default async function PalletsPage() {
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white/80">
               <Package size={12} aria-hidden /> Wholesale Lots
             </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white animate-pulse">
-              Coming Soon
-            </span>
+            {pallets.length === 0 ? (
+              <span className="inline-flex items-center gap-2 rounded-full bg-[var(--red-600)] px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white animate-pulse">
+                Coming Soon
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-white">
+                {pallets.length} Active {pallets.length === 1 ? "Lot" : "Lots"}
+              </span>
+            )}
           </div>
           <h1 className="mt-4 font-display text-4xl font-black text-white sm:text-5xl">
             Pallet Sales

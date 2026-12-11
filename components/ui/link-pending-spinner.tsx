@@ -9,3 +9,4 @@ export function LinkPendingSpinner({ className, size = 13 }: { className?: strin
   if (!pending) return null;
   return <Loader2 size={size} className={cn("animate-spin shrink-0 opacity-80", className)} aria-hidden />;
 }
+

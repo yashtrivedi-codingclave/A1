@@ -98,14 +98,69 @@ export async function getCachedRelatedProducts(categoryId: string | null, exclud
 export async function getCachedDeals() {
   "use cache";
   cacheLife("minutes");
+  cacheTag("deals");
   return prisma.deal
     .findMany({ where: { isActive: true }, orderBy: { createdAt: "desc" }, take: 3 })
     .catch(() => []);
 }
 
+export async function getCachedActiveDealsWithProducts() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("deals");
+  const now = new Date();
+  const rows = await prisma.deal
+    .findMany({
+      where: { isActive: true, startsAt: { lte: now }, endsAt: { gte: now } },
+      select: {
+        id: true,
+        type: true,
+        title: true,
+        description: true,
+        bannerText: true,
+        endsAt: true,
+        products: {
+          select: {
+            id: true,
+            dealPrice: true,
+            product: {
+              select: {
+                id: true,
+                slug: true,
+                title: true,
+                brand: true,
+                condition: true,
+                qty: true,
+                a1Price: true,
+                retailPrice: true,
+                isNewArrival: true,
+                isClearance: true,
+                status: true,
+                deletedAt: true,
+                images: { select: { url: true, alt: true }, take: 1 },
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    })
+    .catch(() => []);
+
+  return rows.map((deal) => ({
+    ...deal,
+    products: deal.products.map((dp) => ({
+      ...dp,
+      dealPrice: dp.dealPrice != null ? Number(dp.dealPrice) : null,
+      product: serializeProductPrices(dp.product),
+    })),
+  }));
+}
+
 export async function getCachedClearanceProducts() {
   "use cache";
   cacheLife("minutes");
+  cacheTag("deals");
   return prisma.product
     .findMany({
       where: { status: "ACTIVE", isClearance: true, deletedAt: null },
@@ -127,9 +182,33 @@ export async function getCachedClearanceProducts() {
 export async function getCachedAvailablePallets(take = 3) {
   "use cache";
   cacheLife("minutes");
-  return prisma.pallet
+  cacheTag("pallets");
+  const rows = await prisma.pallet
     .findMany({ where: { status: "AVAILABLE" }, orderBy: { createdAt: "desc" }, take })
     .catch(() => []);
+  return rows.map((p) => ({
+    ...p,
+    totalRetail: Number(p.totalRetail),
+    a1Price: Number(p.a1Price),
+  }));
+}
+
+export async function getCachedPublicPallets() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("pallets");
+  const rows = await prisma.pallet
+    .findMany({
+      where: { status: { in: ["AVAILABLE", "RESERVED"] } },
+      include: { _count: { select: { items: true } } },
+      orderBy: { createdAt: "desc" },
+    })
+    .catch(() => []);
+  return rows.map((p) => ({
+    ...p,
+    totalRetail: Number(p.totalRetail),
+    a1Price: Number(p.a1Price),
+  }));
 }
 
 // ─── FAQs ─────────────────────────────────────────────────────────────────────

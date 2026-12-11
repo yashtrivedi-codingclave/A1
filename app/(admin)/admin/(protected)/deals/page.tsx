@@ -9,23 +9,40 @@ import Link from "next/link";
 export const instant = false;
 
 export default async function AdminDealsPage() {
-  const [deals, products] = await Promise.all([
+  const [deals, rawProducts] = await Promise.all([
     prisma.deal.findMany({
-      include: { products: { include: { product: { select: { title: true } } } } },
+      include: {
+        products: {
+          include: { product: { select: { id: true, title: true, a1Price: true } } },
+        },
+      },
       orderBy: { createdAt: "desc" },
     }).catch(() => []),
     prisma.product.findMany({
       where: { status: "ACTIVE", deletedAt: null },
-      select: { id: true, title: true },
+      select: { id: true, title: true, brand: true, a1Price: true, retailPrice: true },
       orderBy: { title: "asc" },
       take: 500,
     }).catch(() => []),
   ]);
 
+  const products = rawProducts.map((p) => ({
+    id: p.id,
+    title: p.title,
+    brand: p.brand,
+    a1Price: Number(p.a1Price),
+    retailPrice: Number(p.retailPrice),
+  }));
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <h1 className="font-display font-black text-2xl">Deals</h1>
+        <div>
+          <h1 className="font-display font-black text-2xl">Deals</h1>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            Run limited-time deals and deal prices on existing products.
+          </p>
+        </div>
         <DealCreateForm products={products} />
       </div>
       <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
@@ -35,7 +52,7 @@ export default async function AdminDealsPage() {
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Title</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Type</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Status</th>
-              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Products</th>
+              <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Products &amp; Deal Price</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Ends At</th>
               <th className="px-4 py-3"></th>
             </tr>
@@ -46,14 +63,39 @@ export default async function AdminDealsPage() {
             ) : (
               deals.map((d) => (
                 <tr key={d.id} className="hover:bg-[var(--muted)]/50">
-                  <td className="px-4 py-3 font-medium">{d.title}</td>
-                  <td className="px-4 py-3 text-[var(--muted-foreground)]">{d.type}</td>
+                  <td className="px-4 py-3 font-medium">
+                    <div>{d.title}</div>
+                    {d.bannerText && (
+                      <div className="text-xs text-[var(--accent)] font-semibold">{d.bannerText}</div>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 text-[var(--muted-foreground)]">{d.type.replace(/_/g, " ")}</td>
                   <td className="px-4 py-3">
                     <Badge variant={d.isActive ? "success" : "default"} size="sm">
                       {d.isActive ? "Active" : "Inactive"}
                     </Badge>
                   </td>
-                  <td className="px-4 py-3 text-[var(--muted-foreground)]">{d.products.length}</td>
+                  <td className="px-4 py-3">
+                    {d.products.length === 0 ? (
+                      <span className="text-xs text-[var(--muted-foreground)]">No products</span>
+                    ) : (
+                      <div className="flex flex-col gap-0.5 max-w-xs">
+                        {d.products.slice(0, 3).map((dp) => (
+                          <div key={dp.id} className="text-xs truncate">
+                            <span className="font-medium">{dp.product.title}</span>{" "}
+                            <span className="font-mono text-[var(--accent)]">
+                              ({dp.dealPrice != null ? `$${Number(dp.dealPrice).toFixed(2)}` : `$${Number(dp.product.a1Price).toFixed(2)}`})
+                            </span>
+                          </div>
+                        ))}
+                        {d.products.length > 3 && (
+                          <span className="text-[11px] text-[var(--muted-foreground)]">
+                            +{d.products.length - 3} more
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-[var(--muted-foreground)]">
                     {d.endsAt
                       ? new Date(d.endsAt).toLocaleDateString()
@@ -66,7 +108,23 @@ export default async function AdminDealsPage() {
                           <Eye size={14} aria-hidden />
                         </Link>
                       </Button>
-                      <DealRowActions id={d.id} isActive={d.isActive} />
+                      <DealRowActions
+                        products={products}
+                        deal={{
+                          id: d.id,
+                          title: d.title,
+                          type: d.type,
+                          startsAt: d.startsAt.toISOString(),
+                          endsAt: d.endsAt.toISOString(),
+                          description: d.description,
+                          bannerText: d.bannerText,
+                          isActive: d.isActive,
+                          items: d.products.map((dp) => ({
+                            productId: dp.productId,
+                            dealPrice: dp.dealPrice != null ? Number(dp.dealPrice) : null,
+                          })),
+                        }}
+                      />
                     </div>
                   </td>
                 </tr>

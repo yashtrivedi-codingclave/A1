@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { parsePalletCsv, palletTotals } from "@/lib/csv-parser";
@@ -79,6 +80,13 @@ export async function POST(req: Request) {
     });
 
     imported++;
+  }
+
+  if (imported > 0) {
+    revalidateTag("pallets", { expire: 0 });
+    revalidatePath("/admin/pallets");
+    revalidatePath("/pallets");
+    revalidatePath("/");
   }
 
   return NextResponse.json({ imported, errors: skipped });
