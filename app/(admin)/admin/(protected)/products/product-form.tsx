@@ -6,6 +6,7 @@ import { Upload, Loader2, X, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cloudinarySrc } from "@/lib/storefront-images";
 
 interface CategoryOption { id: string; name: string; }
 interface ProductImage { id?: string; url: string; alt?: string | null; }
@@ -139,7 +140,7 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
         <div className="flex flex-wrap gap-3">
           {images.map((img, idx) => (
             <div key={idx} className="relative h-24 w-24 rounded-lg border border-[var(--border)] overflow-hidden bg-[var(--muted)]">
-              <Image src={img.url} alt={img.alt ?? `Image ${idx + 1}`} fill className="object-cover" />
+              <Image src={cloudinarySrc(img.url)} alt={img.alt ?? `Image ${idx + 1}`} fill className="object-cover" />
               <button
                 type="button"
                 onClick={() => handleRemoveImage(img, idx)}

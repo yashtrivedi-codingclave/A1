@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { prisma } from "@/lib/prisma";
+import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 
 const MAX_BYTES = 10 * 1024 * 1024; // 10 MB
 const ALLOWED_TYPES = new Set([
@@ -58,6 +59,10 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("Cloudinary upload error:", err);
+    return NextResponse.json({ error: "Upload to Cloudinary failed" }, { status: 502 });
+  }
+
+  if (!isCloudinaryImageUrl(uploaded.url)) {
     return NextResponse.json({ error: "Upload to Cloudinary failed" }, { status: 502 });
   }
 

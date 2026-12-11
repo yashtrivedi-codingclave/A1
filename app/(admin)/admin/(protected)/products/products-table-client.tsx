@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ConditionBadge } from "@/components/brand/condition-badge";
 import { Eye, Edit } from "lucide-react";
 import { BulkActionsBar } from "./bulk-actions";
-import { storefrontImages } from "@/lib/storefront-images";
+import { cloudinarySrc, storefrontImages } from "@/lib/storefront-images";
 
 interface Product {
   id: string;
@@ -24,7 +24,7 @@ interface Product {
 function ProductThumbnail({ url }: { url: string | null }) {
   return (
     <Image
-      src={url ?? storefrontImages.placeholder}
+      src={cloudinarySrc(url, storefrontImages.placeholder)}
       alt={url ? "" : "No product photo"}
       width={40}
       height={40}

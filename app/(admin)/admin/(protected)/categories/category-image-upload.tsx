@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Upload, Loader2, X } from "lucide-react";
+import { cloudinarySrcOrNull } from "@/lib/storefront-images";
 
 interface Props {
   categoryId: string;
@@ -12,7 +13,7 @@ interface Props {
 export function CategoryImageUpload({ categoryId, currentImage }: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [image,     setImage]     = useState<string | null>(currentImage);
+  const [image,     setImage]     = useState<string | null>(cloudinarySrcOrNull(currentImage));
   const [uploading, setUploading] = useState(false);
   const [error,     setError]     = useState<string | null>(null);
 
@@ -62,9 +63,9 @@ export function CategoryImageUpload({ categoryId, currentImage }: Props) {
   return (
     <div className="flex items-center gap-2">
       <div className="relative h-10 w-10 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--muted)] overflow-hidden flex items-center justify-center">
-        {image ? (
+        {cloudinarySrcOrNull(image) ? (
           <>
-            <Image src={image} alt="Category image" fill className="object-cover" />
+            <Image src={cloudinarySrcOrNull(image)!} alt="Category image" fill className="object-cover" />
             <button
               type="button"
               onClick={handleRemove}

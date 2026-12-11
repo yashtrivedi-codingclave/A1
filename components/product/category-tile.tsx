@@ -6,6 +6,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { cloudinarySrcOrNull } from "@/lib/storefront-images";
 
 export interface CategoryTileData {
   name: string;
@@ -21,7 +22,8 @@ interface CategoryTileProps {
 }
 
 export function CategoryTile({ category, className }: CategoryTileProps) {
-  const hasPhoto = Boolean(category.image);
+  const photoSrc = cloudinarySrcOrNull(category.image);
+  const hasPhoto = Boolean(photoSrc);
 
   return (
     <Link
@@ -36,7 +38,7 @@ export function CategoryTile({ category, className }: CategoryTileProps) {
       {/* Full-bleed photo */}
       {hasPhoto && (
         <Image
-          src={category.image!}
+          src={photoSrc!}
           alt=""
           aria-hidden="true"
           fill

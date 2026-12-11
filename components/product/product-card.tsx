@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { storefrontImages } from "@/lib/storefront-images";
+import { cloudinarySrcOrNull, storefrontImages } from "@/lib/storefront-images";
 import { PriceTag } from "@/components/brand/price-tag";
 import { ConditionBadge } from "@/components/brand/condition-badge";
 import { WishlistToggle } from "@/components/product/wishlist-toggle";
@@ -44,7 +44,7 @@ function pct(retail: Decimal | number, a1: Decimal | number) {
 }
 
 export function ProductCard({ product, className, imagePriority = false }: ProductCardProps) {
-  const imgSrc = product.images?.[0]?.url ?? null;
+  const imgSrc = cloudinarySrcOrNull(product.images?.[0]?.url);
   const imgAlt = product.images?.[0]?.alt && product.images[0].alt !== product.title
     ? product.images[0].alt
     : "";
@@ -60,7 +60,9 @@ export function ProductCard({ product, className, imagePriority = false }: Produ
     qty: product.qty ?? undefined,
     isNewArrival: product.isNewArrival,
     isClearance: product.isClearance,
-    images: product.images?.map((image) => ({ url: image.url, alt: image.alt ?? null })) ?? [],
+    images: product.images
+      ?.map((image) => ({ url: cloudinarySrcOrNull(image.url), alt: image.alt ?? null }))
+      .filter((image): image is { url: string; alt: string | null } => Boolean(image.url)) ?? [],
   };
 
   return (

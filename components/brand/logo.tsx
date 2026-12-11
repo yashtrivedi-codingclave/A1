@@ -18,9 +18,7 @@ const sizes = {
 
 export function Logo({ size = "md", href = "/", className, src }: LogoProps) {
   const { width, height } = sizes[size];
-  const imgSrc = isCloudinaryImageUrl(src)
-    ? src
-    : resolveBrandLogo(process.env.NEXT_PUBLIC_LOGO_URL);
+  const imgSrc = resolveBrandLogo(isCloudinaryImageUrl(src) ? src : process.env.NEXT_PUBLIC_LOGO_URL);
 
   const inner = (
     <Image

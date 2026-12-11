@@ -11,6 +11,18 @@ export function isCloudinaryImageUrl(value: string | null | undefined): value is
   return !!value && /^https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\/[^\s]+$/.test(value);
 }
 
+/** Returns a Cloudinary image URL, or the Cloudinary fallback when the source is local or missing. */
+export function cloudinarySrc(
+  value: string | null | undefined,
+  fallback: string = storefrontImages.placeholder,
+): string {
+  return isCloudinaryImageUrl(value) ? value : fallback;
+}
+
+export function cloudinarySrcOrNull(value: string | null | undefined): string | null {
+  return isCloudinaryImageUrl(value) ? value : null;
+}
+
 /** Square PNG favicon derived from a Cloudinary logo or icon URL. */
 export function cloudinaryFaviconUrl(source: string, size = 64): string {
   if (!isCloudinaryImageUrl(source)) return source;

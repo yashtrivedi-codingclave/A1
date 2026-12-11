@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { cacheLife } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { storefrontImages } from "@/lib/storefront-images";
+import { cloudinarySrcOrNull, storefrontImages } from "@/lib/storefront-images";
 import { getCachedProduct, getCachedRelatedProducts, getCachedProductReviews } from "@/lib/cached";
 import { PriceTag } from "@/components/brand/price-tag";
 import { SavingsBadge } from "@/components/brand/savings-badge";
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const product = await getCachedProduct(slug);
   if (!product) return { title: "Product Not Found" };
   const desc = product.description ?? `${product.title} available at A1 Liquidation & Bargain Outlet, Montgomery AL.`;
-  const imgUrl = product.images[0]?.url;
+  const imgUrl = cloudinarySrcOrNull(product.images[0]?.url) ?? undefined;
   return {
     title: product.title,
     description: desc,
@@ -56,7 +56,7 @@ export default async function ProductPage({ params }: Props) {
     getCachedProductReviews(product.id),
   ]);
 
-  const images = product.images.length > 0 ? product.images : [];
+  const images = product.images.filter((img) => cloudinarySrcOrNull(img.url));
   const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://a1liquidation.com";
   const nonce = (await headers()).get("x-nonce") ?? undefined;
 
@@ -233,7 +233,9 @@ export default async function ProductPage({ params }: Props) {
                 qty: product.qty,
                 isNewArrival: product.isNewArrival,
                 isClearance: product.isClearance,
-                images: product.images.map((img) => ({ url: img.url, alt: img.alt })),
+                images: product.images
+                  .filter((img) => cloudinarySrcOrNull(img.url))
+                  .map((img) => ({ url: img.url, alt: img.alt })),
               }}
             />
             <Button variant="outline" size="md" asChild>
@@ -263,7 +265,7 @@ export default async function ProductPage({ params }: Props) {
           <h2 className="font-display text-xl font-black mb-6">You May Also Like</h2>
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
             {related.map((r) => {
-              const img = r.images[0]?.url ?? null;
+              const img = cloudinarySrcOrNull(r.images[0]?.url);
               return (
                 <Link
                   key={r.id}

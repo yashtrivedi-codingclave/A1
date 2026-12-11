@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MediaUpload } from "./media-upload";
 import { BulkProductPhotoUpload } from "./bulk-product-photo-upload";
+import { cloudinarySrcOrNull } from "@/lib/storefront-images";
 
 export const instant = false;
 
@@ -52,9 +53,9 @@ export default async function AdminMediaPage() {
               className="group relative aspect-square overflow-hidden rounded-[var(--radius-sm)] bg-[var(--muted)] border border-[var(--border)]"
               title={a.filename}
             >
-              {a.mimeType.startsWith("image/") ? (
+              {a.mimeType.startsWith("image/") && cloudinarySrcOrNull(a.url) ? (
                 <Image
-                  src={a.url}
+                  src={cloudinarySrcOrNull(a.url)!}
                   alt={a.alt ?? a.filename}
                   fill
                   className="object-cover"

@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
-import { cloudinaryFaviconUrl, storefrontImages } from "@/lib/storefront-images";
+import { cloudinaryFaviconUrl, cloudinarySrc, isCloudinaryImageUrl, storefrontImages } from "@/lib/storefront-images";
 
 interface SettingsFormProps {
   initialData: Record<string, string>;
@@ -106,7 +106,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         <div className="flex items-center gap-4">
           <div className="relative h-14 w-40 rounded-lg border border-[var(--border)] bg-[var(--muted)] overflow-hidden flex items-center justify-center">
             <Image
-              src={data.logoUrl || storefrontImages.logo}
+              src={cloudinarySrc(data.logoUrl, storefrontImages.logo)}
               alt="Logo preview"
               fill
               className="object-contain p-1"
@@ -145,7 +145,12 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         <div className="flex items-center gap-4">
           <div className="relative h-10 w-10 rounded-lg border border-[var(--border)] bg-[var(--muted)] overflow-hidden flex items-center justify-center">
             <Image
-              src={cloudinaryFaviconUrl(data.faviconUrl || data.logoUrl || storefrontImages.favicon, 64)}
+              src={cloudinaryFaviconUrl(
+                isCloudinaryImageUrl(data.faviconUrl)
+                  ? data.faviconUrl
+                  : cloudinarySrc(data.logoUrl, storefrontImages.favicon),
+                64,
+              )}
               alt="Favicon preview"
               fill
               className="object-contain p-1"
