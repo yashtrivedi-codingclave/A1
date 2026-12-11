@@ -1,4 +1,5 @@
 ﻿import type { Metadata } from "next";
+import { Suspense } from "react";
 import { prisma } from "@/lib/prisma";
 import { ProductCard } from "@/components/product/product-card";
 import { CategoryTile } from "@/components/product/category-tile";
@@ -7,14 +8,22 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { X } from "lucide-react";
+import { ShopSearch } from "@/components/shop/shop-search";
 import type { ProductCardData } from "@/components/product/product-card";
 
 export const instant = false;
 
-export const metadata: Metadata = {
-  title: "Shop",
-  description: "Browse all products at A1 Liquidation & Bargain Outlet.",
-};
+export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
+  const { category, sort, q } = await searchParams;
+  const isFiltered = !!(category || sort || q);
+  const canonical = isFiltered ? "/shop" : "/shop";
+  return {
+    title: "Shop",
+    description: "Browse all products at A1 Liquidation & Bargain Outlet.",
+    alternates: { canonical },
+    robots: isFiltered ? { index: false, follow: true } : undefined,
+  };
+}
 
 interface ShopPageProps {
   searchParams: Promise<{ category?: string; sort?: string; page?: string; q?: string }>;
@@ -109,14 +118,17 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             align="left"
             className="text-white [--foreground:white] [--muted-foreground:rgba(255,255,255,0.6)]"
           />
-          <div className="mt-2 flex items-center gap-3">
-            <p className="text-white/60 text-sm">
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <Suspense>
+              <ShopSearch initialQ={search} />
+            </Suspense>
+            <p className="text-white/60 text-sm shrink-0">
               {total > 0 ? `${total} ${search ? "result" : "item"}${total !== 1 ? "s" : ""}` : "No results"}
             </p>
             {search && (
               <Link
                 href={`/shop${category ? `?category=${category}` : ""}`}
-                className="inline-flex items-center gap-1 text-xs text-white/60 hover:text-white bg-white/10 hover:bg-white/20 px-2 py-1 rounded-full transition-colors"
+                className="inline-flex items-center gap-1 text-xs text-white/60 hover:text-white bg-white/10 hover:bg-white/20 px-2 py-1 rounded-full transition-colors shrink-0"
               >
                 <X size={11} /> Clear search
               </Link>

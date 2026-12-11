@@ -5,8 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { SavingsBadge } from "@/components/brand/savings-badge";
 import Link from "next/link";
-import { Package, ArrowRight, ClipboardList, BadgeDollarSign, Users, type LucideIcon } from "lucide-react";
+import { Package, ArrowRight, ClipboardList, BadgeDollarSign, Users, Bell, type LucideIcon } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { PalletNotifyForm } from "@/components/pallets/pallet-notify-form";
 
 export const instant = false;
 
@@ -239,15 +240,19 @@ export default async function PalletsPage() {
           </div>
         )}
 
-        {/* CTA */}
-        <div className="mt-12 rounded-[var(--radius-xl)] bg-[var(--muted)] p-8 text-center">
-          <h3 className="font-display text-2xl font-black">Interested in Buying a Pallet?</h3>
-          <p className="mt-2 text-[var(--muted-foreground)]">
-            Contact our pallet sales team for pricing, manifests, and availability.
+        {/* Notify-me CTA */}
+        <div className="mt-12 rounded-[var(--radius-xl)] border-2 border-[var(--navy-200)] bg-white p-8">
+          <div className="flex items-center gap-3 mb-2">
+            <Bell size={22} className="text-[var(--navy-700)]" aria-hidden />
+            <h3 className="font-display text-2xl font-black">Get Notified When Pallets Drop</h3>
+          </div>
+          <p className="mb-6 text-[var(--muted-foreground)]">
+            Leave your info and we&apos;ll contact you as soon as new pallet lots are available. No spam — just inventory alerts.
           </p>
-          <Button variant="primary" size="lg" className="mt-5" asChild>
-            <Link href="/contact">Contact Pallet Sales</Link>
-          </Button>
+          <PalletNotifyForm />
+          <p className="mt-4 text-center text-sm text-[var(--muted-foreground)]">
+            Or call us directly: <a href="tel:3342397069" className="font-medium text-[var(--navy-700)] hover:underline">(334) 239-7069</a>
+          </p>
         </div>
       </div>
     </div>

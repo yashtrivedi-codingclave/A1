@@ -15,6 +15,7 @@ import { MapPin, Phone, Package, AlertTriangle } from "lucide-react";
 import { ReserveButton } from "@/components/product/reserve-button";
 import { ReviewForm } from "@/components/product/review-form";
 import { WishlistToggle } from "@/components/product/wishlist-toggle";
+import { ShareButton } from "@/components/product/share-button";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -268,6 +269,7 @@ export default async function ProductPage({ params }: Props) {
                 Call Store for Availability
               </Link>
             </Button>
+            <ShareButton title={product.title} url={`${BASE}/shop/${product.slug}`} />
             <p className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
               <MapPin size={12} aria-hidden />
               2807 Lower Wetumpka Rd, Montgomery, AL 36110 · Pay in store on pickup

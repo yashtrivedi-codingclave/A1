@@ -36,19 +36,33 @@ function timeLeft(expiresAt: Date) {
 export default async function AdminReservationsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; q?: string }>;
 }) {
   const session = await auth();
   if (!session?.user) redirect("/admin/login");
 
-  const { status: filterStatus } = await searchParams;
+  const { status: filterStatus, q } = await searchParams;
+  const search = q?.trim() ?? "";
 
   // Auto-expire pending reservations and release tracked stock.
   await expirePendingReservations().catch(() => null);
 
-  const where = filterStatus && filterStatus !== "ALL"
+  const statusFilter = filterStatus && filterStatus !== "ALL"
     ? { status: filterStatus as "PENDING" | "FULFILLED" | "CANCELLED" | "EXPIRED" }
     : {};
+
+  const searchFilter = search
+    ? {
+        OR: [
+          { name:  { contains: search, mode: "insensitive" as const } },
+          { email: { contains: search, mode: "insensitive" as const } },
+          { phone: { contains: search, mode: "insensitive" as const } },
+          { product: { title: { contains: search, mode: "insensitive" as const } } },
+        ],
+      }
+    : {};
+
+  const where = { ...statusFilter, ...searchFilter };
 
   const reservations = await prisma.reservation.findMany({
     where,
@@ -96,12 +110,29 @@ export default async function AdminReservationsPage({
         </Button>
       </div>
 
+      {/* Search */}
+      <form method="GET" className="flex gap-2">
+        <input
+          name="q"
+          defaultValue={search}
+          placeholder="Search by name, email, phone, product…"
+          className="flex-1 rounded-[var(--radius)] border border-[var(--border)] bg-white px-3 py-2 text-sm placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]"
+        />
+        {filterStatus && <input type="hidden" name="status" value={filterStatus} />}
+        <Button type="submit" variant="outline" size="sm">Search</Button>
+        {search && (
+          <a href={`/admin/reservations${filterStatus ? `?status=${filterStatus}` : ""}`}>
+            <Button type="button" variant="ghost" size="sm">Clear</Button>
+          </a>
+        )}
+      </form>
+
       {/* Filter tabs */}
       <div className="flex gap-1.5 flex-wrap">
         {FILTERS.map(({ label, value }) => (
           <a
             key={value}
-            href={`/admin/reservations${value !== "ALL" ? `?status=${value}` : ""}`}
+            href={`/admin/reservations${value !== "ALL" ? `?status=${value}` : ""}${search ? `${value !== "ALL" ? "&" : "?"}q=${encodeURIComponent(search)}` : ""}`}
             className={[
               "rounded-lg px-3 py-1.5 text-sm font-medium transition-colors",
               (filterStatus ?? "ALL") === value

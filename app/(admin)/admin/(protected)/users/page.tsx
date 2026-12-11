@@ -2,13 +2,15 @@
 import { Badge } from "@/components/ui/badge";
 import { auth } from "@/auth";
 import { redirect } from "next/navigation";
+import { AddUserForm, DeleteUserButton } from "./user-manage";
 
 export const instant = false;
 
 export default async function AdminUsersPage() {
   const session = await auth();
-  // Only admins can manage users
   if ((session?.user as { role?: string })?.role !== "ADMIN") redirect("/admin");
+
+  const currentUserId = (session?.user as { id?: string })?.id;
 
   const users = await prisma.user
     .findMany({ orderBy: { createdAt: "desc" } })
@@ -16,7 +18,13 @@ export default async function AdminUsersPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display font-black text-2xl">Users</h1>
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h1 className="font-display font-black text-2xl">Users</h1>
+          <p className="text-sm text-[var(--muted-foreground)]">{users.length} total</p>
+        </div>
+        <AddUserForm currentUserId={currentUserId} />
+      </div>
 
       <div className="rounded-[var(--radius)] border border-[var(--border)] bg-white overflow-x-auto">
         <table className="w-full text-sm">
@@ -26,6 +34,7 @@ export default async function AdminUsersPage() {
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Email</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Role</th>
               <th className="text-left px-4 py-3 font-semibold text-[var(--muted-foreground)]">Created</th>
+              <th className="px-4 py-3" />
             </tr>
           </thead>
           <tbody className="divide-y divide-[var(--border)]">
@@ -40,6 +49,9 @@ export default async function AdminUsersPage() {
                 </td>
                 <td className="px-4 py-3 text-[var(--muted-foreground)]">
                   {new Date(u.createdAt).toLocaleDateString()}
+                </td>
+                <td className="px-4 py-3">
+                  <DeleteUserButton user={{ id: u.id, name: u.name, email: u.email, role: u.role }} currentUserId={currentUserId} />
                 </td>
               </tr>
             ))}

@@ -16,8 +16,24 @@ export default async function FAQPage() {
     .findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })
     .catch(() => []);
 
+  const faqSchema = faqs.length > 0 ? {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map((f) => ({
+      "@type": "Question",
+      "name": f.question,
+      "acceptedAnswer": { "@type": "Answer", "text": f.answer },
+    })),
+  } : null;
+
   return (
     <div className="min-h-screen">
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
       <div className="bg-[var(--navy-900)] py-14">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center">
           <h1 className="font-display text-4xl font-black text-white sm:text-5xl">

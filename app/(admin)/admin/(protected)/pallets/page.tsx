@@ -1,10 +1,12 @@
 ﻿import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
 import { SavingsBadge } from "@/components/brand/savings-badge";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Eye } from "lucide-react";
+import { CreatePalletForm, PalletStatusSelect, DeletePalletButton } from "./pallet-manage";
 
 export const instant = false;
 
@@ -13,6 +15,9 @@ interface Props {
 }
 
 export default async function AdminPalletsPage({ searchParams }: Props) {
+  const session = await auth();
+  if (!session?.user) redirect("/admin/login");
+
   const { q } = await searchParams;
 
   const pallets = await prisma.pallet
@@ -35,6 +40,7 @@ export default async function AdminPalletsPage({ searchParams }: Props) {
           <h1 className="font-display font-black text-2xl">Pallets</h1>
           <p className="text-sm text-[var(--muted-foreground)]">{pallets.length} pallets</p>
         </div>
+        <CreatePalletForm />
       </div>
 
       {/* Search */}
@@ -99,23 +105,15 @@ export default async function AdminPalletsPage({ searchParams }: Props) {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <Badge
-                      variant={
-                        p.status === "AVAILABLE" ? "success" :
-                        p.status === "RESERVED"  ? "warning" :
-                        p.status === "SOLD"       ? "default" : "outline"
-                      }
-                      size="sm"
-                    >
-                      {p.status}
-                    </Badge>
+                    <PalletStatusSelect id={p.id} currentStatus={p.status} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 flex items-center gap-1">
                     <Button variant="ghost" size="icon" asChild>
                       <Link href={`/admin/pallets/${p.id}`} aria-label={`View pallet ${p.palletId}`}>
                         <Eye size={14} aria-hidden />
                       </Link>
                     </Button>
+                    <DeletePalletButton id={p.id} palletId={p.palletId} />
                   </td>
                 </tr>
               ))

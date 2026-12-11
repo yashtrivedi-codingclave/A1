@@ -14,12 +14,14 @@ export interface ProductCardData {
   title: string;
   brand?: string | null;
   condition?: string | null;
-  qty?: number;
+  qty?: number | null;
   a1Price: Decimal | number;
   retailPrice?: Decimal | number | null;
   images?: { url: string; alt?: string | null }[];
   isNewArrival?: boolean;
   isClearance?: boolean;
+  avgRating?: number | null;
+  reviewCount?: number | null;
 }
 
 interface ProductCardProps {
@@ -52,7 +54,7 @@ export function ProductCard({ product, className, imagePriority = false }: Produ
     retailPrice: asNumber(product.retailPrice),
     brand: product.brand ?? null,
     condition: product.condition ?? null,
-    qty: product.qty,
+    qty: product.qty ?? undefined,
     isNewArrival: product.isNewArrival,
     isClearance: product.isClearance,
     images: product.images?.map((image) => ({ url: image.url, alt: image.alt ?? null })) ?? [],
@@ -101,6 +103,11 @@ export function ProductCard({ product, className, imagePriority = false }: Produ
                 Out of stock
               </span>
             )}
+            {product.qty != null && product.qty > 0 && product.qty <= 5 && (
+              <span className="rounded-md bg-amber-500 px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white shadow-sm">
+                Only {product.qty} left
+              </span>
+            )}
           </div>
 
           {saving != null && saving > 0 && (
@@ -119,6 +126,12 @@ export function ProductCard({ product, className, imagePriority = false }: Produ
           <h3 className="text-sm font-semibold text-[var(--navy-900)] line-clamp-2 leading-snug group-hover:text-[var(--red-600)] transition-colors">
             {product.title}
           </h3>
+          {product.avgRating != null && product.reviewCount != null && product.reviewCount > 0 && (
+            <div className="flex items-center gap-1">
+              <span className="text-amber-400 text-xs leading-none">{"★".repeat(Math.round(product.avgRating))}{"☆".repeat(5 - Math.round(product.avgRating))}</span>
+              <span className="text-[10px] text-[var(--silver-500)]">({product.reviewCount})</span>
+            </div>
+          )}
           <ConditionBadge condition={product.condition} />
         </div>
 

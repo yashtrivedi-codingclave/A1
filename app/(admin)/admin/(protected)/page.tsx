@@ -4,11 +4,14 @@ import { Package, Archive, MessageSquare, Star, CalendarCheck } from "lucide-rea
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
+import { DashboardChart } from "./dashboard-chart";
 
 export const instant = false;
 
 export default async function AdminDashboard() {
-  const [productCount, palletCount, pendingLeads, pendingReviews, pendingReservations, recentLeads, recentReservations] =
+  const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+  const [productCount, palletCount, pendingLeads, pendingReviews, pendingReservations, recentLeads, recentReservations, reservations30d, leads30d] =
     await Promise.all([
       prisma.product.count({ where: { status: "ACTIVE", deletedAt: null } }).catch(() => 0),
       prisma.pallet.count({ where: { status: "AVAILABLE" } }).catch(() => 0),
@@ -21,7 +24,25 @@ export default async function AdminDashboard() {
       prisma.reservation
         .findMany({ where: { status: "PENDING" }, include: { product: { select: { title: true } } }, orderBy: { createdAt: "desc" }, take: 5 })
         .catch(() => []),
+      prisma.reservation
+        .findMany({ where: { createdAt: { gte: thirtyDaysAgo } }, select: { createdAt: true }, orderBy: { createdAt: "asc" } })
+        .catch(() => []),
+      prisma.lead
+        .findMany({ where: { createdAt: { gte: thirtyDaysAgo } }, select: { createdAt: true }, orderBy: { createdAt: "asc" } })
+        .catch(() => []),
     ]);
+
+  // Build 30-day daily buckets
+  const chartData = Array.from({ length: 30 }, (_, i) => {
+    const d = new Date(thirtyDaysAgo);
+    d.setDate(d.getDate() + i + 1);
+    const dateStr = d.toISOString().split("T")[0];
+    return {
+      date: dateStr,
+      reservations: reservations30d.filter((r) => r.createdAt.toISOString().split("T")[0] === dateStr).length,
+      leads: leads30d.filter((l) => l.createdAt.toISOString().split("T")[0] === dateStr).length,
+    };
+  });
 
   const stats = [
     { label: "Active Products",      value: productCount,        Icon: Package,       color: "text-[var(--navy-600)]",  href: "/admin/products" },
@@ -39,6 +60,9 @@ export default async function AdminDashboard() {
           Welcome back. Here&apos;s what&apos;s happening at A1.
         </p>
       </div>
+
+      {/* 30-day chart */}
+      <DashboardChart data={chartData} />
 
       {/* Stats grid */}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
