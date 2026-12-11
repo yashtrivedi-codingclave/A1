@@ -1,9 +1,18 @@
 "use server";
 import { prisma } from "@/lib/prisma";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 
 function toSlug(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+}
+
+function revalidateCategoryViews() {
+  updateTag("categories");
+  revalidatePath("/admin/categories");
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath("/shop/[slug]", "page");
+  revalidatePath("/sitemap.xml");
 }
 
 export async function createCategory(formData: FormData) {
@@ -12,7 +21,7 @@ export async function createCategory(formData: FormData) {
   const slug = toSlug(name);
   const sortOrder = Number(formData.get("sortOrder") ?? 0);
   await prisma.category.create({ data: { name, slug, sortOrder } });
-  revalidatePath("/admin/categories");
+  revalidateCategoryViews();
 }
 
 export async function updateCategory(id: string, formData: FormData) {
@@ -23,10 +32,10 @@ export async function updateCategory(id: string, formData: FormData) {
     where: { id },
     data: { name, slug: toSlug(name), isActive, sortOrder },
   });
-  revalidatePath("/admin/categories");
+  revalidateCategoryViews();
 }
 
 export async function deleteCategory(id: string) {
   await prisma.category.delete({ where: { id } }).catch(() => null);
-  revalidatePath("/admin/categories");
+  revalidateCategoryViews();
 }

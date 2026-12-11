@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
@@ -25,5 +26,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }).catch(() => null);
 
   if (!category) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+  revalidateTag("categories", { expire: 0 });
+  revalidatePath("/admin/categories");
+  revalidatePath("/");
+  revalidatePath("/shop");
+  revalidatePath("/sitemap.xml");
+
   return NextResponse.json({ category });
 }
