@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Modal } from "@/components/ui/modal";
 import { Plus, Loader2, Search, X, Percent } from "lucide-react";
 import { toast } from "react-toastify";
 import { createDeal, updateDeal, type DealProductInput } from "./actions";
@@ -36,10 +37,11 @@ function toLocalInput(isoOrDate: string | Date) {
 interface DealFormBodyProps {
   products: DealProductOption[];
   initialDeal?: EditableDeal;
+  inModal?: boolean;
   onClose: () => void;
 }
 
-export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyProps) {
+export function DealFormBody({ products, initialDeal, inModal = false, onClose }: DealFormBodyProps) {
   const isEdit = Boolean(initialDeal);
   const [now] = useState(() => new Date());
   const [title, setTitle] = useState(initialDeal?.title ?? "");
@@ -170,27 +172,32 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[var(--radius)] border border-[var(--border)] bg-white p-5 flex flex-col gap-4"
+      className={
+        inModal
+          ? "flex flex-col flex-1 min-h-0"
+          : "rounded-[var(--radius)] border border-[var(--border)] bg-white p-4 sm:p-5 flex flex-col gap-3.5"
+      }
     >
-      <div className="flex items-center justify-between">
+      <div className={inModal ? "flex shrink-0 items-center justify-between border-b border-[var(--border)] px-4 py-3" : "flex items-center justify-between"}>
         <div>
-          <h2 className="font-semibold text-base">{isEdit ? "Edit Deal" : "New Product Deal"}</h2>
+          <h2 className="font-semibold text-sm sm:text-base">{isEdit ? "Edit Deal" : "New Product Deal"}</h2>
           <p className="text-xs text-[var(--muted-foreground)]">
-            Pick existing products from your catalog and set their deal price.
+            Pick existing products and set their deal price.
           </p>
         </div>
         <button
           type="button"
           disabled={isPending}
           onClick={onClose}
-          className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:cursor-not-allowed disabled:opacity-50"
           aria-label="Close"
         >
           <X size={16} />
         </button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={inModal ? "flex flex-col gap-3 overflow-y-auto overscroll-contain p-4" : "flex flex-col gap-3.5"}>
+      <div className="grid gap-2.5 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label className="text-xs font-medium text-[var(--muted-foreground)]">Title *</label>
           <input
@@ -199,7 +206,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Weekend Flash Sale"
             disabled={isPending}
-            className="rounded border border-[var(--border)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)] disabled:opacity-50"
+            className="rounded border border-[var(--border)] px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)] disabled:opacity-50"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -208,7 +215,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
             value={type}
             onChange={(e) => setType(e.target.value)}
             disabled={isPending}
-            className="rounded border border-[var(--border)] px-3 py-2 text-sm bg-white focus:outline-none disabled:opacity-50"
+            className="rounded border border-[var(--border)] px-3 py-1.5 text-sm bg-white focus:outline-none disabled:opacity-50"
           >
             {DEAL_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -225,7 +232,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
             value={startsAt}
             onChange={(e) => setStartsAt(e.target.value)}
             disabled={isPending}
-            className="rounded border border-[var(--border)] px-3 py-2 text-sm focus:outline-none disabled:opacity-50"
+            className="rounded border border-[var(--border)] px-3 py-1.5 text-sm focus:outline-none disabled:opacity-50"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -236,7 +243,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
             value={endsAt}
             onChange={(e) => setEndsAt(e.target.value)}
             disabled={isPending}
-            className="rounded border border-[var(--border)] px-3 py-2 text-sm focus:outline-none disabled:opacity-50"
+            className="rounded border border-[var(--border)] px-3 py-1.5 text-sm focus:outline-none disabled:opacity-50"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -246,7 +253,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
             onChange={(e) => setBannerText(e.target.value)}
             placeholder="e.g. Extra 25% Off This Weekend!"
             disabled={isPending}
-            className="rounded border border-[var(--border)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)] disabled:opacity-50"
+            className="rounded border border-[var(--border)] px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)] disabled:opacity-50"
           />
         </div>
         <div className="flex flex-col gap-1">
@@ -256,7 +263,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Short description…"
             disabled={isPending}
-            className="rounded border border-[var(--border)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)] disabled:opacity-50"
+            className="rounded border border-[var(--border)] px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)] disabled:opacity-50"
           />
         </div>
       </div>
@@ -275,7 +282,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
       )}
 
       {/* Existing product picker */}
-      <div className="flex flex-col gap-3 rounded-lg border border-[var(--border)] bg-[var(--muted)]/40 p-3.5">
+      <div className="flex flex-col gap-2.5 rounded-lg border border-[var(--border)] bg-[var(--muted)]/40 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold text-[var(--foreground)]">
             Select Existing Products ({selectedIds.length} selected) *
@@ -316,7 +323,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
         </div>
 
         {/* Product list */}
-        <div className="max-h-48 overflow-y-auto divide-y divide-[var(--border)] rounded border border-[var(--border)] bg-white">
+        <div className="max-h-36 overflow-y-auto divide-y divide-[var(--border)] rounded border border-[var(--border)] bg-white">
           {filteredProducts.length === 0 ? (
             <p className="p-3 text-xs text-[var(--muted-foreground)] text-center">
               No matching active products found.
@@ -327,9 +334,9 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
               return (
                 <label
                   key={p.id}
-                  className="flex items-center justify-between gap-3 px-3 py-2 text-sm hover:bg-[var(--muted)]/50 cursor-pointer"
+                  className="flex items-center justify-between gap-3 px-3 py-1.5 text-xs sm:text-sm hover:bg-[var(--muted)]/50 cursor-pointer"
                 >
-                  <span className="flex items-center gap-2.5 min-w-0">
+                  <span className="flex items-center gap-2 min-w-0">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -355,11 +362,11 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
 
         {/* Selected products & deal prices */}
         {selectedIds.length > 0 && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <p className="text-xs font-semibold text-[var(--foreground)]">
-              Deal Price per Selected Product (optional — leave blank to keep current A1 price)
+              Deal Price per Product (optional)
             </p>
-            <div className="flex flex-col gap-2 max-h-56 overflow-y-auto">
+            <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto">
               {selectedIds.map((id) => {
                 const product = productById.get(id);
                 if (!product) return null;
@@ -373,21 +380,21 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
                 return (
                   <div
                     key={id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--border)] bg-white px-3 py-2 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded border border-[var(--border)] bg-white px-2.5 py-1.5 text-xs sm:text-sm"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="font-medium truncate">{product.title}</p>
-                      <p className="text-xs text-[var(--muted-foreground)]">
-                        Current A1 Price: <span className="font-mono font-semibold">${product.a1Price.toFixed(2)}</span>
+                      <p className="text-[11px] text-[var(--muted-foreground)]">
+                        A1: <span className="font-mono font-semibold">${product.a1Price.toFixed(2)}</span>
                         {extraOff != null && (
                           <span className="ml-2 font-semibold text-[var(--accent)]">
-                            · {extraOff}% deal discount
+                            · {extraOff}% off
                           </span>
                         )}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <label className="text-xs text-[var(--muted-foreground)]">
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <label className="text-[11px] text-[var(--muted-foreground)]">
                         Deal $
                         <input
                           type="number"
@@ -399,7 +406,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
                           onChange={(e) =>
                             setSelectedMap((prev) => ({ ...prev, [id]: e.target.value }))
                           }
-                          className="ml-1.5 w-24 rounded border border-[var(--border)] px-2 py-1 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]"
+                          className="ml-1 w-20 rounded border border-[var(--border)] px-2 py-1 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]"
                         />
                       </label>
                       <button
@@ -409,7 +416,7 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
                         className="text-[var(--muted-foreground)] hover:text-red-600 p-1"
                         title="Remove product"
                       >
-                        <X size={14} />
+                        <X size={13} />
                       </button>
                     </div>
                   </div>
@@ -421,12 +428,13 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
       </div>
 
       {error && (
-        <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-xs sm:text-sm text-red-700">
           {error}
         </p>
       )}
+      </div>
 
-      <div className="flex gap-2">
+      <div className={inModal ? "flex shrink-0 gap-2 border-t border-[var(--border)] bg-white px-4 py-3" : "flex gap-2"}>
         <Button type="submit" variant="primary" size="sm" disabled={isPending}>
           {isPending ? (
             <><Loader2 size={14} className="animate-spin" /> {isEdit ? "Saving…" : "Creating…"}</>
@@ -445,13 +453,14 @@ export function DealFormBody({ products, initialDeal, onClose }: DealFormBodyPro
 export function DealCreateForm({ products }: { products: DealProductOption[] }) {
   const [open, setOpen] = useState(false);
 
-  if (!open) {
-    return (
+  return (
+    <>
       <Button variant="primary" size="sm" onClick={() => setOpen(true)}>
         <Plus size={15} /> Add Deal
       </Button>
-    );
-  }
-
-  return <DealFormBody products={products} onClose={() => setOpen(false)} />;
+      <Modal open={open} onClose={() => setOpen(false)} maxWidthClass="max-w-xl">
+        <DealFormBody products={products} inModal onClose={() => setOpen(false)} />
+      </Modal>
+    </>
+  );
 }

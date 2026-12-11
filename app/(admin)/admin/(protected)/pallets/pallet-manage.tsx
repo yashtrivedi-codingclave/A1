@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { createPallet, updatePallet, updatePalletStatus, deletePallet } from "./actions";
 import { Plus, Trash2, Loader2, CheckCircle, Pencil, X } from "lucide-react";
 import { toast } from "react-toastify";
+import { Modal } from "@/components/ui/modal";
 
 export interface EditablePallet {
   id: string;
@@ -62,87 +63,90 @@ export function CreatePalletForm() {
       setDone(true);
       reset();
       router.refresh();
-      setTimeout(() => { setDone(false); setOpen(false); }, 1200);
+      setTimeout(() => { setDone(false); setOpen(false); }, 900);
     });
   }
 
-  if (!open) {
-    return (
+  return (
+    <>
       <Button variant="primary" size="sm" onClick={() => setOpen(true)}>
         <Plus size={14} /> Create Pallet
       </Button>
-    );
-  }
-
-  return (
-    <form onSubmit={handleSubmit} className="w-full rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-5 flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-bold text-base">New Pallet</h3>
-        <button
-          type="button"
-          disabled={isPending}
-          onClick={() => { setOpen(false); reset(); }}
-          className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:opacity-50"
-          aria-label="Close"
-        >
-          <X size={16} />
-        </button>
-      </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="flex flex-col gap-1">
-          <Label>Pallet ID *</Label>
-          <Input required disabled={isPending} value={palletId} onChange={(e) => setPalletId(e.target.value)} placeholder="PTBP92558" />
-        </div>
-        <div className="flex flex-col gap-1 lg:col-span-2">
-          <Label>Title *</Label>
-          <Input required disabled={isPending} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Mixed Electronics Pallet" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Theme / Category</Label>
-          <Input disabled={isPending} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder="Electronics" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Unit Count</Label>
-          <Input disabled={isPending} type="number" min="0" value={unitCount} onChange={(e) => setUnitCount(e.target.value)} placeholder="0" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Status</Label>
-          <select disabled={isPending} value={status} onChange={(e) => setStatus(e.target.value)} className="h-11 rounded-[var(--radius-sm)] border border-[var(--border)] px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]">
-            <option value="AVAILABLE">Available</option>
-            <option value="RESERVED">Reserved</option>
-            <option value="SOLD">Sold</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Total Retail ($)</Label>
-          <Input disabled={isPending} type="number" min="0" step="0.01" value={totalRetail} onChange={(e) => setTotalRetail(e.target.value)} placeholder="0.00" />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>A1 Price ($)</Label>
-          <Input disabled={isPending} type="number" min="0" step="0.01" value={a1Price} onChange={(e) => setA1Price(e.target.value)} placeholder="0.00" />
-        </div>
-        <div className="flex flex-col gap-1 lg:col-span-3">
-          <Label>Notes</Label>
-          <textarea disabled={isPending} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Internal or public pallet notes…" className="rounded-[var(--radius)] border border-[var(--border)] px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]" />
-        </div>
-      </div>
-      {error && <p className="text-sm text-[var(--red-600)]">{error}</p>}
-      {done && <p className="text-sm text-green-600 flex items-center gap-1.5"><CheckCircle size={14} /> Pallet created!</p>}
-      <div className="flex gap-2">
-        <Button type="submit" variant="primary" size="sm" disabled={isPending}>
-          {isPending ? <><Loader2 size={12} className="animate-spin" /> Creating…</> : <><Plus size={12} /> Create</>}
-        </Button>
-        <Button type="button" variant="ghost" size="sm" disabled={isPending} onClick={() => { setOpen(false); reset(); }}>Cancel</Button>
-      </div>
-    </form>
+      <Modal open={open} onClose={() => { if (!isPending) { setOpen(false); reset(); } }} maxWidthClass="max-w-xl">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-4 py-3">
+            <h3 className="font-bold text-sm sm:text-base">New Pallet</h3>
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => { setOpen(false); reset(); }}
+              className="rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-50"
+              aria-label="Close"
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div className="flex flex-col gap-3 overflow-y-auto overscroll-contain p-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              <div className="flex flex-col gap-1 col-span-2 sm:col-span-1">
+                <Label className="text-xs">Pallet ID *</Label>
+                <Input className="h-10" required disabled={isPending} value={palletId} onChange={(e) => setPalletId(e.target.value)} placeholder="PTBP92558" />
+              </div>
+              <div className="flex flex-col gap-1 col-span-2">
+                <Label className="text-xs">Title *</Label>
+                <Input className="h-10" required disabled={isPending} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Mixed Electronics Pallet" />
+              </div>
+              <div className="flex flex-col gap-1 col-span-2 sm:col-span-1">
+                <Label className="text-xs">Theme / Category</Label>
+                <Input className="h-10" disabled={isPending} value={theme} onChange={(e) => setTheme(e.target.value)} placeholder="Electronics" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label className="text-xs">Unit Count</Label>
+                <Input className="h-10" disabled={isPending} type="number" min="0" value={unitCount} onChange={(e) => setUnitCount(e.target.value)} placeholder="0" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label className="text-xs">Status</Label>
+                <select disabled={isPending} value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 rounded-[var(--radius-sm)] border border-[var(--border)] px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]">
+                  <option value="AVAILABLE">Available</option>
+                  <option value="RESERVED">Reserved</option>
+                  <option value="SOLD">Sold</option>
+                </select>
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label className="text-xs">Total Retail ($)</Label>
+                <Input className="h-10" disabled={isPending} type="number" min="0" step="0.01" value={totalRetail} onChange={(e) => setTotalRetail(e.target.value)} placeholder="0.00" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label className="text-xs">A1 Price ($)</Label>
+                <Input className="h-10" disabled={isPending} type="number" min="0" step="0.01" value={a1Price} onChange={(e) => setA1Price(e.target.value)} placeholder="0.00" />
+              </div>
+              <div className="flex flex-col gap-1 col-span-2 sm:col-span-3">
+                <Label className="text-xs">Notes</Label>
+                <textarea disabled={isPending} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Internal or public pallet notes…" className="rounded-[var(--radius)] border border-[var(--border)] px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]" />
+              </div>
+            </div>
+            {error && <p className="text-sm text-[var(--red-600)]">{error}</p>}
+            {done && <p className="text-sm text-green-600 flex items-center gap-1.5"><CheckCircle size={14} /> Pallet created!</p>}
+          </div>
+          <div className="flex shrink-0 gap-2 border-t border-[var(--border)] bg-white px-4 py-3">
+            <Button type="submit" variant="primary" size="sm" disabled={isPending}>
+              {isPending ? <><Loader2 size={12} className="animate-spin" /> Creating…</> : <><Plus size={12} /> Create</>}
+            </Button>
+            <Button type="button" variant="ghost" size="sm" disabled={isPending} onClick={() => { setOpen(false); reset(); }}>Cancel</Button>
+          </div>
+        </form>
+      </Modal>
+    </>
   );
 }
 
 export function PalletEditForm({
   pallet,
+  inModal = false,
   onDone,
 }: {
   pallet: EditablePallet;
+  inModal?: boolean;
   onDone?: () => void;
 }) {
   const router = useRouter();
@@ -184,61 +188,72 @@ export function PalletEditForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-5 flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h3 className="font-bold text-base">Edit Pallet</h3>
+    <form
+      onSubmit={handleSubmit}
+      className={
+        inModal
+          ? "flex flex-col flex-1 min-h-0"
+          : "rounded-[var(--radius-lg)] border border-[var(--border)] bg-white p-5 flex flex-col gap-4"
+      }
+    >
+      <div className={inModal ? "flex shrink-0 items-center justify-between border-b border-[var(--border)] px-4 py-3" : "flex items-center justify-between"}>
+        <h3 className="font-bold text-sm sm:text-base">Edit Pallet</h3>
         {onDone && (
           <button
             type="button"
             disabled={isPending}
             onClick={onDone}
-            className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] disabled:opacity-50"
+            className="rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:opacity-50"
             aria-label="Close"
           >
             <X size={16} />
           </button>
         )}
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="flex flex-col gap-1">
-          <Label>Pallet ID *</Label>
-          <Input required disabled={isPending} value={palletId} onChange={(e) => setPalletId(e.target.value)} />
+
+      <div className={inModal ? "flex flex-col gap-3 overflow-y-auto overscroll-contain p-4" : "flex flex-col gap-4"}>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <div className="flex flex-col gap-1 col-span-2 sm:col-span-1">
+            <Label className="text-xs">Pallet ID *</Label>
+            <Input className="h-10" required disabled={isPending} value={palletId} onChange={(e) => setPalletId(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1 col-span-2">
+            <Label className="text-xs">Title *</Label>
+            <Input className="h-10" required disabled={isPending} value={title} onChange={(e) => setTitle(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1 col-span-2 sm:col-span-1">
+            <Label className="text-xs">Theme / Category</Label>
+            <Input className="h-10" disabled={isPending} value={theme} onChange={(e) => setTheme(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label className="text-xs">Unit Count</Label>
+            <Input className="h-10" disabled={isPending} type="number" min="0" value={unitCount} onChange={(e) => setUnitCount(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label className="text-xs">Status</Label>
+            <select disabled={isPending} value={status} onChange={(e) => setStatus(e.target.value)} className="h-10 rounded-[var(--radius-sm)] border border-[var(--border)] px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]">
+              <option value="AVAILABLE">Available</option>
+              <option value="RESERVED">Reserved</option>
+              <option value="SOLD">Sold</option>
+            </select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label className="text-xs">Total Retail ($)</Label>
+            <Input className="h-10" disabled={isPending} type="number" min="0" step="0.01" value={totalRetail} onChange={(e) => setTotalRetail(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1">
+            <Label className="text-xs">A1 Price ($)</Label>
+            <Input className="h-10" disabled={isPending} type="number" min="0" step="0.01" value={a1Price} onChange={(e) => setA1Price(e.target.value)} />
+          </div>
+          <div className="flex flex-col gap-1 col-span-2 sm:col-span-3">
+            <Label className="text-xs">Notes</Label>
+            <textarea disabled={isPending} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-[var(--border)] px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]" />
+          </div>
         </div>
-        <div className="flex flex-col gap-1 lg:col-span-2">
-          <Label>Title *</Label>
-          <Input required disabled={isPending} value={title} onChange={(e) => setTitle(e.target.value)} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Theme / Category</Label>
-          <Input disabled={isPending} value={theme} onChange={(e) => setTheme(e.target.value)} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Unit Count</Label>
-          <Input disabled={isPending} type="number" min="0" value={unitCount} onChange={(e) => setUnitCount(e.target.value)} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Status</Label>
-          <select disabled={isPending} value={status} onChange={(e) => setStatus(e.target.value)} className="h-11 rounded-[var(--radius-sm)] border border-[var(--border)] px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]">
-            <option value="AVAILABLE">Available</option>
-            <option value="RESERVED">Reserved</option>
-            <option value="SOLD">Sold</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>Total Retail ($)</Label>
-          <Input disabled={isPending} type="number" min="0" step="0.01" value={totalRetail} onChange={(e) => setTotalRetail(e.target.value)} />
-        </div>
-        <div className="flex flex-col gap-1">
-          <Label>A1 Price ($)</Label>
-          <Input disabled={isPending} type="number" min="0" step="0.01" value={a1Price} onChange={(e) => setA1Price(e.target.value)} />
-        </div>
-        <div className="flex flex-col gap-1 lg:col-span-3">
-          <Label>Notes</Label>
-          <textarea disabled={isPending} value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className="rounded-[var(--radius)] border border-[var(--border)] px-3 py-2 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-[var(--navy-500)]" />
-        </div>
+        {error && <p className="text-sm text-[var(--red-600)]">{error}</p>}
       </div>
-      {error && <p className="text-sm text-[var(--red-600)]">{error}</p>}
-      <div className="flex gap-2">
+
+      <div className={inModal ? "flex shrink-0 gap-2 border-t border-[var(--border)] bg-white px-4 py-3" : "flex gap-2"}>
         <Button type="submit" variant="primary" size="sm" disabled={isPending}>
           {isPending ? <><Loader2 size={12} className="animate-spin" /> Saving…</> : "Save Changes"}
         </Button>
@@ -265,16 +280,9 @@ export function EditPalletButton({ pallet }: { pallet: EditablePallet }) {
       >
         <Pencil size={14} aria-hidden />
       </Button>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto"
-          onClick={() => setOpen(false)}
-        >
-          <div className="w-full max-w-2xl my-8" onClick={(e) => e.stopPropagation()}>
-            <PalletEditForm pallet={pallet} onDone={() => setOpen(false)} />
-          </div>
-        </div>
-      )}
+      <Modal open={open} onClose={() => setOpen(false)} maxWidthClass="max-w-xl">
+        <PalletEditForm pallet={pallet} inModal onDone={() => setOpen(false)} />
+      </Modal>
     </>
   );
 }

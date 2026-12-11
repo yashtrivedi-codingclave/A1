@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ToggleLeft, ToggleRight, Trash2, Loader2, Pencil } from "lucide-react";
 import { toast } from "react-toastify";
+import { Modal } from "@/components/ui/modal";
 import { toggleDeal, deleteDeal } from "./actions";
 import { DealFormBody, type DealProductOption, type EditableDeal } from "./deal-create-form";
 
@@ -80,20 +81,14 @@ export function DealRowActions({ deal, products }: DealRowActionsProps) {
         </Button>
       </div>
 
-      {editing && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 overflow-y-auto"
-          onClick={() => setEditing(false)}
-        >
-          <div className="w-full max-w-2xl my-8" onClick={(e) => e.stopPropagation()}>
-            <DealFormBody
-              products={products}
-              initialDeal={deal}
-              onClose={() => setEditing(false)}
-            />
-          </div>
-        </div>
-      )}
+      <Modal open={editing} onClose={() => setEditing(false)} maxWidthClass="max-w-xl">
+        <DealFormBody
+          products={products}
+          initialDeal={deal}
+          inModal
+          onClose={() => setEditing(false)}
+        />
+      </Modal>
     </>
   );
 }
