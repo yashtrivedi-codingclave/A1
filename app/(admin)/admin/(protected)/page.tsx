@@ -5,10 +5,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { DashboardChart } from "./dashboard-chart";
+import { connection } from "next/server";
 
 export const instant = false;
 
 export default async function AdminDashboard() {
+  await connection();
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
   const [productCount, palletCount, pendingLeads, pendingReviews, pendingReservations, recentLeads, recentReservations, reservations30d, leads30d] =
