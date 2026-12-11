@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { createPallet, updatePallet, updatePalletStatus, deletePallet } from "./actions";
-import { Plus, Trash2, Loader2, CheckCircle, Pencil, X } from "lucide-react";
+import { Plus, Trash2, Loader2, CheckCircle, Pencil, X, Upload } from "lucide-react";
 import { toast } from "react-toastify";
 import { Modal } from "@/components/ui/modal";
+import { CsvImportClient } from "../import/csv-import-client";
 
 export interface EditablePallet {
   id: string;
@@ -20,6 +21,41 @@ export interface EditablePallet {
   a1Price: number;
   notes: string | null;
   status: string;
+}
+
+export function ImportPalletsCsvButton({ initialOpen = false }: { initialOpen?: boolean }) {
+  const [open, setOpen] = useState(initialOpen);
+
+  return (
+    <>
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Upload size={14} /> Import CSV
+      </Button>
+      <Modal open={open} onClose={() => setOpen(false)} maxWidthClass="max-w-xl">
+        <div className="flex flex-col flex-1 min-h-0">
+          <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-4 py-3">
+            <div>
+              <h3 className="font-bold text-sm sm:text-base">Import Pallets from CSV</h3>
+              <p className="text-xs text-[var(--muted-foreground)]">
+                Upload a supplier pallet manifest CSV to bulk-create pallets and items.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="rounded p-1 text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+              aria-label="Close"
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div className="overflow-y-auto overscroll-contain p-4">
+            <CsvImportClient />
+          </div>
+        </div>
+      </Modal>
+    </>
+  );
 }
 
 export function CreatePalletForm() {

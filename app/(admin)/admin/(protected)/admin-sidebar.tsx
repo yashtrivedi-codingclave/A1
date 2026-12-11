@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, Package, Tags, Archive,
   Tag, Users, MessageSquare, Star, Image,
-  Settings, FileText, Upload, LogOut, Palette, CalendarCheck, Clock,
+  Settings, FileText, LogOut, Palette, CalendarCheck, Clock,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,6 @@ const NAV = [
   { href: "/admin/products",     label: "Products",      Icon: Package },
   { href: "/admin/categories",   label: "Categories",    Icon: Tags },
   { href: "/admin/pallets",      label: "Pallets",       Icon: Archive },
-  { href: "/admin/import",       label: "CSV Import",    Icon: Upload },
   { href: "/admin/deals",        label: "Deals",         Icon: Tag },
   { href: "/admin/reservations", label: "Reservations",  Icon: CalendarCheck, badgeKey: "reservations" as const },
   { href: "/admin/leads",        label: "Leads",         Icon: MessageSquare, badgeKey: "leads" as const },

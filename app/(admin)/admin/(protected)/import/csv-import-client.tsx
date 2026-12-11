@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { parsePalletCsv, palletTotals } from "@/lib/csv-parser";
 import { formatPrice } from "@/lib/utils";
@@ -8,7 +9,8 @@ import { toast } from "react-toastify";
 import { useImportCsvMutation } from "@/lib/services/api";
 import { getApiErrorMessage } from "@/lib/api-error";
 
-export function CsvImportClient() {
+export function CsvImportClient({ onImported }: { onImported?: () => void } = {}) {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<ReturnType<typeof parsePalletCsv> | null>(null);
   const [importCsv, { isLoading: importing }] = useImportCsvMutation();
@@ -49,7 +51,10 @@ export function CsvImportClient() {
       const data = await importCsv(formData).unwrap();
       setResult(data);
       setPreview(null);
+      if (inputRef.current) inputRef.current.value = "";
+      router.refresh();
       toast.success(`Imported ${data.imported} ${data.imported === 1 ? "pallet" : "pallets"}!`);
+      onImported?.();
     } catch (cause) {
       const msg = getApiErrorMessage(cause, "Import failed. Please try again.");
       setUploadError(msg);
@@ -109,7 +114,7 @@ export function CsvImportClient() {
           )}
 
           {/* Pallet summaries */}
-          <div className="divide-y divide-[var(--border)]">
+          <div className="max-h-56 overflow-y-auto divide-y divide-[var(--border)]">
             {Array.from(preview.palletGroups.entries()).map(([id, rows]) => {
               const totals = palletTotals(rows);
               return (

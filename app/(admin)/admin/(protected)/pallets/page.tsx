@@ -6,19 +6,25 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { Eye } from "lucide-react";
-import { CreatePalletForm, EditPalletButton, PalletStatusSelect, DeletePalletButton } from "./pallet-manage";
+import {
+  CreatePalletForm,
+  EditPalletButton,
+  ImportPalletsCsvButton,
+  PalletStatusSelect,
+  DeletePalletButton,
+} from "./pallet-manage";
 
 export const instant = false;
 
 interface Props {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; import?: string }>;
 }
 
 export default async function AdminPalletsPage({ searchParams }: Props) {
   const session = await auth();
   if (!session?.user) redirect("/admin/login");
 
-  const { q } = await searchParams;
+  const { q, import: importParam } = await searchParams;
 
   const pallets = await prisma.pallet
     .findMany({
@@ -40,7 +46,10 @@ export default async function AdminPalletsPage({ searchParams }: Props) {
           <h1 className="font-display font-black text-2xl">Pallets</h1>
           <p className="text-sm text-[var(--muted-foreground)]">{pallets.length} pallets</p>
         </div>
-        <CreatePalletForm />
+        <div className="flex flex-wrap items-center gap-2">
+          <ImportPalletsCsvButton initialOpen={importParam === "1"} />
+          <CreatePalletForm />
+        </div>
       </div>
 
       {/* Search */}
