@@ -26,8 +26,8 @@ export function HomeHeroSlides({ slides }: { slides: HeroSlide[] }) {
           <img {...mobile} alt={slide.alt} className="absolute inset-0 size-full object-cover" loading="eager" fetchPriority={index === 0 ? "high" : "auto"} />
         </picture>
         {slide.headline && (
-          <div className="absolute inset-x-12 top-1/2 -translate-y-1/2 text-center lg:inset-x-[36%]">
-            <h2 className="font-display text-[clamp(1.65rem,4vw,4.5rem)] font-black uppercase leading-[0.95] text-[#a93708]">
+          <div className="absolute inset-x-12 top-1/2 -translate-y-1/2 text-center lg:inset-x-[35%] lg:top-[47%]">
+            <h2 className="font-display text-[clamp(1.65rem,3.25vw,4rem)] font-black uppercase leading-[0.95] text-[#a93708]">
               {slide.headline}
             </h2>
             <Link href="/shop" className="mt-4 inline-flex min-h-10 items-center gap-1 rounded-sm bg-[#14202a] px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-black">
