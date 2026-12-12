@@ -186,6 +186,7 @@ export const appApi = createApi({
         existingCategories?: Record<string, string>;
         existingSlugs?: string[];
         existingCodes?: string[];
+        existingTitles?: string[];
       },
       FormData | Record<string, unknown>
     >({

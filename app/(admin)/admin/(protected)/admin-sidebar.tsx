@@ -23,6 +23,7 @@ const NAV = [
   { href: "/admin/leads",        label: "Leads",         Icon: MessageSquare, badgeKey: "leads" as const },
   { href: "/admin/reviews",      label: "Reviews",       Icon: Star, badgeKey: "reviews" as const },
   { href: "/admin/media",        label: "Media",         Icon: Image },
+  { href: "/admin/hero",         label: "Homepage Hero", Icon: Image },
   { href: "/admin/users",        label: "Users",         Icon: Users },
   { href: "/admin/theme",        label: "Theme",         Icon: Palette },
   { href: "/admin/pages",        label: "Pages",         Icon: FileText },

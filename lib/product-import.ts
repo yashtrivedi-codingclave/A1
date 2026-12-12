@@ -188,6 +188,10 @@ export function slugifyText(value: string): string {
   return cleaned || "product";
 }
 
+export function importTitleKey(title: string): string {
+  return title.trim().slice(0, 300).trim().toLowerCase();
+}
+
 /**
  * Splits a cell containing one or more comma-separated image URLs or filenames.
  * Preserves internal commas inside Cloudinary transform segments while splitting between URLs/files.

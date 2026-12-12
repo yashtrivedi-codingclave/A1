@@ -9,10 +9,12 @@ import { ProductCard } from "@/components/product/product-card";
 import { CategoryTile } from "@/components/product/category-tile";
 import { SavingsBadge } from "@/components/brand/savings-badge";
 import { SloganBanner } from "@/components/sections/slogan-banner";
+import { HomeHeroSlides } from "@/components/sections/home-hero-slides";
+import { HOME_HERO_KEY, parseHeroSlides } from "@/lib/home-hero";
 import { cn } from "@/lib/utils";
 import {
   getCachedCategories, getCachedNewArrivals, getCachedDeals,
-  getCachedAvailablePallets, getCachedBusinessHours,
+  getCachedAvailablePallets, getCachedBusinessHours, getCachedSetting,
 } from "@/lib/cached";
 import type { ProductCardData } from "@/components/product/product-card";
 
@@ -25,15 +27,17 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   "use cache";
   cacheLife("minutes");
-  const [categories, newArrivals, activeDeals, openPallets, hoursRows] =
+  const [categories, newArrivals, activeDeals, openPallets, hoursRows, heroSetting] =
     await Promise.all([
       getCachedCategories(),
       getCachedNewArrivals(),
       getCachedDeals(),
       getCachedAvailablePallets(3),
       getCachedBusinessHours(),
+      getCachedSetting(HOME_HERO_KEY),
     ]);
   const storeStatus = getStoreStatus(hoursRows);
+  const heroSlides = parseHeroSlides(heroSetting?.value) ?? [];
 
   return (
     <>
@@ -145,6 +149,7 @@ export default async function HomePage() {
             </div>
 
             {/* ── Right: savings showcase ── */}
+            {heroSlides.length > 0 ? <HomeHeroSlides slides={heroSlides} /> : (
             <div className="relative flex flex-col gap-4 lg:pl-8" aria-hidden>
               {/* Big savings number */}
               <div className="rounded-2xl border border-[var(--navy-800)] bg-[var(--navy-900)] p-6">
@@ -183,6 +188,7 @@ export default async function HomePage() {
               </div>
             </div>
 
+            )}
           </div>
         </div>
       </section>

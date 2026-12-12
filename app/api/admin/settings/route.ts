@@ -4,6 +4,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { z } from "zod";
+import { HOME_HERO_KEY, parseHeroSlides } from "@/lib/home-hero";
 
 const schema = z.record(z.string(), z.string());
 
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
   }
 
   const hasOversizedValue = Object.entries(parsed.data).some(([key, value]) =>
-    value.length > (key === "theme.library" ? 50_000 : 2_000)
+    value.length > (key === "theme.library" ? 50_000 : key === HOME_HERO_KEY ? 16_000 : 2_000)
   );
   if (hasOversizedValue) {
     return NextResponse.json({ error: "Setting value is too long" }, { status: 422 });
@@ -35,6 +36,9 @@ export async function POST(req: Request) {
   const { logoUrl, faviconUrl } = parsed.data;
   if ([logoUrl, faviconUrl].some((value) => value && !isCloudinaryImageUrl(value))) {
     return NextResponse.json({ error: "Upload the logo and favicon to Cloudinary" }, { status: 422 });
+  }
+  if (Object.hasOwn(parsed.data, HOME_HERO_KEY) && !parseHeroSlides(parsed.data[HOME_HERO_KEY])) {
+    return NextResponse.json({ error: "Hero slides require valid Cloudinary images and image descriptions." }, { status: 422 });
   }
 
   // Upsert each setting

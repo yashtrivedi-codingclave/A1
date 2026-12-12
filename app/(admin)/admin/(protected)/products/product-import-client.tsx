@@ -11,6 +11,7 @@ import {
   MAX_IMAGES_PER_PRODUCT,
   parseProductSpreadsheetRows,
   slugifyText,
+  importTitleKey,
   type ParsedProductRow,
 } from "@/lib/product-import";
 import {
@@ -85,18 +86,19 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
       }
 
       // Check existing categories, explicit codes & explicit slugs in one lightweight JSON request
-      const explicitSlugs = [...new Set(parsedProducts.map((p) => p.slug).filter((s): s is string => Boolean(s)))];
+      const candidateSlugs = [...new Set(parsedProducts.map((p) => p.slug ?? slugifyText(p.title)))].filter(Boolean);
       const explicitCodes = [...new Set(parsedProducts.map((p) => p.productCode).filter((c): c is string => Boolean(c)))];
       const checkJson = await previewImport({
         mode: "preview",
-        slugs: explicitSlugs,
+        slugs: candidateSlugs,
+        titles: parsedProducts.map((p) => p.title),
         productCodes: explicitCodes,
       }).unwrap();
 
       const existingCategoryMap = checkJson?.existingCategories ?? {};
       const existingSlugSet = new Set(checkJson?.existingSlugs ?? []);
       const existingCodeSet = new Set(checkJson?.existingCodes ?? []);
-      const seenBatchCodes = new Set<string>();
+      const existingTitles = new Set(checkJson?.existingTitles ?? []);
       const newCategoryNames: string[] = [];
       const seenNewCats = new Set<string>();
 
@@ -104,10 +106,6 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
         const catKey = item.category.trim().toLowerCase();
         const existingCatName = existingCategoryMap[catKey];
         const isNewCategory = !existingCatName;
-        if (isNewCategory && !seenNewCats.has(catKey)) {
-          seenNewCats.add(catKey);
-          newCategoryNames.push(item.category);
-        }
 
         const urlImageCount = item.imageRefs.filter((r) => r.kind === "url").length;
         const filenameRefs = item.imageRefs.filter((r) => r.kind === "filename");
@@ -123,18 +121,29 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
           );
         }
 
-        const explicitSlugTaken = Boolean(item.slug && existingSlugSet.has(item.slug.toLowerCase()));
-        const explicitCodeConflict = Boolean(
-          item.productCode &&
-            (existingCodeSet.has(item.productCode) || seenBatchCodes.has(item.productCode)),
-        );
-        if (item.productCode) seenBatchCodes.add(item.productCode);
+        const slug = item.slug ?? slugifyText(item.title);
+        const titleKey = importTitleKey(item.title);
+        const titleTaken = existingTitles.has(titleKey);
+        const explicitSlugTaken = !slug || existingSlugSet.has(slug);
+        const explicitCodeConflict = Boolean(item.productCode && existingCodeSet.has(item.productCode));
+        const willSkip = titleTaken || explicitSlugTaken || explicitCodeConflict;
+        if (!willSkip) {
+          existingTitles.add(titleKey);
+          existingSlugSet.add(slug);
+          if (item.productCode) existingCodeSet.add(item.productCode);
+          if (isNewCategory && !seenNewCats.has(catKey)) {
+            seenNewCats.add(catKey);
+            newCategoryNames.push(item.category);
+          }
+        }
 
         const warning = explicitCodeConflict
           ? `Code "${item.productCode}" already exists — skipped.`
           : explicitSlugTaken
-            ? `Slug "${item.slug}" already exists — skipped.`
-            : missingFilenames.length > 0
+            ? "Slug is empty or already exists — skipped."
+            : titleTaken
+              ? "Title already exists — skipped."
+              : missingFilenames.length > 0
               ? `Missing local photo(s): ${missingFilenames.join(", ")}`
               : undefined;
 
@@ -154,7 +163,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
           urlImageCount,
           localImageCount: matchedLocal.length,
           embeddedImageCount,
-          willSkip: explicitSlugTaken || explicitCodeConflict,
+          willSkip,
           warning,
         };
       });
@@ -587,9 +596,12 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
         <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-[var(--border)] bg-white p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-bold text-sm">Preview ({preview.rows.length} valid products)</h3>
+              <h3 className="font-bold text-sm">Review before uploading</h3>
               <p className="text-xs text-[var(--muted-foreground)]">
-                {preview.totalRows} total rows read
+                {preview.rows.filter((r) => !r.willSkip).length} to add
+                {" · "}{preview.rows.filter((r) => r.willSkip).length} to skip
+                {" · "}{preview.totalRows - preview.rows.length} invalid rows
+                {" · "}{preview.errors.length} issues to review
                 {preview.newCategories.length > 0
                   ? ` · ${preview.newCategories.length} new ${preview.newCategories.length === 1 ? "category" : "categories"} (${preview.newCategories.join(", ")})`
                   : ""}
@@ -604,7 +616,7 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
               {importing ? (
                 <><Loader2 size={14} className="animate-spin" /> Importing…</>
               ) : (
-                `Import ${preview.rows.filter((r) => !r.willSkip).length} Products`
+                `Upload ${preview.rows.filter((r) => !r.willSkip).length} Products`
               )}
             </Button>
           </div>
@@ -612,10 +624,10 @@ export function ProductImportClient({ onImported }: { onImported?: () => void } 
           {preview.errors.length > 0 && (
             <div className="rounded bg-amber-50 border border-amber-200 p-2.5">
               <p className="text-xs font-semibold text-amber-800 mb-1">
-                Warnings ({preview.errors.length})
+                Errors and warnings ({preview.errors.length})
               </p>
               <ul className="text-xs text-amber-700 space-y-0.5 max-h-24 overflow-y-auto">
-                {preview.errors.slice(0, 10).map((err, idx) => (
+                {preview.errors.map((err, idx) => (
                   <li key={idx}>{err}</li>
                 ))}
               </ul>
