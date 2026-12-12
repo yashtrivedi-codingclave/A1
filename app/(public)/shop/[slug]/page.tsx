@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { cloudinarySrcOrNull, storefrontImages } from "@/lib/storefront-images";
+import { cloudinarySrcOrNull } from "@/lib/storefront-images";
 import { getCachedProduct, getCachedRelatedProducts, getCachedProductReviews } from "@/lib/cached";
 import { PriceTag } from "@/components/brand/price-tag";
 import { SavingsBadge } from "@/components/brand/savings-badge";
@@ -13,6 +13,7 @@ import { MapPin, Phone, Package, AlertTriangle } from "lucide-react";
 import { ReserveButton } from "@/components/product/reserve-button";
 import { ReviewForm } from "@/components/product/review-form";
 import { WishlistToggle } from "@/components/product/wishlist-toggle";
+import { ProductGallery } from "@/components/product/product-gallery";
 import { ShareButton } from "@/components/product/share-button";
 
 interface Props {
@@ -53,7 +54,9 @@ export default async function ProductPage({ params }: Props) {
     getCachedProductReviews(product.id),
   ]);
 
-  const images = product.images.filter((img) => cloudinarySrcOrNull(img.url));
+  const images = [...new Map(product.images
+    .filter((image) => cloudinarySrcOrNull(image.url))
+    .map((image) => [image.url, image])).values()];
   const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://a1liquidation.com";
 
   const jsonLd = {
@@ -103,39 +106,7 @@ export default async function ProductPage({ params }: Props) {
       </nav>
 
       <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
-        {/* Images */}
-        <div className="flex flex-col gap-3">
-          <div className="relative aspect-square overflow-hidden rounded-[var(--radius-lg)] bg-[var(--silver-100)]">
-            {images[0] ? (
-              <Image
-                src={images[0].url}
-                alt={images[0].alt ?? product.title}
-                fill
-                sizes="(max-width:768px) 100vw, 50vw"
-                className="object-cover"
-                priority
-              />
-            ) : (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <Image src={storefrontImages.placeholder} alt="" width={96} height={96} unoptimized className="w-24 h-24 opacity-20" />
-              </div>
-            )}
-            {product.isNewArrival && (
-              <span className="absolute top-3 left-3 rounded bg-[var(--navy-900)] px-2 py-1 text-xs font-bold text-white uppercase">
-                New Arrival
-              </span>
-            )}
-          </div>
-          {images.length > 1 && (
-            <div className="flex gap-2 overflow-x-auto">
-              {images.slice(1).map((img, i) => (
-                <div key={i} className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[var(--silver-100)]">
-                  <Image src={img.url} alt={img.alt ?? `${product.title} ${i + 2}`} fill className="object-cover" />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <ProductGallery key={product.id} images={images.map(({ url, alt }) => ({ url, alt }))} title={product.title} isNewArrival={product.isNewArrival} />
 
         {/* Details */}
         <div className="flex flex-col gap-5">

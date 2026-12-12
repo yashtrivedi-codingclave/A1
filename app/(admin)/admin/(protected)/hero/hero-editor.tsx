@@ -100,7 +100,9 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
               return (
                 <div key={variant.key} className="min-w-0 space-y-2">
                   <div className={`relative ${variant.ratio} overflow-hidden rounded-lg bg-[var(--muted)]`}>
-                    {source ? <Image src={source} alt={slide.alt} fill sizes="(min-width: 768px) 420px, 100vw" className="object-cover" /> : (
+                    {source ? <Image src={source} alt={slide.alt} fill sizes="(min-width: 768px) 420px, 100vw"
+                      className={variant.key === "desktop" ? "object-cover object-[center_25%]"
+                        : slide.mobile ? "object-cover" : "object-cover object-[89%_center]"} /> : (
                       <span className="absolute inset-0 grid place-items-center text-sm text-[var(--muted-foreground)]">{variant.label}</span>
                     )}
                   </div>
@@ -130,7 +132,7 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
           <label className="flex flex-col gap-1 text-sm font-medium">
             Banner headline (optional)
             <input value={slide.headline ?? ""} maxLength={55} disabled={busy}
-              placeholder="Adds a headline and Shop now link to the center"
+              placeholder="Adds a headline over the artwork"
               onChange={(event) => update(slide.id, { headline: event.target.value || undefined })}
               className="h-9 rounded border border-[var(--border)] px-3" />
           </label>

@@ -53,7 +53,7 @@ function LivePreview({
           Hero Section
         </span>
         <h3 className="font-bold text-lg text-white leading-tight">Say NO to Retail Prices.</h3>
-        <p className="text-xs text-white/70">50% to 80% discounted inventory arrives every week.</p>
+        <p className="text-xs text-white/70">New inventory arrives every week.</p>
       </div>
       {/* Page body preview */}
       <div className="p-4 flex flex-col gap-3" style={{ background: "var(--b)" }}>

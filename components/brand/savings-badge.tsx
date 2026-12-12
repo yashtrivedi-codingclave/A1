@@ -8,7 +8,7 @@ interface SavingsBadgeProps {
 }
 
 export function SavingsBadge({ retail, a1, className }: SavingsBadgeProps) {
-  const { pct, amount } = calcSavings(retail, a1);
+  const { pct } = calcSavings(retail, a1);
   if (pct <= 0) return null;
 
   return (

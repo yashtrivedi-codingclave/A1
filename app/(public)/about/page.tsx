@@ -64,7 +64,7 @@ export default async function AboutPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[
               { icon: Package, title: "Individual Products", text: "Browse our floor for individual items to buy." },
-              { icon: Star, title: "New Arrivals Every Week", text: "Fresh inventory arrives every week from Home Depot, Costco, Target & Amazon and many more — 50% to 80% off retail." },
+              { icon: Star, title: "New Arrivals Every Week", text: "Fresh inventory arrives every week from Home Depot, Costco, Target & Amazon and many more." },
               { icon: MapPin, title: "Pallet Sales", text: "Buy full pallets for resale or personal use at wholesale prices." },
               { icon: Clock, title: "Bin Sales", text: "Three price-range bins — $0–$5, $5–$10, and $10–$15. Dig in and find great deals." },
             ].map(({ icon: Icon, title, text }) => (

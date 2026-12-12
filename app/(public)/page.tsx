@@ -135,7 +135,7 @@ export default async function HomePage() {
           <SectionHeading
             eyebrow=""
             title="Pallet Sales"
-            subtitle="Buy in bulk from Home Depot, Costco, Target, Amazon and many more — 50% to 80% off retail. New inventory arrives every week."
+            subtitle="Buy in bulk from Home Depot, Costco, Target, Amazon and many more. New inventory arrives every week."
             className="text-white [--foreground:white] [--muted-foreground:rgba(255,255,255,0.6)]"
           />
 
@@ -154,11 +154,9 @@ export default async function HomePage() {
                     {p.unitCount} units
                     {p.a1Price != null && ` · A1LB price available`}
                   </p>
-                  <SavingsBadge
-                    retail={p.totalRetail ?? 0}
-                    a1={p.a1Price ?? 0}
-                    className="mt-3"
-                  />
+                  {p.totalRetail != null && p.a1Price != null && (
+                    <SavingsBadge retail={p.totalRetail} a1={p.a1Price} className="mt-3" />
+                  )}
                 </div>
               ))}
             </div>
@@ -166,7 +164,7 @@ export default async function HomePage() {
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
               {[
                 { label: "New Inventory", value: "Every Week", sub: "Fresh pallets weekly" },
-                { label: "Wholesale Savings", value: "50% to 80%", sub: "Off original retail price" },
+                { label: "Wholesale Savings", value: "Pallet Pricing", sub: "See the price on each listed pallet" },
                 { label: "Sources", value: "Major Retailers", sub: "Home Depot, Costco, Target, Amazon & more" },
               ].map(({ label, value, sub }) => (
                 <div key={label} className="rounded-[var(--radius)] border border-white/10 bg-white/5 p-5 text-left">
@@ -207,7 +205,7 @@ export default async function HomePage() {
                 Icon: RefreshCw,
                 step: "01",
                 title: "Fresh Inventory Every Week",
-                body: "New merchandise arrives every week from Home Depot, Costco, Target & Amazon and many more — 50% to 80% off retail, something new every week.",
+                body: "New merchandise arrives every week from Home Depot, Costco, Target & Amazon and many more.",
                 iconBg: "bg-red-50",
                 iconColor: "text-[var(--red-600)]",
                 stepColor: "text-[var(--red-600)]",
@@ -217,7 +215,7 @@ export default async function HomePage() {
                 Icon: BadgePercent,
                 step: "02",
                 title: "Deep Discounts",
-                body: "Everything is priced 50% to 80% below retail. Open-box electronics, household goods, and more.",
+                body: "Compare each A1 price with the listed retail price. Open-box electronics, household goods, and more.",
                 iconBg: "bg-amber-50",
                 iconColor: "text-amber-600",
                 stepColor: "text-amber-600",

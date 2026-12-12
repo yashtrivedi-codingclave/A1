@@ -4,7 +4,7 @@ import { cloudinarySrcOrNull, storefrontImages } from "@/lib/storefront-images";
 import { PriceTag } from "@/components/brand/price-tag";
 import { ConditionBadge } from "@/components/brand/condition-badge";
 import { WishlistToggle } from "@/components/product/wishlist-toggle";
-import { cn } from "@/lib/utils";
+import { calcSavings, cn } from "@/lib/utils";
 import type { SavedProduct } from "@/lib/wishlist";
 
 type Decimal = { toNumber(): number; toString(): string };
@@ -36,19 +36,12 @@ function asNumber(value: Decimal | number | null | undefined): number | null {
   return Number(value);
 }
 
-function pct(retail: Decimal | number, a1: Decimal | number) {
-  const r = asNumber(retail) ?? 0;
-  const a = asNumber(a1) ?? 0;
-  if (!r || r <= a) return null;
-  return Math.round(((r - a) / r) * 100);
-}
-
 export function ProductCard({ product, className, imagePriority = false }: ProductCardProps) {
   const imgSrc = cloudinarySrcOrNull(product.images?.[0]?.url);
   const imgAlt = product.images?.[0]?.alt && product.images[0].alt !== product.title
     ? product.images[0].alt
     : "";
-  const saving = product.retailPrice != null ? pct(product.retailPrice, product.a1Price) : null;
+  const saving = product.retailPrice != null ? calcSavings(product.retailPrice, product.a1Price).pct : 0;
   const savedItem: SavedProduct = {
     id: product.id,
     slug: product.slug,
@@ -115,7 +108,7 @@ export function ProductCard({ product, className, imagePriority = false }: Produ
             )}
           </div>
 
-          {saving != null && saving > 0 && (
+          {saving > 0 && (
             <span className="absolute top-2.5 right-14 rounded-lg bg-[var(--red-600)] px-2.5 py-1 text-[11px] font-black text-white shadow-md leading-none">
               SAVE {saving}%
             </span>

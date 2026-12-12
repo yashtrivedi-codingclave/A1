@@ -17,7 +17,7 @@ import type { ProductCardData } from "@/components/product/product-card";
 
 export const metadata: Metadata = {
   title: "Deals & Specials",
-  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. New inventory arrives every week from Home Depot, Costco, Target & Amazon and many more — 50% to 80% off retail.",
+  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. New inventory arrives every week from Home Depot, Costco, Target & Amazon and many more.",
 };
 
 const BIN_TIERS = [
@@ -184,9 +184,7 @@ export default async function DealsPage() {
                   const hasDealPrice = dealPrice != null;
                   const cardProduct = {
                     ...product,
-                    // show deal price as the sale price; original a1Price becomes the "retail" so the % off badge shows
                     a1Price: hasDealPrice ? dealPrice : product.a1Price,
-                    retailPrice: hasDealPrice ? product.a1Price : product.retailPrice,
                   };
                   return (
                     <div key={id} className="relative">
@@ -291,11 +289,11 @@ export default async function DealsPage() {
                   )}
                 </div>
                 <p className="text-sm text-white/60 leading-relaxed max-w-lg">
-                  Buy full pallets from Home Depot, Costco, Target & Amazon and many more — 50% to 80% off retail.
+                  Buy full pallets from Home Depot, Costco, Target & Amazon and many more.
                   New pallet inventory arrives every week. Perfect for resellers and bulk buyers.
                 </p>
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {["50% to 80% off retail", "New inventory every week", "Full manifests", "No license required"].map((tag) => (
+                  {["New inventory every week", "Full manifests", "No license required"].map((tag) => (
                     <span key={tag} className="rounded-full border border-white/15 px-3 py-1 text-xs text-white/50 font-medium">
                       {tag}
                     </span>
@@ -310,7 +308,7 @@ export default async function DealsPage() {
               <div className="shrink-0 text-right hidden sm:block">
                 <p className="text-xs font-bold uppercase tracking-widest text-white/30 mb-1">Wholesale savings</p>
                 <p className="font-display font-black text-white leading-none text-5xl">
-                  50% to 80<span className="text-[var(--red-500)]">%</span>
+                  Pallet pricing
                 </p>
                 <p className="text-xs text-white/40 mt-1">off retail</p>
               </div>
@@ -322,7 +320,7 @@ export default async function DealsPage() {
         <section className="rounded-[var(--radius-xl)] bg-[var(--navy-900)] text-white px-6 py-10 sm:px-10">
           <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 text-center">
             {[
-              { icon: Star,       stat: "50% to 80%",         label: "Off retail prices" },
+              { icon: Star,       stat: "Retail Comparison", label: "On individual listings" },
               { icon: ShoppingBag, stat: "Every Week",    label: "Fresh inventory arrives" },
               { icon: Bell,       stat: "Open To All",    label: "Everyone is welcome" },
             ].map(({ icon: Icon, stat, label }) => (

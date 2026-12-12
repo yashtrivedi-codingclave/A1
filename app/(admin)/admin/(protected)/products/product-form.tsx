@@ -209,11 +209,11 @@ export function ProductForm({ productId, initialData, categories }: ProductFormP
             id="productCode"
             value={productCode}
             onChange={(e) => setProductCode(e.target.value)}
-            placeholder="Auto (e.g. A1LB-0156)"
+            placeholder="SKU, Item #, TCIN, or auto-generated"
             className="font-mono uppercase"
           />
           <span className="text-[11px] text-[var(--muted-foreground)]">
-            Hidden from public site. Leave blank to auto-generate.
+            Use the retailer identifier when available. Leave blank to auto-generate a unique internal code.
           </span>
         </div>
         <div className="flex flex-col gap-1.5">

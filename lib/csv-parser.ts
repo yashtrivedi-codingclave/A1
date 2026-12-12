@@ -7,7 +7,7 @@
  */
 
 import Papa from "papaparse";
-import { parseCurrencyString } from "./utils";
+import { calcSavings, parseCurrencyString } from "./utils";
 
 export type RawRow = {
   itemNumber: string;
@@ -145,7 +145,6 @@ export function palletTotals(rows: RawRow[]): {
   const unitCount = rows.reduce((s, r) => s + r.qty, 0);
   const totalRetail = rows.reduce((s, r) => s + r.retailPrice * r.qty, 0);
   const totalA1 = rows.reduce((s, r) => s + r.a1Price * r.qty, 0);
-  const savingsPct =
-    totalRetail > 0 ? Math.round(((totalRetail - totalA1) / totalRetail) * 100) : 0;
+  const { pct: savingsPct } = calcSavings(totalRetail, totalA1);
   return { unitCount, totalRetail, totalA1, savingsPct };
 }

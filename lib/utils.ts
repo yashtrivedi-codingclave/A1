@@ -29,8 +29,11 @@ export function calcSavings(
 ): { amount: number; pct: number } {
   const r = typeof retail === "number" ? retail : Number(retail.toString());
   const a = typeof a1 === "number" ? a1 : Number(a1.toString());
-  const amount = Math.max(0, r - a);
-  const pct = r > 0 ? Math.round((amount / r) * 100) : 0;
+  if (!Number.isFinite(r) || !Number.isFinite(a) || r <= 0 || a < 0 || a >= r) {
+    return { amount: 0, pct: 0 };
+  }
+  const amount = Math.round((r - a) * 100) / 100;
+  const pct = Math.min(a === 0 ? 100 : 99, Math.round((amount / r) * 100));
   return { amount, pct };
 }
 
