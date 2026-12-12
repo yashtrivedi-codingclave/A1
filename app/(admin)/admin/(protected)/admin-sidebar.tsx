@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Package, Tags, Archive,
   Tag, Users, MessageSquare, Star, Image,
   Settings, FileText, LogOut, Palette, CalendarCheck, Clock,
-  X,
+  Mail, Printer, X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { signOut } from "next-auth/react";
@@ -16,12 +16,14 @@ const NAV = [
   { href: "/admin",              label: "Dashboard",     Icon: LayoutDashboard,  exact: true },
   { href: "/admin/products",     label: "Products",      Icon: Package },
   { href: "/admin/categories",   label: "Categories",    Icon: Tags },
+  { href: "/admin/labels",       label: "Print Labels",  Icon: Printer },
   { href: "/admin/faq",          label: "FAQs",          Icon: MessageSquare },
   { href: "/admin/pallets",      label: "Pallets",       Icon: Archive },
   { href: "/admin/deals",        label: "Deals",         Icon: Tag },
   { href: "/admin/reservations", label: "Reservations",  Icon: CalendarCheck, badgeKey: "reservations" as const },
   { href: "/admin/leads",        label: "Leads",         Icon: MessageSquare, badgeKey: "leads" as const },
   { href: "/admin/reviews",      label: "Reviews",       Icon: Star, badgeKey: "reviews" as const },
+  { href: "/admin/newsletter",   label: "Newsletter",    Icon: Mail },
   { href: "/admin/media",        label: "Media",         Icon: Image },
   { href: "/admin/hero",         label: "Homepage Hero", Icon: Image },
   { href: "/admin/users",        label: "Users",         Icon: Users },

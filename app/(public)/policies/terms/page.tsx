@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { AlertTriangle } from "lucide-react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/policies/terms" },
   title: "Terms & Conditions | A1 Liquidation & Bargain Outlet",
   description: "Terms and Conditions for shopping at A1 Liquidation & Bargain Outlet.",
 };
@@ -14,7 +16,7 @@ export default function TermsPage() {
         <div className="mx-auto max-w-3xl px-4 sm:px-6">
           <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">Legal</p>
           <h1 className="font-display text-3xl font-black text-white sm:text-4xl">Terms &amp; Conditions</h1>
-          <p className="mt-2 text-sm text-white/50">Last updated: December 2024</p>
+          <p className="mt-2 text-sm text-white/50">Last updated: December 2026</p>
         </div>
       </div>
 
@@ -34,6 +36,9 @@ export default function TermsPage() {
               <li>• All sales are <strong>final</strong>.</li>
               <li>• Items are sold <strong>as-is</strong> — please inspect before purchasing.</li>
             </ul>
+            <p className="mt-3 text-xs text-[var(--red-600)]/90">
+              See the full <Link href="/policies/refund-cancellation" className="font-semibold underline">Refund &amp; Cancellation Policy</Link>.
+            </p>
           </div>
 
           <section>

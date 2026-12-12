@@ -1,105 +1,95 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { CookieSettingsButton } from "@/components/legal/cookie-settings-button";
+import { LegalPage, LegalSection } from "@/components/legal/legal-page";
+import { BUSINESS, LEGAL_LINKS } from "@/lib/legal";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/policies/privacy" },
   title: "Privacy Policy | A1 Liquidation & Bargain Outlet",
   description: "Privacy Policy for A1 Liquidation & Bargain Outlet.",
 };
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-[var(--background)]">
-      {/* Header */}
-      <div className="bg-[var(--navy-900)] py-14">
-        <div className="mx-auto max-w-3xl px-4 sm:px-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-white/40 mb-3">Legal</p>
-          <h1 className="font-display text-3xl font-black text-white sm:text-4xl">Privacy Policy</h1>
-          <p className="mt-2 text-sm text-white/50">Last updated: December 2024</p>
-        </div>
-      </div>
+    <LegalPage
+      title="Privacy Policy"
+      current={LEGAL_LINKS.privacy}
+      intro={`This policy explains what personal information ${BUSINESS.name} collects through this website, why we collect it and the choices you have.`}
+    >
+      <LegalSection title="1. Information We Collect">
+        <p>We collect information only when you choose to give it to us, for example when you:</p>
+        <ul>
+          <li>send a message through the contact form (name, email, phone, subject and message),</li>
+          <li>reserve an item (name, email, phone and optional notes),</li>
+          <li>join a pallet alert list (name, email and phone), or</li>
+          <li>write a product review (name and review text).</li>
+        </ul>
+        <p>
+          If you allow analytics or marketing cookies, we and our providers also collect technical data such as browser type, device, pages viewed and approximate location.
+        </p>
+      </LegalSection>
 
-      {/* Content */}
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 py-14 prose prose-neutral">
-        <div className="space-y-10 text-[var(--foreground)]">
+      <LegalSection title="2. Why We Use Your Information & Legal Basis">
+        <ul>
+          <li><strong>To respond to you and handle your reservation or request.</strong> You give this information and agree to us using it for that purpose when you tick the consent box on the form.</li>
+          <li><strong>To send pallet or availability alerts</strong> you asked for.</li>
+          <li><strong>To moderate and publish reviews.</strong></li>
+          <li><strong>To improve the website</strong> through analytics, only if you accept analytics cookies.</li>
+          <li><strong>To advertise and measure ads</strong>, only if you accept marketing cookies.</li>
+        </ul>
+      </LegalSection>
 
-          <section>
-            <h2 className="font-display text-xl font-black text-[var(--navy-900)] mb-3">1. Information We Collect</h2>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              When you visit our store or website, we may collect basic contact information such as your name, phone number, and email address — only when you voluntarily provide it (for example, when making a reservation or contacting us).
-            </p>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed mt-3">
-              Our website may also collect standard technical data such as browser type, pages visited, and time spent on the site through analytics tools.
-            </p>
-          </section>
+      <LegalSection title="3. Consent">
+        <p>
+          Every form on this website asks you to confirm that you have read this Privacy Policy, our <Link href={LEGAL_LINKS.terms}>Terms &amp; Conditions</Link> and our <Link href={LEGAL_LINKS.refund}>Refund &amp; Cancellation Policy</Link>. We cannot process the form without that confirmation. You can withdraw your consent at any time by contacting us, and we will delete your information unless the law requires us to keep it.
+        </p>
+      </LegalSection>
 
-          <section>
-            <h2 className="font-display text-xl font-black text-[var(--navy-900)] mb-3">2. How We Use Your Information</h2>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">We use the information we collect to:</p>
-            <ul className="list-disc list-inside text-sm text-[var(--muted-foreground)] leading-relaxed space-y-1 mt-2">
-              <li>Respond to your inquiries and reservation requests</li>
-              <li>Provide in-store customer service</li>
-              <li>Improve our website and store experience</li>
-              <li>Send updates about store hours, inventory, or promotions (only if you opt in)</li>
-            </ul>
-          </section>
+      <LegalSection title="4. Sharing Your Information">
+        <p>
+          We do not sell or rent your personal information. We share it only with service providers who help us run the website and store (for example hosting, database, email delivery and, if you allow them, analytics and advertising tools) or when the law requires it.
+        </p>
+      </LegalSection>
 
-          <section>
-            <h2 className="font-display text-xl font-black text-[var(--navy-900)] mb-3">3. Sharing Your Information</h2>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              We do not sell, rent, or share your personal information with third parties for marketing purposes. We may share information only as required by law or to operate our business (e.g., email service providers).
-            </p>
-          </section>
+      <LegalSection title="5. How Long We Keep It">
+        <p>
+          We keep enquiries, reservations and alert-list details only as long as needed for the purpose above or as required by law, and then delete or anonymise them.
+        </p>
+      </LegalSection>
 
-          <section>
-            <h2 className="font-display text-xl font-black text-[var(--navy-900)] mb-3">4. Data Security</h2>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              We take reasonable steps to protect the information you provide. However, no method of electronic storage is 100% secure. We cannot guarantee absolute security.
-            </p>
-          </section>
+      <LegalSection title="6. Cookies">
+        <p>
+          We use strictly necessary cookies to run the site. Analytics and marketing cookies are set only with your permission. See our <Link href={LEGAL_LINKS.cookies}>Cookie Policy</Link> for details.
+        </p>
+        <p>
+          <CookieSettingsButton className="rounded-lg bg-[var(--navy-900)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
+            Change my cookie settings
+          </CookieSettingsButton>
+        </p>
+      </LegalSection>
 
-          <section>
-            <h2 className="font-display text-xl font-black text-[var(--navy-900)] mb-3">5. Cookies</h2>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              Our website may use cookies to improve your browsing experience. You can disable cookies in your browser settings at any time.
-            </p>
-          </section>
+      <LegalSection title="7. Data Security">
+        <p>
+          We take reasonable steps to protect your information. However, no method of electronic transmission or storage is completely secure, so we cannot guarantee absolute security.
+        </p>
+      </LegalSection>
 
-          <section>
-            <h2 className="font-display text-xl font-black text-[var(--navy-900)] mb-3">6. Your Rights</h2>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              You may request to access, update, or delete any personal information we hold about you at any time by contacting us at{" "}
-              <a href="mailto:info@a1liquadationusa.com" className="text-[var(--red-600)] underline">
-                info@a1liquadationusa.com
-              </a>.
-            </p>
-          </section>
+      <LegalSection title="8. Your Rights">
+        <p>
+          You may ask to access, correct or delete the personal information we hold about you, or to stop receiving alerts, by emailing <a href={`mailto:${BUSINESS.email}`}>{BUSINESS.email}</a>. Depending on where you live, you may have additional privacy rights, such as to know what we collect or to opt out of its sale or sharing. We do not sell your personal information.
+        </p>
+      </LegalSection>
 
-          <section>
-            <h2 className="font-display text-xl font-black text-[var(--navy-900)] mb-3">7. Changes to This Policy</h2>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              We may update this Privacy Policy from time to time. Any changes will be posted on this page with an updated date. Continued use of our website after changes are posted constitutes acceptance of those changes.
-            </p>
-          </section>
+      <LegalSection title="9. Children">
+        <p>This website is not directed to children under 13 and we do not knowingly collect their personal information.</p>
+      </LegalSection>
 
-          <section>
-            <h2 className="font-display text-xl font-black text-[var(--navy-900)] mb-3">8. Contact Us</h2>
-            <p className="text-sm text-[var(--muted-foreground)] leading-relaxed">
-              If you have any questions about this Privacy Policy, please contact us:
-            </p>
-            <div className="mt-3 rounded-xl border border-[var(--border)] bg-[var(--muted)] p-5 text-sm text-[var(--muted-foreground)] space-y-1">
-              <p className="font-semibold text-[var(--foreground)]">A1 Liquidation &amp; Bargain Outlet</p>
-              <p>2807 Lower Wetumpka Rd, Montgomery, AL 36110</p>
-              <p>
-                Email:{" "}
-                <a href="mailto:info@a1liquadationusa.com" className="text-[var(--red-600)]">
-                  info@a1liquadationusa.com
-                </a>
-              </p>
-              <p>Phone: (334) 239-7069</p>
-            </div>
-          </section>
-
-        </div>
-      </div>
-    </div>
+      <LegalSection title="10. Changes to This Policy">
+        <p>
+          We may update this Privacy Policy from time to time. Changes will be posted on this page with a new date. Continuing to use the website after a change means you accept the updated policy.
+        </p>
+      </LegalSection>
+    </LegalPage>
   );
 }

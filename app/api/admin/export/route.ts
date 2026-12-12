@@ -42,6 +42,22 @@ export async function GET(request: Request) {
     const data = await prisma.lead.findMany({ where, orderBy: { createdAt: "desc" }, take: 10_000 });
     headers = ["id", "createdAt", "type", "status", "name", "email", "phone", "message", "notes"];
     rows = data.map((lead) => ({ ...lead, createdAt: lead.createdAt }));
+  } else if (type === "subscribers") {
+    const where = {
+      ...(status === "active" ? { unsubscribedAt: null } : status === "unsubscribed" ? { unsubscribedAt: { not: null } } : {}),
+      ...(q ? { email: { contains: q, mode: "insensitive" as const } } : {}),
+    };
+    const data = await prisma.subscriber.findMany({ where, orderBy: { createdAt: "desc" }, take: 50_000 });
+    headers = ["id", "email", "status", "source", "consent", "createdAt", "unsubscribedAt"];
+    rows = data.map((subscriber) => ({
+      id: subscriber.id,
+      email: subscriber.email,
+      status: subscriber.unsubscribedAt ? "unsubscribed" : "subscribed",
+      source: subscriber.source,
+      consent: subscriber.consent,
+      createdAt: subscriber.createdAt,
+      unsubscribedAt: subscriber.unsubscribedAt,
+    }));
   } else if (type === "reservations") {
     const where = status && ["PENDING", "FULFILLED", "CANCELLED", "EXPIRED"].includes(status)
       ? { status: status as "PENDING" | "FULFILLED" | "CANCELLED" | "EXPIRED" }
@@ -96,7 +112,7 @@ export async function GET(request: Request) {
       updatedAt: product.updatedAt,
     }));
   } else {
-    return NextResponse.json({ error: "Choose leads, reservations, or products." }, { status: 400 });
+    return NextResponse.json({ error: "Choose leads, reservations, subscribers, or products." }, { status: 400 });
   }
 
   const date = new Date().toISOString().slice(0, 10);

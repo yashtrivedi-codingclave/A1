@@ -14,13 +14,22 @@ import type { ProductCardData } from "@/components/product/product-card";
 
 export async function generateMetadata({ searchParams }: ShopPageProps): Promise<Metadata> {
   const { category, sort, q } = await searchParams;
-  const isFiltered = !!(category || sort || q);
-  const canonical = isFiltered ? "/shop" : "/shop";
+  const activeCategory = category
+    ? await prisma.category.findFirst({ where: { slug: category, isActive: true }, select: { name: true, slug: true } }).catch(() => null)
+    : null;
+  // Category pages are real landing pages and stay indexable; sorted/search/unknown-category URLs are duplicates.
+  const isDuplicateView = Boolean((sort && sort !== "newest") || q?.trim() || (category && !activeCategory));
+  const canonical = activeCategory ? `/shop?category=${activeCategory.slug}` : "/shop";
+  const title = activeCategory ? `${activeCategory.name} Deals in Montgomery, AL` : "Shop Liquidation & Bargain Deals";
+  const description = activeCategory
+    ? `Shop ${activeCategory.name.toLowerCase()} at A1 Liquidation & Bargain Outlet in Montgomery, AL. Compare retail price vs. our price, reserve online and pay in store.`
+    : "Browse overstock, open-box and clearance products at A1 Liquidation & Bargain Outlet in Montgomery, AL. See retail price vs. our price, reserve online and pay in store.";
   return {
-    title: "Shop",
-    description: "Browse all products at A1 Liquidation & Bargain Outlet.",
+    title,
+    description,
     alternates: { canonical },
-    robots: isFiltered ? { index: false, follow: true } : undefined,
+    openGraph: { title, description, url: canonical },
+    robots: isDuplicateView ? { index: false, follow: true } : undefined,
   };
 }
 

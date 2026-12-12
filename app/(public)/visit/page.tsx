@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Visit Us",
   description:
     "Find A1 Liquidation & Bargain Outlet at 2807 Lower Wetumpka Rd, Montgomery, AL 36110. Store hours and directions.",
+  alternates: { canonical: "/visit" },
 };
 
 const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];

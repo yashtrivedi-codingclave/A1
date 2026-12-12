@@ -17,9 +17,10 @@ import {
 import type { ProductCardData } from "@/components/product/product-card";
 
 export const metadata: Metadata = {
-  title: "A1 Liquidation & Bargain Outlet | Montgomery, AL",
+  title: { absolute: "A1 Liquidation & Bargain Outlet | Discount Liquidation Store in Montgomery, AL" },
   description:
-    "Shop More. Spend Less. Save Plenty. Big savings on household goods, electronics and more in Montgomery, AL.",
+    "Shop More. Spend Less. Save Plenty. Overstock, open-box and clearance household goods, electronics and tools at deep discounts, plus wholesale pallets in Montgomery, AL.",
+  alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {

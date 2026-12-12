@@ -6,7 +6,8 @@ import { getCachedSetting } from "@/lib/cached";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Get in touch with A1 Liquidation & Bargain Outlet.",
+  description: "Contact A1 Liquidation & Bargain Outlet in Montgomery, AL. Call (334) 239-7069, email us or send a message about products, pallets and store hours.",
+  alternates: { canonical: "/contact" },
 };
 
 export default async function ContactPage() {

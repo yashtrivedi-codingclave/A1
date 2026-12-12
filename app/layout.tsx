@@ -6,8 +6,10 @@ import "./globals.css";
 import { ThemeInjector } from "@/components/theme-injector";
 import { GoogleAnalytics, GoogleTagManager, MetaPixel } from "@/components/analytics";
 import { ScrollToTop } from "@/components/layout/scroll-to-top";
+import { ConsentGate } from "@/components/legal/consent-gate";
 import { StoreProvider } from "@/components/providers/store-provider";
 import { prisma } from "@/lib/prisma";
+import { SITE_DESCRIPTION, SITE_NAME, extractVerificationToken } from "@/lib/seo";
 import {
   cloudinaryFaviconUrl,
   resolveBrandFavicon,
@@ -42,7 +44,7 @@ const inter = Inter({
 const getBrandIcons = unstable_cache(
   () =>
     prisma.setting
-      .findMany({ where: { key: { in: ["faviconUrl", "logoUrl"] } } })
+      .findMany({ where: { key: { in: ["faviconUrl", "logoUrl", "googleSiteVerification", "bingSiteVerification"] } } })
       .catch(() => []),
   ["favicon"],
   { revalidate: 3600, tags: ["favicon"] }
@@ -54,6 +56,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const source = resolveBrandFavicon(settings.logoUrl, settings.faviconUrl);
   const icon = cloudinaryFaviconUrl(source, 64);
   const apple = cloudinaryFaviconUrl(source, 180);
+  const googleToken = extractVerificationToken(settings.googleSiteVerification);
+  const bingToken = extractVerificationToken(settings.bingSiteVerification);
 
   return {
     metadataBase: new URL(
@@ -63,14 +67,15 @@ export async function generateMetadata(): Promise<Metadata> {
       default: "A1 Liquidation & Bargain Outlet | Montgomery, AL",
       template: "%s | A1 Liquidation & Bargain Outlet",
     },
-    description:
-      "Shop More. Spend Less. Save Plenty. Your local destination for big savings on household goods, electronics and more in Montgomery, AL.",
+    description: SITE_DESCRIPTION,
     keywords: [
       "liquidation store Montgomery AL",
       "bargain outlet Alabama",
-      "discount shopping Montgomery",
-      "pallet sales Alabama",
+      "discount store Montgomery",
+      "liquidation pallets Alabama",
+      "overstock and open box deals",
       "clearance store Prattville",
+      "Home Depot Target Costco Amazon liquidation",
       "A1 Liquidation",
     ],
     openGraph: {
@@ -88,7 +93,18 @@ export async function generateMetadata(): Promise<Metadata> {
       description: "Say No To Retail Prices. Shop smart. Save more.",
       images: [storefrontImages.social],
     },
-    robots: { index: true, follow: true },
+    applicationName: SITE_NAME,
+    category: "shopping",
+    formatDetection: { telephone: true, address: true, email: true },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+    },
+    verification: {
+      ...(googleToken ? { google: googleToken } : {}),
+      ...(bingToken ? { other: { "msvalidate.01": bingToken } } : {}),
+    },
     icons: {
       icon: [
         { url: icon, type: "image/png", sizes: "64x64" },
@@ -114,9 +130,10 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-svh flex-col bg-[var(--background)] text-[var(--foreground)] antialiased">
         <Suspense fallback={null}><ThemeInjector /></Suspense>
-        {GA_ID  && <Suspense fallback={null}><GoogleAnalytics gaId={GA_ID} /></Suspense>}
-        {GTM_ID && <Suspense fallback={null}><GoogleTagManager gtmId={GTM_ID} /></Suspense>}
-        {META_PIXEL_ID && <Suspense fallback={null}><MetaPixel pixelId={META_PIXEL_ID} /></Suspense>}
+        {/* Tracking scripts load only after the visitor allows that cookie category. */}
+        {GA_ID  && <ConsentGate category="analytics"><Suspense fallback={null}><GoogleAnalytics gaId={GA_ID} /></Suspense></ConsentGate>}
+        {GTM_ID && <ConsentGate category="analytics"><Suspense fallback={null}><GoogleTagManager gtmId={GTM_ID} /></Suspense></ConsentGate>}
+        {META_PIXEL_ID && <ConsentGate category="marketing"><Suspense fallback={null}><MetaPixel pixelId={META_PIXEL_ID} /></Suspense></ConsentGate>}
         <Suspense fallback={null}><ScrollToTop /></Suspense>
         <a href="#main-content" className="skip-link">
           Skip to main content

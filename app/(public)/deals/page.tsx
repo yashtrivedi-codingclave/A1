@@ -16,8 +16,9 @@ import {
 import type { ProductCardData } from "@/components/product/product-card";
 
 export const metadata: Metadata = {
-  title: "Deals & Specials",
-  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet. New inventory arrives every week from Home Depot, Costco, Target & Amazon and many more.",
+  title: "Deals, Bin Sales & Clearance in Montgomery, AL",
+  description: "Current deals, bin sales, and clearance specials at A1 Liquidation & Bargain Outlet in Montgomery, AL. New inventory arrives every week from Home Depot, Costco, Target & Amazon and many more.",
+  alternates: { canonical: "/deals" },
 };
 
 const BIN_TIERS = [

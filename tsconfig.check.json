@@ -9,6 +9,9 @@
     "lib/**/*.ts",
     "lib/**/*.tsx",
     "prisma/**/*.ts",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "vitest.config.ts",
     "**/*.mts"
   ],
   "exclude": ["node_modules", ".next"]

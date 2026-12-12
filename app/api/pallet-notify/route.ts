@@ -7,6 +7,7 @@ const schema = z.object({
   name:  z.string().min(2).max(100),
   email: z.string().email().max(200),
   phone: z.string().max(30).optional(),
+  consent: z.literal(true),
 });
 
 export async function POST(req: Request) {

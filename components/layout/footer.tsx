@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { MapPin, Phone, Clock, Mail, CreditCard } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { CookieSettingsButton } from "@/components/legal/cookie-settings-button";
+import { NewsletterForm } from "@/components/newsletter/newsletter-form";
 
 function FacebookIcon({ size = 16 }: { size?: number }) {
   return (
@@ -53,7 +55,9 @@ const INFO_LINKS = [
 
 const POLICY_LINKS = [
   { href: "/policies/privacy",      label: "Privacy Policy" },
-  { href: "/policies/terms",        label: "Terms of Service" },
+  { href: "/policies/terms",        label: "Terms & Conditions" },
+  { href: "/policies/refund-cancellation", label: "Refund & Cancellation" },
+  { href: "/policies/cookies",      label: "Cookie Policy" },
   { href: "/policies/store-policy", label: "Store Policy" },
 ];
 
@@ -113,6 +117,21 @@ function SocialIcon({
 export function Footer({ phone, email, address, hours, logoSrc, social }: FooterProps) {
   return (
     <footer className="bg-[var(--navy-900)] text-white/80">
+      {/* Newsletter */}
+      <section aria-labelledby="newsletter-heading" className="border-b border-white/10">
+        <div className="mx-auto grid max-w-7xl items-center gap-6 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:gap-12">
+          <div>
+            <h2 id="newsletter-heading" className="font-display text-xl font-black text-white sm:text-2xl">
+              Get deals before they&apos;re gone
+            </h2>
+            <p className="mt-1 text-sm text-white/60">
+              Join our newsletter for new pallet drops, clearance markdowns and in-store specials.
+            </p>
+          </div>
+          <NewsletterForm />
+        </div>
+      </section>
+
       {/* Main footer */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 py-12 md:py-16">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
@@ -267,6 +286,9 @@ export function Footer({ phone, email, address, hours, logoSrc, social }: Footer
                   </Link>
                 </li>
               ))}
+              <li>
+                <CookieSettingsButton className="text-xs text-white/40 hover:text-white/70 transition-colors" />
+              </li>
             </ul>
           </nav>
         </div>

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Modal } from "@/components/ui/modal";
 import { useReserveProductMutation } from "@/lib/services/api";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ConsentCheckbox } from "@/components/legal/consent-checkbox";
 
 interface ReserveModalProps {
   productId: string;
@@ -24,6 +25,7 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
   const [email,   setEmail]   = useState("");
   const [phone,   setPhone]   = useState("");
   const [notes,   setNotes]   = useState("");
+  const [consent, setConsent] = useState(false);
   const [error,   setError]   = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string>("");
   const [emailSent, setEmailSent] = useState(false);
@@ -32,10 +34,16 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!consent) {
+      const msg = "Please accept the policies to reserve this item.";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
 
     let json;
     try {
-      json = await reserveProduct({ productId, name, email, phone, notes: notes || undefined }).unwrap();
+      json = await reserveProduct({ productId, name, email, phone, notes: notes || undefined, consent: true }).unwrap();
     } catch (cause) {
       const msg = getApiErrorMessage(cause, "Something went wrong. Please try again.");
       setError(msg);
@@ -167,6 +175,13 @@ export function ReserveModal({ productId, productTitle, isFeatured, onClose }: R
               />
             </div>
           </div>
+
+          <ConsentCheckbox
+            id="reserve-consent"
+            checked={consent}
+            onChange={(e) => setConsent(e.target.checked)}
+            purpose="hold this item and contact me about my reservation"
+          />
 
           {error && (
             <p className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs sm:text-sm text-red-700">{error}</p>

@@ -10,6 +10,7 @@ import { CheckCircle, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { useSubmitContactMutation } from "@/lib/services/api";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ConsentCheckbox } from "@/components/legal/consent-checkbox";
 
 const schema = z.object({
   name:    z.string().min(2, "Name is required"),
@@ -17,6 +18,7 @@ const schema = z.object({
   phone:   z.string().optional(),
   subject: z.string().min(2, "Subject is required"),
   message: z.string().min(10, "Please write at least 10 characters"),
+  consent: z.boolean().refine((value) => value, "Please accept the policies to continue"),
 });
 
 type FormData = z.infer<typeof schema>;
@@ -31,7 +33,7 @@ export function ContactForm() {
     handleSubmit,
     formState: { errors, isSubmitting },
     reset,
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  } = useForm<FormData>({ resolver: zodResolver(schema), defaultValues: { consent: false } });
 
   async function onSubmit(data: FormData) {
     setServerError(null);
@@ -113,6 +115,8 @@ export function ContactForm() {
         />
         {errors.message && <p className="text-xs text-[var(--destructive)]">{errors.message.message}</p>}
       </div>
+
+      <ConsentCheckbox id="contact-consent" error={errors.consent?.message} purpose="reply to my message" {...register("consent")} />
 
       {serverError && (
         <p className="rounded bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">

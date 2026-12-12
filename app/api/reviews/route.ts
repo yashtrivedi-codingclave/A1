@@ -9,6 +9,7 @@ const schema = z.object({
   rating:    z.number().int().min(1).max(5),
   body:      z.string().min(10).max(2000),
   productId: z.string().optional(),
+  consent:   z.literal(true),
 });
 
 export async function POST(req: Request) {

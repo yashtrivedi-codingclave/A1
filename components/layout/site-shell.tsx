@@ -1,15 +1,19 @@
 import { Suspense } from "react";
-import { getCachedSiteShellSettings } from "@/lib/cached";
+import { getCachedBusinessHours, getCachedSiteShellSettings } from "@/lib/cached";
+import { JsonLd } from "@/components/seo/json-ld";
+import { storeJsonLd, websiteJsonLd } from "@/lib/seo";
+import { storefrontImages } from "@/lib/storefront-images";
 import { AnnouncementBar } from "./announcement-bar";
 import { Navbar } from "./navbar";
 import { Footer } from "./footer";
 import { MobileBottomBar } from "./mobile-bottom-bar";
 import { MapsButton } from "./maps-button";
+import { CookieConsent } from "@/components/legal/cookie-consent";
 import { safeJson } from "@/lib/utils";
 
 /** Fetches cached site settings and renders the full Announcement → Navbar → {children} → Footer → MobileBar shell. */
 export async function SiteShell({ children }: { children: React.ReactNode }) {
-  const s = await getCachedSiteShellSettings();
+  const [s, hours] = await Promise.all([getCachedSiteShellSettings(), getCachedBusinessHours()]);
   const bar = safeJson<{ text: string; link?: string; active: boolean }>(
     s.announcementBar ?? "{}",
     { text: "", active: false }
@@ -17,6 +21,19 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          storeJsonLd({
+            phone: s.phone,
+            email: s.email,
+            logo: s.logoUrl || storefrontImages.logo,
+            image: storefrontImages.social,
+            hours,
+            sameAs: [s.socialFacebook, s.socialInstagram, s.socialYouTube, s.socialTikTok],
+          }),
+          websiteJsonLd(),
+        ]}
+      />
       {bar.active && bar.text && (
         <AnnouncementBar text={bar.text} link={bar.link} />
       )}
@@ -46,6 +63,7 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         <MobileBottomBar phone={s.phone} />
       </Suspense>
       <MapsButton />
+      <CookieConsent />
     </>
   );
 }

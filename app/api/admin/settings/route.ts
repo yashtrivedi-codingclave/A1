@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 import { z } from "zod";
 import { HOME_HERO_KEY, parseHeroSlides } from "@/lib/home-hero";
+import { extractVerificationToken } from "@/lib/seo";
 
 const schema = z.record(z.string(), z.string());
 
@@ -31,6 +32,20 @@ export async function POST(req: Request) {
   );
   if (hasOversizedValue) {
     return NextResponse.json({ error: "Setting value is too long" }, { status: 422 });
+  }
+
+  for (const key of ["googleSiteVerification", "bingSiteVerification"] as const) {
+    if (!Object.hasOwn(parsed.data, key)) continue;
+    const raw = parsed.data[key];
+    if (!raw.trim()) {
+      parsed.data[key] = "";
+      continue;
+    }
+    const token = extractVerificationToken(raw);
+    if (!token) {
+      return NextResponse.json({ error: "That search-engine verification code looks invalid. Paste the code or the full meta tag." }, { status: 422 });
+    }
+    parsed.data[key] = token;
   }
 
   const { logoUrl, faviconUrl } = parsed.data;

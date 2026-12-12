@@ -15,6 +15,8 @@ import { ReviewForm } from "@/components/product/review-form";
 import { WishlistToggle } from "@/components/product/wishlist-toggle";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ShareButton } from "@/components/product/share-button";
+import { JsonLd } from "@/components/seo/json-ld";
+import { SITE_URL, breadcrumbJsonLd, productJsonLd, truncate } from "@/lib/seo";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -24,19 +26,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const product = await getCachedProduct(slug);
   if (!product) return { title: "Product Not Found" };
-  const desc = product.description ?? `${product.title} available at A1 Liquidation & Bargain Outlet, Montgomery AL.`;
+  const price = `$${Number(product.a1Price).toFixed(2)}`;
+  const desc = truncate(
+    product.seoDesc ||
+      product.description ||
+      `Buy ${product.title} for ${price} at A1 Liquidation & Bargain Outlet in Montgomery, AL. Reserve online and pay in store.`,
+  );
+  const title = product.seoTitle || product.title;
   const imgUrl = cloudinarySrcOrNull(product.images[0]?.url) ?? undefined;
   return {
-    title: product.title,
+    title,
     description: desc,
+    alternates: { canonical: `/shop/${product.slug}` },
     openGraph: {
-      title: product.title,
+      type: "website",
+      url: `/shop/${product.slug}`,
+      title,
       description: desc,
       ...(imgUrl && { images: [{ url: imgUrl, width: 800, height: 800, alt: product.title }] }),
     },
     twitter: {
       card: "summary_large_image",
-      title: product.title,
+      title,
       description: desc,
       ...(imgUrl && { images: [imgUrl] }),
     },
@@ -57,36 +68,36 @@ export default async function ProductPage({ params }: Props) {
   const images = [...new Map(product.images
     .filter((image) => cloudinarySrcOrNull(image.url))
     .map((image) => [image.url, image])).values()];
-  const BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://a1liquidation.com";
+  const BASE = SITE_URL;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    description: product.description ?? undefined,
-    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
-    ...(product.model ? { model: product.model } : {}),
-    ...(product.upc ? { gtin13: product.upc } : {}),
-    image: images.map((img) => img.url),
-    url: `${BASE}/shop/${product.slug}`,
-    offers: {
-      "@type": "Offer",
-      priceCurrency: "USD",
-      price: Number(product.a1Price).toFixed(2),
-      availability:
-        product.qty <= 0
-          ? "https://schema.org/OutOfStock"
-          : "https://schema.org/InStock",
-      seller: { "@type": "LocalBusiness", name: "A1 Liquidation & Bargain Outlet" },
-    },
-  };
+  const jsonLd = [
+    productJsonLd({
+      slug: product.slug,
+      title: product.title,
+      description: product.description,
+      images: images.map((img) => img.url),
+      sku: product.productCode,
+      brand: product.brand,
+      model: product.model,
+      upc: product.upc,
+      condition: product.condition,
+      price: Number(product.a1Price),
+      retailPrice: Number(product.retailPrice),
+      qty: product.qty,
+      category: product.category?.name,
+      reviews,
+    }),
+    breadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Shop", path: "/shop" },
+      ...(product.category ? [{ name: product.category.name, path: `/shop?category=${product.category.slug}` }] : []),
+      { name: product.title, path: `/shop/${product.slug}` },
+    ]),
+  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
+      <JsonLd data={jsonLd} />
     <div className="mx-auto max-w-7xl px-4 sm:px-6 py-10">
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6 flex items-center gap-2 text-sm text-[var(--muted-foreground)]">

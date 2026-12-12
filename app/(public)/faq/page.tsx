@@ -1,13 +1,15 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 import { cacheLife } from "next/cache";
 import { SectionHeading } from "@/components/sections/section-heading";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { getCachedFaqs } from "@/lib/cached";
+import { JsonLd } from "@/components/seo/json-ld";
 
 export const metadata: Metadata = {
-  title: "FAQ",
-  description: "Frequently asked questions about A1 Liquidation & Bargain Outlet.",
+  title: "FAQ: Reservations, Pallets, Returns & Store Hours",
+  description: "Answers to common questions about A1 Liquidation & Bargain Outlet in Montgomery, AL: how reservations work, pallet sales, payment, returns and store hours.",
+  alternates: { canonical: "/faq" },
 };
 
 export default async function FAQPage() {
@@ -28,10 +30,7 @@ export default async function FAQPage() {
   return (
     <div className="min-h-screen">
       {faqSchema && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-        />
+        <JsonLd data={faqSchema} />
       )}
       <div className="bg-[var(--navy-900)] py-14">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center">

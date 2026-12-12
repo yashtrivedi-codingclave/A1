@@ -212,6 +212,38 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
         </div>
       ))}
 
+      {/* Search engines */}
+      <fieldset className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--muted)]/40 p-4">
+        <legend className="px-2 text-sm font-bold">Search Engines (SEO)</legend>
+        <p className="text-xs text-[var(--muted-foreground)]">
+          Paste the verification code from Google Search Console (HTML tag method) and Bing Webmaster Tools. You can paste either the code or the whole
+          &lt;meta&gt; tag. Then submit your sitemap in each tool.
+        </p>
+        {[
+          { key: "googleSiteVerification", label: "Google Search Console verification", placeholder: "e.g. AbC123xyz… or the full <meta> tag" },
+          { key: "bingSiteVerification", label: "Bing Webmaster verification", placeholder: "e.g. 1A2B3C4D5E… or the full <meta> tag" },
+        ].map(({ key, label, placeholder }) => (
+          <div key={key} className="flex flex-col gap-1.5">
+            <Label htmlFor={key}>{label}</Label>
+            <Input id={key} placeholder={placeholder} value={data[key] ?? ""} onChange={(e) => setData({ ...data, [key]: e.target.value })} />
+          </div>
+        ))}
+        <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
+          {[
+            { href: "/sitemap.xml", label: "sitemap.xml" },
+            { href: "/robots.txt", label: "robots.txt" },
+            { href: "/llms.txt", label: "llms.txt" },
+            { href: "/llms-full.txt", label: "llms-full.txt" },
+          ].map((link) => (
+            <li key={link.href}>
+              <a href={link.href} target="_blank" rel="noopener" className="text-[var(--accent)] underline">
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+
       {error && (
         <p className="rounded bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">
           {error}

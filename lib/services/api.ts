@@ -51,6 +51,7 @@ export interface ReserveProductPayload {
   email: string;
   phone: string;
   notes?: string;
+  consent: boolean;
 }
 
 export interface ReserveProductResponse {
@@ -146,17 +147,20 @@ export const appApi = createApi({
       query: (body) => ({ url: "admin/settings", method: "POST", body }),
       invalidatesTags: ["Settings"],
     }),
-    submitContact: build.mutation<unknown, Record<string, string>>({
+    submitContact: build.mutation<unknown, Record<string, string | boolean>>({
       query: (body) => ({ url: "contact", method: "POST", body }),
     }),
     reserveProduct: build.mutation<ReserveProductResponse, ReserveProductPayload>({
       query: (body) => ({ url: "reserve", method: "POST", body }),
     }),
-    submitReview: build.mutation<unknown, { productId: string; author: string; rating: number; body: string }>({
+    submitReview: build.mutation<unknown, { productId: string; author: string; rating: number; body: string; consent: boolean }>({
       query: (body) => ({ url: "reviews", method: "POST", body }),
     }),
-    notifyPalletAvailability: build.mutation<unknown, { name: string; email: string; phone: string }>({
+    notifyPalletAvailability: build.mutation<unknown, { name: string; email: string; phone: string; consent: boolean }>({
       query: (body) => ({ url: "pallet-notify", method: "POST", body }),
+    }),
+    subscribeNewsletter: build.mutation<{ ok: boolean; alreadySubscribed?: boolean }, { email: string; consent: boolean; source?: string }>({
+      query: (body) => ({ url: "newsletter", method: "POST", body }),
     }),
     importCsv: build.mutation<{ imported: number; errors: string[] }, FormData | Record<string, unknown>>({
       query: (body) => ({ url: "admin/import-csv", method: "POST", body }),
@@ -248,6 +252,7 @@ export const {
   useReserveProductMutation,
   useSubmitReviewMutation,
   useNotifyPalletAvailabilityMutation,
+  useSubscribeNewsletterMutation,
   useImportCsvMutation,
   usePreviewPalletSpreadsheetMutation,
   usePreviewProductsImportMutation,

@@ -10,9 +10,10 @@ import { formatPrice } from "@/lib/utils";
 import { PalletNotifyForm } from "@/components/pallets/pallet-notify-form";
 
 export const metadata: Metadata = {
-  title: "Pallet Sales",
+  title: "Liquidation Pallets for Sale in Alabama",
   description:
-    "Wholesale pallet lots from Home Depot, Costco, Target, Amazon and many more. New inventory arrives every week.",
+    "Buy wholesale liquidation pallets from Home Depot, Costco, Target, Amazon and many more at A1 Liquidation in Montgomery, AL. New inventory arrives every week.",
+  alternates: { canonical: "/pallets" },
 };
 
 export default async function PalletsPage() {

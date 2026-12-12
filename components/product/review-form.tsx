@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { useSubmitReviewMutation } from "@/lib/services/api";
 import { getApiErrorMessage } from "@/lib/api-error";
+import { ConsentCheckbox } from "@/components/legal/consent-checkbox";
 
 interface ReviewFormProps {
   productId: string;
@@ -16,6 +17,7 @@ export function ReviewForm({ productId }: ReviewFormProps) {
   const [hover, setHover] = useState(0);
   const [author, setAuthor] = useState("");
   const [body, setBody] = useState("");
+  const [consent, setConsent] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
   const [submitReview, { isLoading: loading }] = useSubmitReviewMutation();
@@ -27,9 +29,14 @@ export function ReviewForm({ productId }: ReviewFormProps) {
       toast.error("Please select a star rating.");
       return;
     }
+    if (!consent) {
+      setError("Please accept the policies to submit your review.");
+      toast.error("Please accept the policies to submit your review.");
+      return;
+    }
     setError("");
     try {
-      await submitReview({ author, rating, body, productId }).unwrap();
+      await submitReview({ author, rating, body, productId, consent: true }).unwrap();
       setDone(true);
       toast.success("Review submitted! It will appear after approval.");
     } catch (cause) {
@@ -112,6 +119,13 @@ export function ReviewForm({ productId }: ReviewFormProps) {
         />
         <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">{body.length}/2000</p>
       </div>
+
+      <ConsentCheckbox
+        id="review-consent"
+        checked={consent}
+        onChange={(e) => setConsent(e.target.checked)}
+        purpose="publish my review after moderation"
+      />
 
       {error && (
         <p className="text-sm font-medium text-[var(--red-600)]">{error}</p>

@@ -31,6 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: page?.seoTitle || "About Us",
     description: page?.seoDesc || "Learn about A1 Liquidation & Bargain Outlet — your local destination for big savings in Montgomery, AL.",
+    alternates: { canonical: "/about" },
   };
 }
 
