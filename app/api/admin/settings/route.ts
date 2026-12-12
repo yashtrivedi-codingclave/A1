@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   }
 
   const hasOversizedValue = Object.entries(parsed.data).some(([key, value]) =>
-    value.length > (key === "theme.library" ? 50_000 : key === HOME_HERO_KEY ? 16_000 : 2_000)
+    value.length > (key === "theme.library" ? 50_000 : key === HOME_HERO_KEY ? 40_000 : 2_000)
   );
   if (hasOversizedValue) {
     return NextResponse.json({ error: "Setting value is too long" }, { status: 422 });

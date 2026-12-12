@@ -2,7 +2,7 @@ import { z } from "zod";
 import { isCloudinaryImageUrl } from "./storefront-images";
 
 export const HOME_HERO_KEY = "home.hero.slides";
-export const MAX_HERO_SLIDES = 8;
+export const MAX_HERO_SLIDES = 30;
 export const HERO_DESKTOP_RATIO = "aspect-[17/4]";
 export const HERO_MOBILE_RATIO = "aspect-[4/5]";
 const imageUrl = z.string().max(700).refine(isCloudinaryImageUrl);

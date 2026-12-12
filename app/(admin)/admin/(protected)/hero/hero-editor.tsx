@@ -8,6 +8,7 @@ import {
   ArrowDown,
   ArrowUp,
   CheckCircle,
+  Copy,
   ExternalLink,
   ImagePlus,
   Loader2,
@@ -16,6 +17,7 @@ import {
   Smartphone,
   Trash2,
 } from "lucide-react";
+import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HERO_DESKTOP_RATIO, HERO_MOBILE_RATIO, HOME_HERO_KEY, MAX_HERO_SLIDES, type HeroSlide } from "@/lib/home-hero";
@@ -51,10 +53,15 @@ const VARIANTS = {
 } as const;
 
 const STEPS = [
-  { title: "Add a slide", text: "One slide = one banner image." },
-  { title: "Upload images", text: "A computer image is required. Phone image is optional." },
-  { title: "Publish", text: "Nothing goes live until you press Publish." },
+  { title: "Add slides", text: "Pick one or many images, or add a blank slide." },
+  { title: "Edit & reorder", text: "Change images, text and order. Duplicate or remove with undo." },
+  { title: "Publish", text: "Nothing goes live until you press Publish (or Ctrl+S)." },
 ];
+
+function altFromFilename(name: string) {
+  const text = name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+  return text.slice(0, 160);
+}
 
 function slideIssues(slide: HeroSlide): string[] {
   const issues: string[] = [];
@@ -247,15 +254,38 @@ function ImagePanel({
   );
 }
 
+function AddImagesButton({ onFiles, disabled, primary }: { onFiles: (files: FileList) => void; disabled?: boolean; primary?: boolean }) {
+  return (
+    <label
+      className={cn(
+        "inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg px-4 text-sm font-semibold focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-2",
+        primary ? "bg-[var(--accent)] text-white hover:opacity-90" : "border border-[var(--border)] bg-white hover:bg-[var(--muted)]",
+        disabled && "pointer-events-none opacity-50",
+      )}
+    >
+      <ImagePlus size={16} aria-hidden /> Add slides from images
+      <input
+        type="file"
+        multiple
+        accept=".jpg,.jpeg,.png,.webp,.avif"
+        disabled={disabled}
+        className="sr-only"
+        onChange={(event) => {
+          const files = event.currentTarget.files;
+          if (files?.length) onFiles(files);
+          event.currentTarget.value = "";
+        }}
+      />
+    </label>
+  );
+}
+
 export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
   const [slides, setSlides] = useState(initialSlides);
   const [saved, setSaved] = useState(initialSlides);
   const [uploading, setUploading] = useState<string[]>([]);
   const [messages, setMessages] = useState<Record<string, PanelMessage | undefined>>({});
   const [publishing, setPublishing] = useState(false);
-  const [feedback, setFeedback] = useState<{ error: boolean; message: string }>();
-  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
-
   const dirty = useMemo(() => JSON.stringify(slides) !== JSON.stringify(saved), [slides, saved]);
   const issueCount = useMemo(() => slides.reduce((total, slide) => total + slideIssues(slide).length, 0), [slides]);
   const slidesNeedingFixes = useMemo(() => slides.filter((slide) => slideIssues(slide).length > 0).length, [slides]);
@@ -270,7 +300,6 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
 
   function update(id: string, change: Partial<HeroSlide>) {
     setSlides((current) => current.map((slide) => (slide.id === id ? { ...slide, ...change } : slide)));
-    setFeedback(undefined);
   }
 
   function move(index: number, direction: -1 | 1) {
@@ -279,27 +308,68 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
       [next[index], next[index + direction]] = [next[index + direction], next[index]];
       return next;
     });
-    setFeedback(undefined);
+  }
+
+  function removeSlide(slide: HeroSlide, index: number) {
+    setSlides((current) => current.filter((item) => item.id !== slide.id));
+    toast.info(
+      <span className="flex items-center justify-between gap-3">
+        <span>Slide {index + 1} removed.</span>
+        <button
+          type="button"
+          className="font-bold underline"
+          onClick={() => {
+            setSlides((current) => {
+              if (current.length >= MAX_HERO_SLIDES || current.some((item) => item.id === slide.id)) return current;
+              const next = current.slice();
+              next.splice(Math.min(index, next.length), 0, slide);
+              return next;
+            });
+            toast.dismiss(`remove-${slide.id}`);
+            toast.success("Slide restored.");
+          }}
+        >
+          Undo
+        </button>
+      </span>,
+      { toastId: `remove-${slide.id}`, autoClose: 6000 },
+    );
+  }
+
+  function duplicateSlide(slide: HeroSlide, index: number) {
+    if (slides.length >= MAX_HERO_SLIDES) {
+      toast.error(`You can have up to ${MAX_HERO_SLIDES} slides.`);
+      return;
+    }
+    setSlides((current) => {
+      const next = current.slice();
+      next.splice(index + 1, 0, { ...slide, id: crypto.randomUUID() });
+      return next;
+    });
+    toast.success(`Slide ${index + 1} duplicated.`);
   }
 
   function setMessage(key: string, message?: PanelMessage) {
     setMessages((current) => ({ ...current, [key]: message }));
   }
 
-  async function upload(id: string, variant: Variant, file: File) {
+  async function upload(id: string, variant: Variant, file: File, altIfEmpty?: string): Promise<boolean> {
     const key = `${id}:${variant}`;
     setMessage(key, undefined);
     if (!ACCEPTED_TYPES.includes(file.type)) {
-      setMessage(key, { kind: "error", text: "Use a JPEG, PNG, WebP or AVIF image." });
-      return;
+      const text = `${file.name}: use a JPEG, PNG, WebP or AVIF image.`;
+      setMessage(key, { kind: "error", text });
+      toast.error(text);
+      return false;
     }
     if (file.size > MAX_BYTES) {
-      setMessage(key, { kind: "error", text: `This file is ${(file.size / 1024 / 1024).toFixed(1)} MB. Choose an image up to 4 MB.` });
-      return;
+      const text = `${file.name} is ${(file.size / 1024 / 1024).toFixed(1)} MB. Choose an image up to 4 MB.`;
+      setMessage(key, { kind: "error", text });
+      toast.error(text);
+      return false;
     }
 
     setUploading((current) => [...current, key]);
-    setFeedback(undefined);
     try {
       const size = await readImageSize(file);
       const body = new FormData();
@@ -309,20 +379,45 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
       if (!response.ok || !isCloudinaryImageUrl(data?.asset?.url)) {
         throw new Error(data?.error ?? "Unable to upload this image.");
       }
-      update(id, { [variant]: data.asset.url });
+      const url: string = data.asset.url;
+      setSlides((current) =>
+        current.map((slide) =>
+          slide.id === id ? { ...slide, [variant]: url, alt: slide.alt || altIfEmpty || "" } : slide,
+        ),
+      );
 
       const target = VARIANTS[variant].target;
       if (size && Math.abs(size.width / size.height - target) / target > 0.15) {
-        setMessage(key, {
-          kind: "warning",
-          text: `Uploaded, but this image is ${size.width} × ${size.height} px. Edges will be cropped to fit a ${VARIANTS[variant].shape}. Check the preview.`,
-        });
+        const text = `Uploaded, but this image is ${size.width} × ${size.height} px. Edges will be cropped to fit a ${VARIANTS[variant].shape}. Check the preview.`;
+        setMessage(key, { kind: "warning", text });
+        toast.warn(text);
+      } else {
+        toast.success(`${VARIANTS[variant].shortTitle === "phone" ? "Phone" : "Computer"} image uploaded.`);
       }
+      return true;
     } catch (error) {
-      setMessage(key, { kind: "error", text: error instanceof Error ? error.message : "Image upload failed." });
+      const text = error instanceof Error ? error.message : "Image upload failed.";
+      setMessage(key, { kind: "error", text });
+      toast.error(text);
+      return false;
     } finally {
       setUploading((current) => current.filter((item) => item !== key));
     }
+  }
+
+  async function addSlidesFromFiles(fileList: FileList | File[]) {
+    const files = Array.from(fileList);
+    if (files.length === 0) return;
+    const room = MAX_HERO_SLIDES - slides.length;
+    if (room <= 0) {
+      toast.error(`You can have up to ${MAX_HERO_SLIDES} slides.`);
+      return;
+    }
+    const chosen = files.slice(0, room);
+    if (files.length > room) toast.warn(`Only ${room} more slide${room === 1 ? "" : "s"} fit. Extra files were skipped.`);
+    const created = chosen.map((file) => ({ file, id: crypto.randomUUID() }));
+    setSlides((old) => [...old, ...created.map(({ id }) => ({ id, desktop: "", alt: "" }))]);
+    await Promise.all(created.map(({ file, id }) => upload(id, "desktop", file, altFromFilename(file.name))));
   }
 
   async function publish() {
@@ -332,7 +427,6 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
       headline: slide.headline?.trim() || undefined,
     }));
     setPublishing(true);
-    setFeedback(undefined);
     try {
       const response = await fetch("/api/admin/settings", {
         method: "POST",
@@ -343,37 +437,51 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
       if (!response.ok) throw new Error(data?.error ?? "Could not publish slides.");
       setSlides(normalized);
       setSaved(normalized);
-      setFeedback({ error: false, message: "Published. Your homepage banner is updated." });
+      toast.success("Published. Your homepage banner is updated.");
     } catch (error) {
-      setFeedback({ error: true, message: error instanceof Error ? error.message : "Could not publish slides." });
+      toast.error(error instanceof Error ? error.message : "Could not publish slides.");
     } finally {
       setPublishing(false);
     }
   }
 
   function addSlide() {
+    if (slides.length >= MAX_HERO_SLIDES) {
+      toast.error(`You can have up to ${MAX_HERO_SLIDES} slides.`);
+      return;
+    }
     setSlides((old) => [...old, { id: crypto.randomUUID(), desktop: "", alt: "" }]);
-    setFeedback(undefined);
+    toast.info("Blank slide added. Upload its image below.");
   }
 
   function discard() {
     if (!window.confirm("Discard all unsaved changes and go back to the published version?")) return;
     setSlides(saved);
     setMessages({});
-    setConfirmRemove(null);
-    setFeedback(undefined);
+    toast.info("Changes discarded.");
   }
 
   const publishBlocked = !dirty || issueCount > 0 || isUploading || publishing;
 
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        if (publishBlocked) {
+          if (issueCount > 0) toast.warn("Fix the highlighted items before publishing.");
+          return;
+        }
+        void publish();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // publish closes over current slides; re-bind whenever they change
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [publishBlocked, issueCount, slides]);
+
   let statusNode: React.ReactNode;
-  if (feedback) {
-    statusNode = (
-      <p role={feedback.error ? "alert" : "status"} className={cn("flex items-center gap-2 text-sm font-medium", feedback.error ? "text-[var(--destructive)]" : "text-green-700")}>
-        {feedback.error ? <AlertCircle size={16} aria-hidden /> : <CheckCircle size={16} aria-hidden />} {feedback.message}
-      </p>
-    );
-  } else if (isUploading) {
+  if (isUploading) {
     statusNode = <p className="flex items-center gap-2 text-sm font-medium"><Loader2 size={16} className="animate-spin" aria-hidden /> Uploading image…</p>;
   } else if (issueCount > 0) {
     statusNode = (
@@ -434,11 +542,14 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
           <ImagePlus size={32} className="text-[var(--muted-foreground)]" aria-hidden />
           <div>
             <p className="font-semibold">No slides yet</p>
-            <p className="mt-1 text-sm text-[var(--muted-foreground)]">Add your first slide to show a banner on the homepage.</p>
+            <p className="mt-1 text-sm text-[var(--muted-foreground)]">Select one or more banner images and a slide is created for each.</p>
           </div>
-          <Button type="button" variant="primary" onClick={addSlide}>
-            <Plus size={16} aria-hidden /> Add first slide
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <AddImagesButton primary onFiles={(files) => void addSlidesFromFiles(files)} />
+            <Button type="button" variant="outline" onClick={addSlide}>
+              <Plus size={16} aria-hidden /> Blank slide
+            </Button>
+          </div>
         </div>
       )}
 
@@ -464,37 +575,20 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
                 </span>
               </div>
 
-              {confirmRemove === slide.id ? (
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium">Remove this slide?</span>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => {
-                      setSlides((old) => old.filter((item) => item.id !== slide.id));
-                      setConfirmRemove(null);
-                    }}
-                  >
-                    Yes, remove
-                  </Button>
-                  <Button type="button" variant="outline" size="sm" onClick={() => setConfirmRemove(null)}>
-                    Cancel
-                  </Button>
-                </div>
-              ) : (
-                <div className="flex items-center gap-1.5">
-                  <Button type="button" variant="outline" size="icon" aria-label={`Move slide ${index + 1} earlier`} title="Move earlier" disabled={index === 0} onClick={() => move(index, -1)}>
-                    <ArrowUp size={16} aria-hidden />
-                  </Button>
-                  <Button type="button" variant="outline" size="icon" aria-label={`Move slide ${index + 1} later`} title="Move later" disabled={index === slides.length - 1} onClick={() => move(index, 1)}>
-                    <ArrowDown size={16} aria-hidden />
-                  </Button>
-                  <Button type="button" variant="outline" size="icon" aria-label={`Remove slide ${index + 1}`} title="Remove slide" onClick={() => setConfirmRemove(slide.id)}>
-                    <Trash2 size={16} aria-hidden />
-                  </Button>
-                </div>
-              )}
+              <div className="flex items-center gap-1.5">
+                <Button type="button" variant="outline" size="icon" aria-label={`Move slide ${index + 1} earlier`} title="Move earlier" disabled={index === 0} onClick={() => move(index, -1)}>
+                  <ArrowUp size={16} aria-hidden />
+                </Button>
+                <Button type="button" variant="outline" size="icon" aria-label={`Move slide ${index + 1} later`} title="Move later" disabled={index === slides.length - 1} onClick={() => move(index, 1)}>
+                  <ArrowDown size={16} aria-hidden />
+                </Button>
+                <Button type="button" variant="outline" size="icon" aria-label={`Duplicate slide ${index + 1}`} title="Duplicate slide" disabled={slides.length >= MAX_HERO_SLIDES} onClick={() => duplicateSlide(slide, index)}>
+                  <Copy size={16} aria-hidden />
+                </Button>
+                <Button type="button" variant="outline" size="icon" aria-label={`Remove slide ${index + 1}`} title="Remove slide (you can undo)" className="text-[var(--destructive)]" onClick={() => removeSlide(slide, index)}>
+                  <Trash2 size={16} aria-hidden />
+                </Button>
+              </div>
             </div>
 
             {!ready && (
@@ -558,12 +652,15 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
       })}
 
       {slides.length > 0 && (
-        <Button type="button" variant="outline" className="self-start" disabled={slides.length >= MAX_HERO_SLIDES} onClick={addSlide}>
-          <Plus size={16} aria-hidden /> Add another slide
-          <span className="text-xs font-normal text-[var(--muted-foreground)]">
-            ({slides.length}/{MAX_HERO_SLIDES})
+        <div className="flex flex-wrap items-center gap-2">
+          <AddImagesButton disabled={slides.length >= MAX_HERO_SLIDES} onFiles={(files) => void addSlidesFromFiles(files)} />
+          <Button type="button" variant="outline" disabled={slides.length >= MAX_HERO_SLIDES} onClick={addSlide}>
+            <Plus size={16} aria-hidden /> Blank slide
+          </Button>
+          <span className="text-xs text-[var(--muted-foreground)]">
+            {slides.length}/{MAX_HERO_SLIDES} slides
           </span>
-        </Button>
+        </div>
       )}
 
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border)] bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(11,27,63,0.08)] backdrop-blur sm:px-6 lg:left-56">
