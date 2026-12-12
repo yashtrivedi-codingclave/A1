@@ -1,6 +1,7 @@
 "use client";
 
 import { getImageProps } from "next/image";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HERO_MOBILE_RATIO, type HeroSlide } from "@/lib/home-hero";
 
@@ -34,19 +35,20 @@ function SlideArtwork({ slide, active, first }: { slide: HeroSlide; active: bool
 
 export function HomeHeroSlides({ slides }: { slides: HeroSlide[] }) {
   const [position, setPosition] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const count = slides.length;
   const index = position % count;
 
   useEffect(() => {
-    if (paused || count < 2) return;
+    if (hovered || focused || count < 2) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const timer = window.setInterval(() => {
       if (!motion.matches && !document.hidden) setPosition((n) => (n + 1) % count);
     }, 7500);
     return () => window.clearInterval(timer);
-  }, [count, paused, position]);
+  }, [count, focused, hovered, position]);
 
   if (!count) return null;
 
@@ -55,9 +57,15 @@ export function HomeHeroSlides({ slides }: { slides: HeroSlide[] }) {
   }
 
   return (
-    <section aria-label="Featured slides" tabIndex={count > 1 ? 0 : undefined}
-      onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
-      onMouseEnter={() => setPaused(true)} onMouseLeave={(event) => setPaused(event.currentTarget.matches(":focus-within"))}
+    <section aria-label="Featured slides"
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
+      }}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
       onKeyDown={(event) => {
         if (count < 2 || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
         event.preventDefault();
@@ -80,6 +88,19 @@ export function HomeHeroSlides({ slides }: { slides: HeroSlide[] }) {
         {slides.map((slide, i) => (
           <SlideArtwork key={slide.id} slide={slide} active={i === index} first={i === 0} />
         ))}
+        {count > 1 && (
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-10 flex -translate-y-1/2 justify-between px-2 sm:px-6">
+            <button type="button" aria-label="Previous slide" onClick={() => move(-1)}
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-[var(--navy-900)]/90 text-white hover:bg-[var(--navy-900)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--red-600)]">
+              <ChevronLeft size={22} aria-hidden />
+            </button>
+            <button type="button" aria-label="Next slide" onClick={() => move(1)}
+              className="pointer-events-auto grid size-11 place-items-center rounded-full bg-[var(--navy-900)]/90 text-white hover:bg-[var(--navy-900)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--red-600)]">
+              <ChevronRight size={22} aria-hidden />
+            </button>
+            <p className="sr-only" aria-live={focused ? "polite" : "off"}>Slide {index + 1} of {count}</p>
+          </div>
+        )}
       </div>
     </section>
   );
