@@ -1,9 +1,10 @@
 "use client";
 
 import { getImageProps } from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { HeroSlide } from "@/lib/home-hero";
+import { HERO_MOBILE_RATIO, type HeroSlide } from "@/lib/home-hero";
 
 export function HomeHeroSlides({ slides }: { slides: HeroSlide[] }) {
   const [position, setPosition] = useState(0);
@@ -11,32 +12,52 @@ export function HomeHeroSlides({ slides }: { slides: HeroSlide[] }) {
   const index = position % slides.length;
   const slide = slides[index];
   const desktop = getImageProps({
-    src: slide.desktop, alt: slide.alt, width: 1600, height: 900,
-    sizes: "(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw",
+    src: slide.desktop, alt: slide.alt, width: 2040, height: 480, sizes: "100vw",
   }).props;
   const mobile = getImageProps({
-    src: slide.mobile ?? slide.desktop, alt: slide.alt, width: 1200, height: 900, sizes: "100vw",
+    src: slide.mobile ?? slide.desktop, alt: slide.alt, width: 960, height: 1200, sizes: "100vw",
   }).props;
 
   return (
-    <section aria-label="Featured slides" className="min-w-0 lg:ml-8">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-[var(--navy-900)] lg:aspect-video">
+    <section aria-label="Featured slides">
+      <div className={`relative ${HERO_MOBILE_RATIO} overflow-hidden bg-[#faf5eb] lg:aspect-[17/4]`}>
         <picture>
           <source media="(min-width: 1024px)" srcSet={desktop.srcSet} sizes={desktop.sizes} />
-          <img {...mobile} alt={slide.alt} className="absolute inset-0 size-full object-cover" loading={index === 0 ? "eager" : "lazy"} />
+          <img {...mobile} alt={slide.alt} className="absolute inset-0 size-full object-cover" loading="eager" fetchPriority={index === 0 ? "high" : "auto"} />
         </picture>
+        {slide.headline && (
+          <div className="absolute inset-x-12 top-1/2 -translate-y-1/2 text-center lg:inset-x-[36%]">
+            <h2 className="font-display text-[clamp(1.65rem,4vw,4.5rem)] font-black uppercase leading-[0.95] text-[#a93708]">
+              {slide.headline}
+            </h2>
+            <Link href="/shop" className="mt-4 inline-flex min-h-10 items-center gap-1 rounded-sm bg-[#14202a] px-4 py-2 text-sm font-bold uppercase tracking-wide text-white hover:bg-black">
+              Shop now <ChevronRight size={16} aria-hidden />
+            </Link>
+          </div>
+        )}
         {slides.length > 1 && (
-          <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+          <>
             <button type="button" aria-label="Previous slide" onClick={() => setPosition((n) => (n + slides.length - 1) % slides.length)}
-              className="grid size-10 place-items-center rounded-full bg-black/75 text-white">
+              className="absolute left-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white hover:bg-black lg:left-6 lg:size-12">
               <ChevronLeft size={20} aria-hidden />
             </button>
-            <p aria-live="polite" className="rounded-full bg-black/75 px-3 py-1 text-sm text-white">{index + 1} / {slides.length}</p>
             <button type="button" aria-label="Next slide" onClick={() => setPosition((n) => (n + 1) % slides.length)}
-              className="grid size-10 place-items-center rounded-full bg-black/75 text-white">
+              className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-black/70 text-white hover:bg-black lg:right-6 lg:size-12">
               <ChevronRight size={20} aria-hidden />
             </button>
-          </div>
+            <div className="absolute inset-x-0 bottom-2 flex justify-center lg:bottom-4">
+              <div className="flex rounded-full bg-black/65 px-2">
+                {slides.map((item, i) => (
+                  <button key={item.id} type="button" aria-label={`Go to slide ${i + 1}`}
+                    aria-current={i === index ? "true" : undefined} onClick={() => setPosition(i)}
+                    className="grid h-8 min-w-8 place-items-center">
+                    <span aria-hidden className={i === index ? "h-2 w-4 rounded-full bg-white" : "size-2 rounded-full bg-white/60"} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p aria-live="polite" className="sr-only">Slide {index + 1} of {slides.length}</p>
+          </>
         )}
       </div>
     </section>

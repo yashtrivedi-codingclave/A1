@@ -3,12 +3,12 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { HOME_HERO_KEY, MAX_HERO_SLIDES, type HeroSlide } from "@/lib/home-hero";
+import { HERO_DESKTOP_RATIO, HERO_MOBILE_RATIO, HOME_HERO_KEY, MAX_HERO_SLIDES, type HeroSlide } from "@/lib/home-hero";
 import { isCloudinaryImageUrl } from "@/lib/storefront-images";
 
 const variants = [
-  { key: "desktop", label: "Desktop · 16:9", size: "1600 × 900 px", ratio: "aspect-video" },
-  { key: "mobile", label: "Mobile · 4:3", size: "1200 × 900 px", ratio: "aspect-[4/3]" },
+  { key: "desktop", label: "Desktop · 17:4", size: "2040 × 480 px", ratio: HERO_DESKTOP_RATIO },
+  { key: "mobile", label: "Mobile · 4:5", size: "960 × 1200 px", ratio: HERO_MOBILE_RATIO },
 ] as const;
 
 export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
@@ -82,7 +82,7 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
         <p className="mt-1 text-xs text-[var(--muted-foreground)]">JPEG, PNG, WebP or AVIF, up to 4 MB per image.</p>
       </header>
       {slides.length === 0 && (
-        <p className="rounded border border-[var(--border)] p-4 text-sm">Add a slide to preview an image. The homepage currently uses its default hero.</p>
+        <p className="rounded border border-[var(--border)] p-4 text-sm">Add a slide to display the carousel on the homepage.</p>
       )}
       {slides.map((slide, index) => (
         <section key={slide.id} aria-label={`Slide ${index + 1}`} className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-white p-4">
@@ -127,12 +127,19 @@ export function HeroEditor({ initialSlides }: { initialSlides: HeroSlide[] }) {
             <input value={slide.alt} maxLength={160} disabled={busy} placeholder="Describe what appears in the image" onChange={(event) => update(slide.id, { alt: event.target.value })}
               className="h-9 rounded border border-[var(--border)] px-3" />
           </label>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Banner headline (optional)
+            <input value={slide.headline ?? ""} maxLength={55} disabled={busy}
+              placeholder="Adds a headline and Shop now link to the center"
+              onChange={(event) => update(slide.id, { headline: event.target.value || undefined })}
+              className="h-9 rounded border border-[var(--border)] px-3" />
+          </label>
         </section>
       ))}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" variant="outline" disabled={busy || slides.length >= MAX_HERO_SLIDES}
           onClick={() => setSlides((old) => [...old, { id: crypto.randomUUID(), desktop: "", alt: "" }])}>Add slide</Button>
-        <Button type="button" variant="primary" disabled={busy || slides.some((slide) => !slide.desktop || !slide.alt.trim())}
+        <Button type="button" variant="primary" disabled={busy || slides.some((slide) => !slide.desktop || !slide.alt.trim() || (slide.headline !== undefined && !slide.headline.trim()))}
           onClick={publish}>Publish slides</Button>
         {busy && <span role="status" className="text-sm">Working…</span>}
         {feedback && <p role={feedback.error ? "alert" : "status"} className={feedback.error ? "text-sm text-[var(--destructive)]" : "text-sm"}>{feedback.message}</p>}
